@@ -17,6 +17,20 @@ impl Message {
         section_source_text: &str,
         host: Option<&ContextHost<'_>>,
     ) {
+        let Some(rule_name) = oxc_code_short_canonical_name(&self.error.code) else { return };
+        self.add_ignore_fix_with_rule_name(&rule_name, section_offset, section_source_text, host);
+    }
+
+    /// Add fixes that disable the rule `rule_name` for the line or the section of this message.
+    /// Use this instead of [`Message::add_ignore_fix`] if a disable comment names the rule
+    /// differently from the code of the message.
+    pub(crate) fn add_ignore_fix_with_rule_name(
+        &mut self,
+        rule_name: &str,
+        section_offset: u32,
+        section_source_text: &str,
+        host: Option<&ContextHost<'_>>,
+    ) {
         // If the error is exactly at the section offset and has 0 span length, it means that the file is the problem
         // and attaching a ignore comment would not ignore the error.
         // This is because the ignore comment would need to be placed before the error offset, which is not possible.
@@ -35,17 +49,15 @@ impl Message {
             return;
         }
 
-        let Some(rule_name) = oxc_code_short_canonical_name(&self.error.code) else { return };
-
         let mut line_fix =
-            disable_for_this_line(&rule_name, self.span.start, section_offset, section_source_text);
+            disable_for_this_line(rule_name, self.span.start, section_offset, section_source_text);
         let mut fixes = Vec::with_capacity(2);
         if host.is_none_or(|host| {
-            protect_multiline_text(host, &rule_name, self.span.start, &mut line_fix)
+            protect_multiline_text(host, rule_name, self.span.start, &mut line_fix)
         }) {
             fixes.push(line_fix);
         }
-        fixes.push(disable_for_this_section(&rule_name, section_offset, section_source_text));
+        fixes.push(disable_for_this_section(rule_name, section_offset, section_source_text));
         self.fixes.extend_fix(fixes);
     }
 }
