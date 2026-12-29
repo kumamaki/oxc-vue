@@ -201,6 +201,7 @@ impl Config {
         let LintConfig {
             plugins,
             external_plugins,
+            language_plugins,
             settings,
             env,
             globals,
@@ -217,6 +218,7 @@ impl Config {
             globals: override_config.globals.clone(),
             plugins: override_config.plugins,
             external_plugins: override_config.external_plugins.clone(),
+            language_plugins: None,
             rules: OxlintRules::from_resolved(
                 &override_config.rules.builtin_rules,
                 &override_config.rules.external_rules,
@@ -227,6 +229,7 @@ impl Config {
             schema: schema.clone(),
             plugins: Some(*plugins),
             external_plugins: external_plugins.as_deref().cloned(),
+            language_plugins: language_plugins.as_deref().map(<[_]>::to_vec),
             categories: self.categories.clone(),
             rules: OxlintRules::from_resolved(
                 &self.base_rules,
@@ -1191,6 +1194,7 @@ mod test {
 
         // Root config with react, typescript, unicorn plugins and restriction category
         let base_config = LintConfig {
+            language_plugins: None,
             plugins: LintPlugins::REACT | LintPlugins::TYPESCRIPT | LintPlugins::UNICORN,
             metadata: Arc::default(),
             external_plugins: None,
@@ -1287,6 +1291,7 @@ mod test {
 
         // Root config with only typescript plugin
         let base_config = LintConfig {
+            language_plugins: None,
             plugins: (LintPlugins::TYPESCRIPT),
             metadata: Arc::default(),
             external_plugins: None,
@@ -1399,6 +1404,7 @@ mod test {
 
         // Root config with react plugin
         let base_config = LintConfig {
+            language_plugins: None,
             plugins: (LintPlugins::REACT),
             metadata: Arc::default(),
             external_plugins: None,
@@ -1889,6 +1895,7 @@ mod test {
         store.register_plugin(
             PathBuf::from("path/to/custom"),
             "custom".to_string(),
+            None,
             0,
             vec!["my-rule".to_string(), "no-options".to_string()],
         );

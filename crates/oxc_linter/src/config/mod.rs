@@ -45,6 +45,8 @@ pub struct LintConfig {
     /// External JS plugin declarations.
     pub(crate) external_plugins: Option<Arc<FxHashSet<ExternalPluginEntry>>>,
     pub(crate) settings: OxlintSettings,
+    /// Language plugin declarations, as configured.
+    pub(crate) language_plugins: Option<Arc<[LanguagePluginEntry]>>,
     /// Environments enable and disable collections of global variables.
     pub(crate) env: OxlintEnv,
     /// Enabled or disabled specific global variables.
@@ -63,6 +65,7 @@ impl From<Oxlintrc> for LintConfig {
             schema,
             plugins,
             external_plugins,
+            language_plugins,
             categories: _,
             rules: _,
             settings,
@@ -78,6 +81,7 @@ impl From<Oxlintrc> for LintConfig {
         Self {
             plugins: plugins.unwrap_or_default(),
             external_plugins: external_plugins.map(Arc::new),
+            language_plugins: language_plugins.map(Arc::from),
             settings,
             env,
             globals,

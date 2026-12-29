@@ -286,8 +286,7 @@ impl NoUnusedVars {
             // ignored because variable name matches one of several ignore
             // patterns. Report if used. Exporting a declaration is not a use.
             Some(IgnoreReason::NamePattern) => {
-                if self.report_used_ignore_pattern
-                    && (symbol.has_usages(self) || is_used_in_markup)
+                if self.report_used_ignore_pattern && (symbol.has_usages(self) || is_used_in_markup)
                 {
                     ctx.diagnostic(diagnostic::used_ignored(symbol, &self.vars_ignore_pattern));
                 }

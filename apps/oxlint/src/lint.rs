@@ -579,7 +579,7 @@ impl CliRunner {
                 print_and_flush_stdout(stdout, &format!("\n{text}"));
             } else {
                 let mut stderr = std::io::stderr();
-                write_and_flush_stdout(&mut stderr, text.as_bytes());
+                print_and_flush_stderr(&mut stderr, &text);
             }
         }
 
