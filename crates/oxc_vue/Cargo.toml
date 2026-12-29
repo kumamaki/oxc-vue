@@ -1,0 +1,22 @@
+[package]
+name = "oxc_vue"
+version = "0.165.1"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+rust-version.workspace = true
+description = "Lints Vue single-file components with Vize"
+
+[lints]
+workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+# A sibling checkout with its own OXC version, so only text and byte offsets cross this boundary.
+# Needs <https://github.com/ubugeeei-prod/vize> at 8bdcb688.
+vize_linter = { path = "../../../vize/linter/core" }

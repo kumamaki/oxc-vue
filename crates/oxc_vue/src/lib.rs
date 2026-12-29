@@ -1,0 +1,42 @@
+//! Lints Vue single-file components with [Vize](https://github.com/ubugeeei-prod/vize).
+
+use vize_linter::Linter;
+
+/// A report on a `.vue` file, with byte offsets into the whole file.
+#[derive(Debug)]
+pub struct Finding {
+    pub rule: &'static str,
+    pub message: String,
+    pub start: u32,
+    pub end: u32,
+}
+
+pub struct VueLinter {
+    linter: Linter,
+    rules: Vec<String>,
+}
+
+impl VueLinter {
+    /// `rules` are full names, such as `vue/require-v-for-key`.
+    pub fn new(rules: Vec<String>) -> Self {
+        let linter = Linter::new()
+            .with_enabled_rules(Some(rules.iter().map(|rule| rule.as_str().into()).collect()));
+        Self { linter, rules }
+    }
+
+    pub fn lint(&self, source: &str, filename: &str) -> Vec<Finding> {
+        self.linter
+            .lint_sfc(source, filename)
+            .diagnostics
+            .into_iter()
+            // Vize adds parser reports of its own to any selection of rules.
+            .filter(|diagnostic| self.rules.iter().any(|rule| rule == diagnostic.rule_name))
+            .map(|diagnostic| Finding {
+                rule: diagnostic.rule_name,
+                message: diagnostic.message.to_string(),
+                start: diagnostic.start,
+                end: diagnostic.end,
+            })
+            .collect()
+    }
+}

@@ -1224,10 +1224,11 @@ impl Runtime {
                 Some(tx_error),
                 |me, mut module| {
                     module.content.with_dependent_mut(|allocator_guard, ModuleContentDependent {
-                        source_text: _,
+                        source_text,
                         section_contents,
                     }| {
                         assert_eq!(module.section_module_records.len(), section_contents.len());
+                        let has_sections = !module.section_module_records.is_empty();
 
                         let respect_eslint_disable_directives =
                             me.linter.respect_eslint_disable_directives();
@@ -1260,13 +1261,27 @@ impl Runtime {
                             })
                             .collect();
 
-                        if context_sub_hosts.is_empty() {
-                            return;
-                        }
-
-                        messages.lock().unwrap().extend(
-                            me.linter.run(Path::new(&module.path), context_sub_hosts, allocator_guard),
-                        );
+                        let path = Path::new(&module.path);
+                        let file_messages = if context_sub_hosts.is_empty() {
+                            if has_sections {
+                                return;
+                            }
+                            let Some((file_messages, _)) = me
+                                .linter
+                                .run_language_file_without_scripts(path, source_text, None)
+                            else {
+                                return;
+                            };
+                            file_messages
+                        } else {
+                            me.linter.run_with_source_text(
+                                path,
+                                source_text,
+                                context_sub_hosts,
+                                allocator_guard,
+                            )
+                        };
+                        messages.lock().unwrap().extend(file_messages);
                     });
                 },
             );

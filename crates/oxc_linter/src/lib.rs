@@ -67,6 +67,7 @@ mod suppression;
 pub(crate) mod timing;
 mod tsgolint;
 mod utils;
+mod vue_template;
 
 pub mod loader;
 pub mod rules;
@@ -356,6 +357,19 @@ impl Linter {
         self.run_impl::<false>(path, None, context_sub_hosts, allocator, None, None, false).0
     }
 
+    /// Same as `run`, for a caller which also has the text of the whole file.
+    #[cfg(test)]
+    pub(crate) fn run_with_source_text<'a>(
+        &self,
+        path: &Path,
+        source_text: &'a str,
+        context_sub_hosts: Vec<ContextSubHost<'a>>,
+        allocator: &'a Allocator,
+    ) -> Vec<Message> {
+        let source_text = Some(source_text);
+        self.run_impl::<false>(path, source_text, context_sub_hosts, allocator, None, None, false).0
+    }
+
     /// Same as `run` but also returns the disable directives for the file
     ///
     /// `source_text` is the source text of the whole file. If a language plugin parses the file,
@@ -579,6 +593,12 @@ impl Linter {
         if let Some(error) = language_plugin_error {
             ctx_host.add_language_file_diagnostics(vec![(error, vec![])], None);
         }
+        if let Some(source_text) = source_text {
+            ctx_host.add_language_file_diagnostics(
+                vue_template::lint(path, source_text, &rules),
+                markup_directives.as_ref(),
+            );
+        }
 
         // Partial loader files (Vue/Astro/Svelte) return their directives only if the type-aware
         // backend also lints them. Otherwise their unused directives are reported here, so that
@@ -665,7 +685,7 @@ impl Linter {
         source_text: &str,
         rule_timing_store: Option<&RuleTimingStore>,
     ) -> Option<(Vec<Message>, Option<DisableDirectives>)> {
-        let ResolvedLinterState { external_rules, config, .. } = self.config.resolve(path);
+        let ResolvedLinterState { rules, external_rules, config, .. } = self.config.resolve(path);
         let (language_file, error) = self.lint_with_language_plugin(
             path,
             Some(source_text),
@@ -673,7 +693,8 @@ impl Linter {
             &config,
             rule_timing_store,
         );
-        if language_file.is_none() && error.is_none() {
+        let vue_reports = vue_template::lint(path, source_text, &rules);
+        if language_file.is_none() && error.is_none() && vue_reports.is_empty() {
             return None;
         }
         let markup_directives = language_file.as_ref().and_then(|file| {
@@ -690,6 +711,7 @@ impl Linter {
             .map(|(message, _rule_names)| message)
             .collect();
         messages.extend(error);
+        messages.extend(vue_reports.into_iter().map(|(message, _rule_names)| message));
 
         if self.options.type_aware_partial_loader_files {
             return Some((messages, markup_directives));
