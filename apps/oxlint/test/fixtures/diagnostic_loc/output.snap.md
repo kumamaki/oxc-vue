@@ -3,6 +3,13 @@
 
 # stdout
 ```
+  x loc-plugin(no-bugger): End past the file
+   ,-[files/index.js:1:1]
+ 1 | ,-> debugger;
+ 2 | |   debugger;
+ 3 | `-> debugger;
+   `----
+
   x loc-plugin(no-bugger): Bugger!
    ,-[files/index.js:1:3]
  1 | debugger;
@@ -54,7 +61,7 @@
  2 | debugger;
    `----
 
-Found 0 warnings and 8 errors.
+Found 0 warnings and 9 errors.
 Finished in Xms on 4 files with 1 rules using X threads.
 ```
 

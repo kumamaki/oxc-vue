@@ -34,6 +34,11 @@ const plugin: Plugin = {
               return;
             }
 
+            // `max-len` reports a column past the end of the file for a last line with tabs
+            context.report({
+              message: "End past the file",
+              loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 999 } },
+            });
             context.report({
               message: "Misaligned location",
               loc: {

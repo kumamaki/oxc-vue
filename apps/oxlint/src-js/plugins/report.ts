@@ -331,7 +331,7 @@ export function replacePlaceholders(message: string, data: DiagnosticData): stri
  * @returns The character index of the location in the file.
  * @throws {TypeError} If `lineCol` is not an object with a integer `line` and `column`.
  * @throws {RangeError} If `line` is less than or equal to 0, or greater than the number of lines in the source text.
- * @throws {RangeError} If computed offset is out of range of the source text.
+ * @throws {RangeError} If computed offset is negative.
  */
 function getOffsetFromLineColumn(lineCol: LineColumn): number {
   const { line, column } = lineCol;
@@ -370,9 +370,8 @@ function getOffsetFromLineColumn(lineCol: LineColumn): number {
 
   // Ensure offset is within bounds.
   // Do this here on JS side to prevent a NAPI error when converting to `u32` on Rust side.
-  if (offset < 0 || offset > sourceText.length) {
-    throw new RangeError("Line/column pair translates to an out of range offset");
-  }
+  if (offset < 0) throw new RangeError("Line/column pair translates to an out of range offset");
 
-  return offset;
+  // ESLint accepts a column past the end of the file. `max-len` reports one for a line with tabs.
+  return Math.min(offset, sourceText.length);
 }
