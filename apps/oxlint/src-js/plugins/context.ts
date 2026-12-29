@@ -8,15 +8,13 @@
  * This mirrors ESLint's `RuleContext` and `FileContext` types (with `RuleContext` inheriting from `FileContext`).
  * Some ESLint plugins rely on this 2-layer structure. https://github.com/oxc-project/oxc/issues/15325
  *
- * The difference is that we don't create new file context and rule context objects for each file, but instead reuse
- * the same objects over and over. After plugin loading is complete, no further `Context` objects are created.
- * This reduces pressure on garbage collector, and is required to support `createOnce` API.
+ * The difference is that we reuse the same file context object for every file, and `createOnce` rules also keep
+ * one rule context object for all files. `create` rules get a new rule context object for each file, as in ESLint.
  *
  * ## Rule context
  *
- * Each rule has its own `Context` object. It is passed to that rule's `create` and `createOnce` functions.
- * `Context` objects are created during plugin loading for each rule.
- * For each file, the same `Context` object is reused over and over.
+ * Each rule has its own `Context` object, created during plugin loading. `createOnce` receives that object.
+ * `create` receives a copy of it for each file (see `createFileRuleContext`).
  *
  * ## File context
  *
@@ -593,5 +591,19 @@ export function createContext(ruleDetails: RuleDetails): Context {
         enumerable: true,
       },
     }),
+  );
+}
+
+/**
+ * Create the `Context` object which a rule's `create` function receives for one file.
+ *
+ * It has to be a new object, because rules cache per-file data in `WeakMap`s keyed by `context`.
+ *
+ * @param context - The rule's `Context` object, with `options` set for this file
+ * @returns `Context` object for this file
+ */
+export function createFileRuleContext(context: Context): Context {
+  return Object.preventExtensions(
+    Object.create(FILE_CONTEXT, Object.getOwnPropertyDescriptors(context)),
   );
 }

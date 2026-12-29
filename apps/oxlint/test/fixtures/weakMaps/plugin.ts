@@ -17,6 +17,8 @@
 //
 // If the patch is broken (data leaks between files), the second file would reuse the first file's
 // state. The `identNames` and `ruleNames` arrays would have 6 entries instead of 3.
+//
+// `context-cache` checks the same for a `WeakMap` keyed by `context`, which ESLint also creates anew for each file.
 
 import type { Plugin, Rule, SourceCode, Context } from "#oxlint/plugins";
 
@@ -68,6 +70,19 @@ function createRuleUsingCache(): Rule {
   };
 }
 
+const filenames = new WeakMap<Context, string>();
+
+const contextCache: Rule = {
+  create(context) {
+    return {
+      "Program:exit"(node) {
+        if (!filenames.has(context)) filenames.set(context, context.filename);
+        context.report({ message: `Cached for: ${filenames.get(context)}`, node });
+      },
+    };
+  },
+};
+
 const plugin: Plugin = {
   meta: {
     name: "weakmap-cache-plugin",
@@ -76,6 +91,7 @@ const plugin: Plugin = {
     cache1: createRuleUsingCache(),
     cache2: createRuleUsingCache(),
     cache3: createRuleUsingCache(),
+    "context-cache": contextCache,
   },
 };
 

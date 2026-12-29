@@ -99,7 +99,7 @@
    `----
 
 Found 8 warnings and 3 errors.
-Finished in Xms on 4 files with 3 rules using X threads.
+Finished in Xms on 4 files with 4 rules using X threads.
 ```
 
 # stderr

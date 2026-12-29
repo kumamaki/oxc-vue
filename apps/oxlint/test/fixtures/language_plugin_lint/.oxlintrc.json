@@ -5,6 +5,7 @@
   "rules": {
     "no-debugger": "error",
     "markup-rules/no-bad-element": "error",
+    "markup-rules/context-cache": "error",
     "markup-rules/file-info": "warn"
   }
 }

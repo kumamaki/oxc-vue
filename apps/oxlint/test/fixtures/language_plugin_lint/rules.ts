@@ -52,9 +52,25 @@ const fileInfo: Rule = {
   },
 };
 
+const filenames = new WeakMap<object, string>();
+
+// `WeakMap`s keyed by `context` hold per-file data in ESLint plugins
+const contextCache: Rule = {
+  create(context) {
+    return {
+      "Program:exit"(node: any) {
+        if (!filenames.has(context)) filenames.set(context, context.filename);
+        if (filenames.get(context) !== context.filename) {
+          context.report({ node, message: `stale context: ${filenames.get(context)}` });
+        }
+      },
+    };
+  },
+};
+
 const plugin: Plugin = {
   meta: { name: "markup-rules" },
-  rules: { "no-bad-element": noBadElement, "file-info": fileInfo },
+  rules: { "no-bad-element": noBadElement, "file-info": fileInfo, "context-cache": contextCache },
 };
 
 export default plugin;

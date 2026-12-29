@@ -5,7 +5,7 @@
  * into the syntax tree of that language. JS plugin rules then run on that syntax tree.
  */
 
-import { setupFileContext } from "./context.ts";
+import { createFileRuleContext, setupFileContext } from "./context.ts";
 import { afterHooks, resetFile, resetStateAfterError, runAfterHooks } from "./lint.ts";
 import { languageFile, setupLanguageFile } from "./language_source_code.ts";
 import {
@@ -444,10 +444,11 @@ function lintLanguageFileImpl(
     if (visitor === null) {
       // Rule defined with `create` method
       debugAssertIsNonNull(ruleDetails.rule.create);
+      const context = createFileRuleContext(ruleDetails.context);
       visitor =
         timing === undefined
-          ? ruleDetails.rule.create(ruleDetails.context)
-          : timeCall(timing, () => ruleDetails.rule.create!(ruleDetails.context));
+          ? ruleDetails.rule.create(context)
+          : timeCall(timing, () => ruleDetails.rule.create!(context));
     } else {
       // Rule defined with `createOnce` method
       const { beforeHook, afterHook } = ruleDetails;

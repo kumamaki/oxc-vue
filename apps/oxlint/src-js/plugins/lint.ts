@@ -1,5 +1,5 @@
 import { walkProgramWithCfg, resetCfgWalk } from "./cfg.ts";
-import { setupFileContext, resetFileContext } from "./context.ts";
+import { createFileRuleContext, setupFileContext, resetFileContext } from "./context.ts";
 import { registeredRules } from "./load.ts";
 import { allOptions, DEFAULT_OPTIONS_ID } from "./options.ts";
 import { diagnostics } from "./report.ts";
@@ -243,10 +243,11 @@ export function lintFileImpl(
     if (visitor === null) {
       // Rule defined with `create` method
       debugAssertIsNonNull(ruleDetails.rule.create);
+      const context = createFileRuleContext(ruleDetails.context);
       visitor =
         timing === undefined
-          ? ruleDetails.rule.create(ruleDetails.context)
-          : timeCall(timing, () => ruleDetails.rule.create!(ruleDetails.context));
+          ? ruleDetails.rule.create(context)
+          : timeCall(timing, () => ruleDetails.rule.create!(context));
     } else {
       // Rule defined with `createOnce` method
       const { beforeHook, afterHook } = ruleDetails;
