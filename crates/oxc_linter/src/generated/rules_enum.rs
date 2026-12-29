@@ -852,53 +852,196 @@ pub use crate::rules::vitest::valid_expect::ValidExpect as VitestValidExpect;
 pub use crate::rules::vitest::valid_expect_in_promise::ValidExpectInPromise as VitestValidExpectInPromise;
 pub use crate::rules::vitest::valid_title::ValidTitle as VitestValidTitle;
 pub use crate::rules::vitest::warn_todo::WarnTodo as VitestWarnTodo;
+pub use crate::rules::vue::attribute_hyphenation::AttributeHyphenation as VueAttributeHyphenation;
+pub use crate::rules::vue::block_lang::BlockLang as VueBlockLang;
+pub use crate::rules::vue::camelcase::Camelcase as VueCamelcase;
 pub use crate::rules::vue::component_definition_name_casing::ComponentDefinitionNameCasing as VueComponentDefinitionNameCasing;
+pub use crate::rules::vue::component_name_in_template_casing::ComponentNameInTemplateCasing as VueComponentNameInTemplateCasing;
+pub use crate::rules::vue::component_options_name_casing::ComponentOptionsNameCasing as VueComponentOptionsNameCasing;
+pub use crate::rules::vue::custom_event_name_casing::CustomEventNameCasing as VueCustomEventNameCasing;
 pub use crate::rules::vue::define_emits_declaration::DefineEmitsDeclaration as VueDefineEmitsDeclaration;
+pub use crate::rules::vue::define_macros_order::DefineMacrosOrder as VueDefineMacrosOrder;
 pub use crate::rules::vue::define_props_declaration::DefinePropsDeclaration as VueDefinePropsDeclaration;
 pub use crate::rules::vue::define_props_destructuring::DefinePropsDestructuring as VueDefinePropsDestructuring;
+pub use crate::rules::vue::dot_notation::DotNotation as VueDotNotation;
+pub use crate::rules::vue::enforce_style_attribute::EnforceStyleAttribute as VueEnforceStyleAttribute;
+pub use crate::rules::vue::eqeqeq::Eqeqeq as VueEqeqeq;
+pub use crate::rules::vue::html_button_has_type::HtmlButtonHasType as VueHtmlButtonHasType;
+pub use crate::rules::vue::html_end_tags::HtmlEndTags as VueHtmlEndTags;
+pub use crate::rules::vue::html_quotes::HtmlQuotes as VueHtmlQuotes;
+pub use crate::rules::vue::html_self_closing::HtmlSelfClosing as VueHtmlSelfClosing;
+pub use crate::rules::vue::jsx_uses_vars::JsxUsesVars as VueJsxUsesVars;
+pub use crate::rules::vue::max_lines_per_block::MaxLinesPerBlock as VueMaxLinesPerBlock;
 pub use crate::rules::vue::max_props::MaxProps as VueMaxProps;
+pub use crate::rules::vue::max_template_depth::MaxTemplateDepth as VueMaxTemplateDepth;
+pub use crate::rules::vue::multi_word_component_names::MultiWordComponentNames as VueMultiWordComponentNames;
+pub use crate::rules::vue::mustache_interpolation_spacing::MustacheInterpolationSpacing as VueMustacheInterpolationSpacing;
 pub use crate::rules::vue::next_tick_style::NextTickStyle as VueNextTickStyle;
 pub use crate::rules::vue::no_arrow_functions_in_watch::NoArrowFunctionsInWatch as VueNoArrowFunctionsInWatch;
 pub use crate::rules::vue::no_async_in_computed_properties::NoAsyncInComputedProperties as VueNoAsyncInComputedProperties;
+pub use crate::rules::vue::no_bare_strings_in_template::NoBareStringsInTemplate as VueNoBareStringsInTemplate;
+pub use crate::rules::vue::no_boolean_default::NoBooleanDefault as VueNoBooleanDefault;
+pub use crate::rules::vue::no_child_content::NoChildContent as VueNoChildContent;
 pub use crate::rules::vue::no_computed_properties_in_data::NoComputedPropertiesInData as VueNoComputedPropertiesInData;
+pub use crate::rules::vue::no_console::NoConsole as VueNoConsole;
+pub use crate::rules::vue::no_constant_condition::NoConstantCondition as VueNoConstantCondition;
+pub use crate::rules::vue::no_content_outside_block::NoContentOutsideBlock as VueNoContentOutsideBlock;
+pub use crate::rules::vue::no_define_model_default::NoDefineModelDefault as VueNoDefineModelDefault;
 pub use crate::rules::vue::no_deprecated_data_object_declaration::NoDeprecatedDataObjectDeclaration as VueNoDeprecatedDataObjectDeclaration;
 pub use crate::rules::vue::no_deprecated_delete_set::NoDeprecatedDeleteSet as VueNoDeprecatedDeleteSet;
 pub use crate::rules::vue::no_deprecated_destroyed_lifecycle::NoDeprecatedDestroyedLifecycle as VueNoDeprecatedDestroyedLifecycle;
+pub use crate::rules::vue::no_deprecated_dollar_listeners_api::NoDeprecatedDollarListenersApi as VueNoDeprecatedDollarListenersApi;
+pub use crate::rules::vue::no_deprecated_dollar_scopedslots_api::NoDeprecatedDollarScopedslotsApi as VueNoDeprecatedDollarScopedslotsApi;
 pub use crate::rules::vue::no_deprecated_events_api::NoDeprecatedEventsApi as VueNoDeprecatedEventsApi;
+pub use crate::rules::vue::no_deprecated_filter::NoDeprecatedFilter as VueNoDeprecatedFilter;
+pub use crate::rules::vue::no_deprecated_functional_template::NoDeprecatedFunctionalTemplate as VueNoDeprecatedFunctionalTemplate;
+pub use crate::rules::vue::no_deprecated_html_element_is::NoDeprecatedHtmlElementIs as VueNoDeprecatedHtmlElementIs;
+pub use crate::rules::vue::no_deprecated_inline_template::NoDeprecatedInlineTemplate as VueNoDeprecatedInlineTemplate;
 pub use crate::rules::vue::no_deprecated_model_definition::NoDeprecatedModelDefinition as VueNoDeprecatedModelDefinition;
 pub use crate::rules::vue::no_deprecated_props_default_this::NoDeprecatedPropsDefaultThis as VueNoDeprecatedPropsDefaultThis;
+pub use crate::rules::vue::no_deprecated_router_link_tag_prop::NoDeprecatedRouterLinkTagProp as VueNoDeprecatedRouterLinkTagProp;
+pub use crate::rules::vue::no_deprecated_scope_attribute::NoDeprecatedScopeAttribute as VueNoDeprecatedScopeAttribute;
+pub use crate::rules::vue::no_deprecated_slot_attribute::NoDeprecatedSlotAttribute as VueNoDeprecatedSlotAttribute;
+pub use crate::rules::vue::no_deprecated_slot_scope_attribute::NoDeprecatedSlotScopeAttribute as VueNoDeprecatedSlotScopeAttribute;
+pub use crate::rules::vue::no_deprecated_v_bind_sync::NoDeprecatedVBindSync as VueNoDeprecatedVBindSync;
+pub use crate::rules::vue::no_deprecated_v_is::NoDeprecatedVIs as VueNoDeprecatedVIs;
+pub use crate::rules::vue::no_deprecated_v_on_native_modifier::NoDeprecatedVOnNativeModifier as VueNoDeprecatedVOnNativeModifier;
+pub use crate::rules::vue::no_deprecated_v_on_number_modifiers::NoDeprecatedVOnNumberModifiers as VueNoDeprecatedVOnNumberModifiers;
 pub use crate::rules::vue::no_deprecated_vue_config_keycodes::NoDeprecatedVueConfigKeycodes as VueNoDeprecatedVueConfigKeycodes;
 pub use crate::rules::vue::no_dupe_keys::NoDupeKeys as VueNoDupeKeys;
+pub use crate::rules::vue::no_dupe_v_else_if::NoDupeVElseIf as VueNoDupeVElseIf;
+pub use crate::rules::vue::no_duplicate_attr_inheritance::NoDuplicateAttrInheritance as VueNoDuplicateAttrInheritance;
+pub use crate::rules::vue::no_duplicate_attributes::NoDuplicateAttributes as VueNoDuplicateAttributes;
+pub use crate::rules::vue::no_empty_component_block::NoEmptyComponentBlock as VueNoEmptyComponentBlock;
+pub use crate::rules::vue::no_empty_pattern::NoEmptyPattern as VueNoEmptyPattern;
 pub use crate::rules::vue::no_export_in_script_setup::NoExportInScriptSetup as VueNoExportInScriptSetup;
 pub use crate::rules::vue::no_expose_after_await::NoExposeAfterAwait as VueNoExposeAfterAwait;
+pub use crate::rules::vue::no_implicit_coercion::NoImplicitCoercion as VueNoImplicitCoercion;
 pub use crate::rules::vue::no_import_compiler_macros::NoImportCompilerMacros as VueNoImportCompilerMacros;
+pub use crate::rules::vue::no_irregular_whitespace::NoIrregularWhitespace as VueNoIrregularWhitespace;
 pub use crate::rules::vue::no_lifecycle_after_await::NoLifecycleAfterAwait as VueNoLifecycleAfterAwait;
+pub use crate::rules::vue::no_literals_in_template::NoLiteralsInTemplate as VueNoLiteralsInTemplate;
+pub use crate::rules::vue::no_lone_template::NoLoneTemplate as VueNoLoneTemplate;
+pub use crate::rules::vue::no_loss_of_precision::NoLossOfPrecision as VueNoLossOfPrecision;
+pub use crate::rules::vue::no_multi_spaces::NoMultiSpaces as VueNoMultiSpaces;
+pub use crate::rules::vue::no_multiple_objects_in_class::NoMultipleObjectsInClass as VueNoMultipleObjectsInClass;
 pub use crate::rules::vue::no_multiple_slot_args::NoMultipleSlotArgs as VueNoMultipleSlotArgs;
+pub use crate::rules::vue::no_multiple_template_root::NoMultipleTemplateRoot as VueNoMultipleTemplateRoot;
+pub use crate::rules::vue::no_mutating_props::NoMutatingProps as VueNoMutatingProps;
+pub use crate::rules::vue::no_negated_condition::NoNegatedCondition as VueNoNegatedCondition;
+pub use crate::rules::vue::no_negated_v_if_condition::NoNegatedVIfCondition as VueNoNegatedVIfCondition;
+pub use crate::rules::vue::no_potential_component_option_typo::NoPotentialComponentOptionTypo as VueNoPotentialComponentOptionTypo;
+pub use crate::rules::vue::no_props_shadow::NoPropsShadow as VueNoPropsShadow;
+pub use crate::rules::vue::no_ref_as_operand::NoRefAsOperand as VueNoRefAsOperand;
 pub use crate::rules::vue::no_required_prop_with_default::NoRequiredPropWithDefault as VueNoRequiredPropWithDefault;
 pub use crate::rules::vue::no_reserved_component_names::NoReservedComponentNames as VueNoReservedComponentNames;
 pub use crate::rules::vue::no_reserved_keys::NoReservedKeys as VueNoReservedKeys;
 pub use crate::rules::vue::no_reserved_props::NoReservedProps as VueNoReservedProps;
+pub use crate::rules::vue::no_restricted_block::NoRestrictedBlock as VueNoRestrictedBlock;
+pub use crate::rules::vue::no_restricted_call_after_await::NoRestrictedCallAfterAwait as VueNoRestrictedCallAfterAwait;
+pub use crate::rules::vue::no_restricted_class::NoRestrictedClass as VueNoRestrictedClass;
+pub use crate::rules::vue::no_restricted_component_names::NoRestrictedComponentNames as VueNoRestrictedComponentNames;
+pub use crate::rules::vue::no_restricted_component_options::NoRestrictedComponentOptions as VueNoRestrictedComponentOptions;
+pub use crate::rules::vue::no_restricted_custom_event::NoRestrictedCustomEvent as VueNoRestrictedCustomEvent;
+pub use crate::rules::vue::no_restricted_html_elements::NoRestrictedHtmlElements as VueNoRestrictedHtmlElements;
+pub use crate::rules::vue::no_restricted_props::NoRestrictedProps as VueNoRestrictedProps;
+pub use crate::rules::vue::no_restricted_static_attribute::NoRestrictedStaticAttribute as VueNoRestrictedStaticAttribute;
+pub use crate::rules::vue::no_restricted_syntax::NoRestrictedSyntax as VueNoRestrictedSyntax;
+pub use crate::rules::vue::no_restricted_v_bind::NoRestrictedVBind as VueNoRestrictedVBind;
+pub use crate::rules::vue::no_restricted_v_on::NoRestrictedVOn as VueNoRestrictedVOn;
+pub use crate::rules::vue::no_root_v_if::NoRootVIf as VueNoRootVIf;
+pub use crate::rules::vue::no_shadow_native_events::NoShadowNativeEvents as VueNoShadowNativeEvents;
 pub use crate::rules::vue::no_shared_component_data::NoSharedComponentData as VueNoSharedComponentData;
 pub use crate::rules::vue::no_side_effects_in_computed_properties::NoSideEffectsInComputedProperties as VueNoSideEffectsInComputedProperties;
+pub use crate::rules::vue::no_sparse_arrays::NoSparseArrays as VueNoSparseArrays;
+pub use crate::rules::vue::no_static_inline_styles::NoStaticInlineStyles as VueNoStaticInlineStyles;
+pub use crate::rules::vue::no_template_key::NoTemplateKey as VueNoTemplateKey;
+pub use crate::rules::vue::no_template_shadow::NoTemplateShadow as VueNoTemplateShadow;
+pub use crate::rules::vue::no_template_target_blank::NoTemplateTargetBlank as VueNoTemplateTargetBlank;
+pub use crate::rules::vue::no_textarea_mustache::NoTextareaMustache as VueNoTextareaMustache;
 pub use crate::rules::vue::no_this_in_before_route_enter::NoThisInBeforeRouteEnter as VueNoThisInBeforeRouteEnter;
+pub use crate::rules::vue::no_unsupported_features::NoUnsupportedFeatures as VueNoUnsupportedFeatures;
+pub use crate::rules::vue::no_unused_components::NoUnusedComponents as VueNoUnusedComponents;
+pub use crate::rules::vue::no_unused_emit_declarations::NoUnusedEmitDeclarations as VueNoUnusedEmitDeclarations;
+pub use crate::rules::vue::no_unused_properties::NoUnusedProperties as VueNoUnusedProperties;
+pub use crate::rules::vue::no_unused_refs::NoUnusedRefs as VueNoUnusedRefs;
+pub use crate::rules::vue::no_unused_vars::NoUnusedVars as VueNoUnusedVars;
+pub use crate::rules::vue::no_use_computed_property_like_method::NoUseComputedPropertyLikeMethod as VueNoUseComputedPropertyLikeMethod;
+pub use crate::rules::vue::no_use_v_else_with_v_for::NoUseVElseWithVFor as VueNoUseVElseWithVFor;
+pub use crate::rules::vue::no_use_v_if_with_v_for::NoUseVIfWithVFor as VueNoUseVIfWithVFor;
+pub use crate::rules::vue::no_useless_concat::NoUselessConcat as VueNoUselessConcat;
+pub use crate::rules::vue::no_useless_mustaches::NoUselessMustaches as VueNoUselessMustaches;
+pub use crate::rules::vue::no_useless_template_attributes::NoUselessTemplateAttributes as VueNoUselessTemplateAttributes;
+pub use crate::rules::vue::no_useless_v_bind::NoUselessVBind as VueNoUselessVBind;
+pub use crate::rules::vue::no_v_for_template_key::NoVForTemplateKey as VueNoVForTemplateKey;
+pub use crate::rules::vue::no_v_for_template_key_on_child::NoVForTemplateKeyOnChild as VueNoVForTemplateKeyOnChild;
+pub use crate::rules::vue::no_v_html::NoVHtml as VueNoVHtml;
+pub use crate::rules::vue::no_v_text::NoVText as VueNoVText;
+pub use crate::rules::vue::no_v_text_v_html_on_component::NoVTextVHtmlOnComponent as VueNoVTextVHtmlOnComponent;
 pub use crate::rules::vue::no_watch_after_await::NoWatchAfterAwait as VueNoWatchAfterAwait;
+pub use crate::rules::vue::object_shorthand::ObjectShorthand as VueObjectShorthand;
+pub use crate::rules::vue::one_component_per_file::OneComponentPerFile as VueOneComponentPerFile;
+pub use crate::rules::vue::order_in_components::OrderInComponents as VueOrderInComponents;
+pub use crate::rules::vue::prefer_define_options::PreferDefineOptions as VuePreferDefineOptions;
 pub use crate::rules::vue::prefer_import_from_vue::PreferImportFromVue as VuePreferImportFromVue;
+pub use crate::rules::vue::prefer_single_event_payload::PreferSingleEventPayload as VuePreferSingleEventPayload;
+pub use crate::rules::vue::prefer_template::PreferTemplate as VuePreferTemplate;
+pub use crate::rules::vue::prefer_true_attribute_shorthand::PreferTrueAttributeShorthand as VuePreferTrueAttributeShorthand;
+pub use crate::rules::vue::prefer_use_template_ref::PreferUseTemplateRef as VuePreferUseTemplateRef;
+pub use crate::rules::vue::prefer_v_model::PreferVModel as VuePreferVModel;
 pub use crate::rules::vue::prop_name_casing::PropNameCasing as VuePropNameCasing;
+pub use crate::rules::vue::quote_props::QuoteProps as VueQuoteProps;
+pub use crate::rules::vue::require_component_is::RequireComponentIs as VueRequireComponentIs;
 pub use crate::rules::vue::require_default_export::RequireDefaultExport as VueRequireDefaultExport;
 pub use crate::rules::vue::require_default_prop::RequireDefaultProp as VueRequireDefaultProp;
 pub use crate::rules::vue::require_direct_export::RequireDirectExport as VueRequireDirectExport;
+pub use crate::rules::vue::require_explicit_emits::RequireExplicitEmits as VueRequireExplicitEmits;
+pub use crate::rules::vue::require_explicit_slots::RequireExplicitSlots as VueRequireExplicitSlots;
+pub use crate::rules::vue::require_macro_variable_name::RequireMacroVariableName as VueRequireMacroVariableName;
+pub use crate::rules::vue::require_prop_comment::RequirePropComment as VueRequirePropComment;
 pub use crate::rules::vue::require_prop_type_constructor::RequirePropTypeConstructor as VueRequirePropTypeConstructor;
 pub use crate::rules::vue::require_prop_types::RequirePropTypes as VueRequirePropTypes;
 pub use crate::rules::vue::require_render_return::RequireRenderReturn as VueRequireRenderReturn;
 pub use crate::rules::vue::require_slots_as_functions::RequireSlotsAsFunctions as VueRequireSlotsAsFunctions;
+pub use crate::rules::vue::require_toggle_inside_transition::RequireToggleInsideTransition as VueRequireToggleInsideTransition;
+pub use crate::rules::vue::require_typed_object_prop::RequireTypedObjectProp as VueRequireTypedObjectProp;
 pub use crate::rules::vue::require_typed_ref::RequireTypedRef as VueRequireTypedRef;
 pub use crate::rules::vue::require_v_for_key::RequireVForKey as VueRequireVForKey;
+pub use crate::rules::vue::require_valid_default_prop::RequireValidDefaultProp as VueRequireValidDefaultProp;
 pub use crate::rules::vue::return_in_computed_property::ReturnInComputedProperty as VueReturnInComputedProperty;
 pub use crate::rules::vue::return_in_emits_validator::ReturnInEmitsValidator as VueReturnInEmitsValidator;
+pub use crate::rules::vue::slot_name_casing::SlotNameCasing as VueSlotNameCasing;
+pub use crate::rules::vue::sort_keys::SortKeys as VueSortKeys;
+pub use crate::rules::vue::this_in_template::ThisInTemplate as VueThisInTemplate;
+pub use crate::rules::vue::use_v_on_exact::UseVOnExact as VueUseVOnExact;
+pub use crate::rules::vue::v_bind_style::VBindStyle as VueVBindStyle;
+pub use crate::rules::vue::v_if_else_key::VIfElseKey as VueVIfElseKey;
+pub use crate::rules::vue::v_on_event_hyphenation::VOnEventHyphenation as VueVOnEventHyphenation;
+pub use crate::rules::vue::v_on_handler_style::VOnHandlerStyle as VueVOnHandlerStyle;
+pub use crate::rules::vue::v_on_style::VOnStyle as VueVOnStyle;
+pub use crate::rules::vue::v_slot_style::VSlotStyle as VueVSlotStyle;
+pub use crate::rules::vue::valid_attribute_name::ValidAttributeName as VueValidAttributeName;
 pub use crate::rules::vue::valid_define_emits::ValidDefineEmits as VueValidDefineEmits;
 pub use crate::rules::vue::valid_define_options::ValidDefineOptions as VueValidDefineOptions;
 pub use crate::rules::vue::valid_define_props::ValidDefineProps as VueValidDefineProps;
 pub use crate::rules::vue::valid_next_tick::ValidNextTick as VueValidNextTick;
+pub use crate::rules::vue::valid_template_root::ValidTemplateRoot as VueValidTemplateRoot;
+pub use crate::rules::vue::valid_v_bind::ValidVBind as VueValidVBind;
+pub use crate::rules::vue::valid_v_cloak::ValidVCloak as VueValidVCloak;
+pub use crate::rules::vue::valid_v_else::ValidVElse as VueValidVElse;
+pub use crate::rules::vue::valid_v_else_if::ValidVElseIf as VueValidVElseIf;
+pub use crate::rules::vue::valid_v_for::ValidVFor as VueValidVFor;
+pub use crate::rules::vue::valid_v_html::ValidVHtml as VueValidVHtml;
+pub use crate::rules::vue::valid_v_if::ValidVIf as VueValidVIf;
+pub use crate::rules::vue::valid_v_is::ValidVIs as VueValidVIs;
+pub use crate::rules::vue::valid_v_memo::ValidVMemo as VueValidVMemo;
+pub use crate::rules::vue::valid_v_model::ValidVModel as VueValidVModel;
+pub use crate::rules::vue::valid_v_on::ValidVOn as VueValidVOn;
+pub use crate::rules::vue::valid_v_once::ValidVOnce as VueValidVOnce;
+pub use crate::rules::vue::valid_v_pre::ValidVPre as VueValidVPre;
+pub use crate::rules::vue::valid_v_show::ValidVShow as VueValidVShow;
+pub use crate::rules::vue::valid_v_slot::ValidVSlot as VueValidVSlot;
+pub use crate::rules::vue::valid_v_text::ValidVText as VueValidVText;
 use crate::{
     AstNode,
     context::{ContextHost, LintContext},
@@ -1762,53 +1905,196 @@ pub enum RuleEnum {
     NodeNoProcessEnv(NodeNoProcessEnv),
     NodeNoSync(NodeNoSync),
     NodeNoTopLevelAwait(NodeNoTopLevelAwait),
+    VueAttributeHyphenation(VueAttributeHyphenation),
+    VueBlockLang(VueBlockLang),
+    VueCamelcase(VueCamelcase),
     VueComponentDefinitionNameCasing(VueComponentDefinitionNameCasing),
+    VueComponentNameInTemplateCasing(VueComponentNameInTemplateCasing),
+    VueComponentOptionsNameCasing(VueComponentOptionsNameCasing),
+    VueCustomEventNameCasing(VueCustomEventNameCasing),
     VueDefineEmitsDeclaration(VueDefineEmitsDeclaration),
+    VueDefineMacrosOrder(VueDefineMacrosOrder),
     VueDefinePropsDeclaration(VueDefinePropsDeclaration),
     VueDefinePropsDestructuring(VueDefinePropsDestructuring),
+    VueDotNotation(VueDotNotation),
+    VueEnforceStyleAttribute(VueEnforceStyleAttribute),
+    VueEqeqeq(VueEqeqeq),
+    VueHtmlButtonHasType(VueHtmlButtonHasType),
+    VueHtmlEndTags(VueHtmlEndTags),
+    VueHtmlQuotes(VueHtmlQuotes),
+    VueHtmlSelfClosing(VueHtmlSelfClosing),
+    VueJsxUsesVars(VueJsxUsesVars),
+    VueMaxLinesPerBlock(VueMaxLinesPerBlock),
     VueMaxProps(VueMaxProps),
+    VueMaxTemplateDepth(VueMaxTemplateDepth),
+    VueMultiWordComponentNames(VueMultiWordComponentNames),
+    VueMustacheInterpolationSpacing(VueMustacheInterpolationSpacing),
     VueNextTickStyle(VueNextTickStyle),
     VueNoArrowFunctionsInWatch(VueNoArrowFunctionsInWatch),
     VueNoAsyncInComputedProperties(VueNoAsyncInComputedProperties),
+    VueNoBareStringsInTemplate(VueNoBareStringsInTemplate),
+    VueNoBooleanDefault(VueNoBooleanDefault),
+    VueNoChildContent(VueNoChildContent),
     VueNoComputedPropertiesInData(VueNoComputedPropertiesInData),
+    VueNoConsole(VueNoConsole),
+    VueNoConstantCondition(VueNoConstantCondition),
+    VueNoContentOutsideBlock(VueNoContentOutsideBlock),
+    VueNoDefineModelDefault(VueNoDefineModelDefault),
     VueNoDeprecatedDataObjectDeclaration(VueNoDeprecatedDataObjectDeclaration),
     VueNoDeprecatedDeleteSet(VueNoDeprecatedDeleteSet),
     VueNoDeprecatedDestroyedLifecycle(VueNoDeprecatedDestroyedLifecycle),
+    VueNoDeprecatedDollarListenersApi(VueNoDeprecatedDollarListenersApi),
+    VueNoDeprecatedDollarScopedslotsApi(VueNoDeprecatedDollarScopedslotsApi),
     VueNoDeprecatedEventsApi(VueNoDeprecatedEventsApi),
+    VueNoDeprecatedFilter(VueNoDeprecatedFilter),
+    VueNoDeprecatedFunctionalTemplate(VueNoDeprecatedFunctionalTemplate),
+    VueNoDeprecatedHtmlElementIs(VueNoDeprecatedHtmlElementIs),
+    VueNoDeprecatedInlineTemplate(VueNoDeprecatedInlineTemplate),
     VueNoDeprecatedModelDefinition(VueNoDeprecatedModelDefinition),
     VueNoDeprecatedPropsDefaultThis(VueNoDeprecatedPropsDefaultThis),
+    VueNoDeprecatedRouterLinkTagProp(VueNoDeprecatedRouterLinkTagProp),
+    VueNoDeprecatedScopeAttribute(VueNoDeprecatedScopeAttribute),
+    VueNoDeprecatedSlotAttribute(VueNoDeprecatedSlotAttribute),
+    VueNoDeprecatedSlotScopeAttribute(VueNoDeprecatedSlotScopeAttribute),
+    VueNoDeprecatedVBindSync(VueNoDeprecatedVBindSync),
+    VueNoDeprecatedVIs(VueNoDeprecatedVIs),
+    VueNoDeprecatedVOnNativeModifier(VueNoDeprecatedVOnNativeModifier),
+    VueNoDeprecatedVOnNumberModifiers(VueNoDeprecatedVOnNumberModifiers),
     VueNoDeprecatedVueConfigKeycodes(VueNoDeprecatedVueConfigKeycodes),
     VueNoDupeKeys(VueNoDupeKeys),
+    VueNoDupeVElseIf(VueNoDupeVElseIf),
+    VueNoDuplicateAttrInheritance(VueNoDuplicateAttrInheritance),
+    VueNoDuplicateAttributes(VueNoDuplicateAttributes),
+    VueNoEmptyComponentBlock(VueNoEmptyComponentBlock),
+    VueNoEmptyPattern(VueNoEmptyPattern),
     VueNoExportInScriptSetup(VueNoExportInScriptSetup),
     VueNoExposeAfterAwait(VueNoExposeAfterAwait),
+    VueNoImplicitCoercion(VueNoImplicitCoercion),
     VueNoImportCompilerMacros(VueNoImportCompilerMacros),
+    VueNoIrregularWhitespace(VueNoIrregularWhitespace),
     VueNoLifecycleAfterAwait(VueNoLifecycleAfterAwait),
+    VueNoLiteralsInTemplate(VueNoLiteralsInTemplate),
+    VueNoLoneTemplate(VueNoLoneTemplate),
+    VueNoLossOfPrecision(VueNoLossOfPrecision),
+    VueNoMultiSpaces(VueNoMultiSpaces),
+    VueNoMultipleObjectsInClass(VueNoMultipleObjectsInClass),
     VueNoMultipleSlotArgs(VueNoMultipleSlotArgs),
+    VueNoMultipleTemplateRoot(VueNoMultipleTemplateRoot),
+    VueNoMutatingProps(VueNoMutatingProps),
+    VueNoNegatedCondition(VueNoNegatedCondition),
+    VueNoNegatedVIfCondition(VueNoNegatedVIfCondition),
+    VueNoPotentialComponentOptionTypo(VueNoPotentialComponentOptionTypo),
+    VueNoPropsShadow(VueNoPropsShadow),
+    VueNoRefAsOperand(VueNoRefAsOperand),
     VueNoRequiredPropWithDefault(VueNoRequiredPropWithDefault),
     VueNoReservedComponentNames(VueNoReservedComponentNames),
     VueNoReservedKeys(VueNoReservedKeys),
     VueNoReservedProps(VueNoReservedProps),
+    VueNoRestrictedBlock(VueNoRestrictedBlock),
+    VueNoRestrictedCallAfterAwait(VueNoRestrictedCallAfterAwait),
+    VueNoRestrictedClass(VueNoRestrictedClass),
+    VueNoRestrictedComponentNames(VueNoRestrictedComponentNames),
+    VueNoRestrictedComponentOptions(VueNoRestrictedComponentOptions),
+    VueNoRestrictedCustomEvent(VueNoRestrictedCustomEvent),
+    VueNoRestrictedHtmlElements(VueNoRestrictedHtmlElements),
+    VueNoRestrictedProps(VueNoRestrictedProps),
+    VueNoRestrictedStaticAttribute(VueNoRestrictedStaticAttribute),
+    VueNoRestrictedSyntax(VueNoRestrictedSyntax),
+    VueNoRestrictedVBind(VueNoRestrictedVBind),
+    VueNoRestrictedVOn(VueNoRestrictedVOn),
+    VueNoRootVIf(VueNoRootVIf),
+    VueNoShadowNativeEvents(VueNoShadowNativeEvents),
     VueNoSharedComponentData(VueNoSharedComponentData),
     VueNoSideEffectsInComputedProperties(VueNoSideEffectsInComputedProperties),
+    VueNoSparseArrays(VueNoSparseArrays),
+    VueNoStaticInlineStyles(VueNoStaticInlineStyles),
+    VueNoTemplateKey(VueNoTemplateKey),
+    VueNoTemplateShadow(VueNoTemplateShadow),
+    VueNoTemplateTargetBlank(VueNoTemplateTargetBlank),
+    VueNoTextareaMustache(VueNoTextareaMustache),
     VueNoThisInBeforeRouteEnter(VueNoThisInBeforeRouteEnter),
+    VueNoUnsupportedFeatures(VueNoUnsupportedFeatures),
+    VueNoUnusedComponents(VueNoUnusedComponents),
+    VueNoUnusedEmitDeclarations(VueNoUnusedEmitDeclarations),
+    VueNoUnusedProperties(VueNoUnusedProperties),
+    VueNoUnusedRefs(VueNoUnusedRefs),
+    VueNoUnusedVars(VueNoUnusedVars),
+    VueNoUseComputedPropertyLikeMethod(VueNoUseComputedPropertyLikeMethod),
+    VueNoUseVElseWithVFor(VueNoUseVElseWithVFor),
+    VueNoUseVIfWithVFor(VueNoUseVIfWithVFor),
+    VueNoUselessConcat(VueNoUselessConcat),
+    VueNoUselessMustaches(VueNoUselessMustaches),
+    VueNoUselessTemplateAttributes(VueNoUselessTemplateAttributes),
+    VueNoUselessVBind(VueNoUselessVBind),
+    VueNoVForTemplateKey(VueNoVForTemplateKey),
+    VueNoVForTemplateKeyOnChild(VueNoVForTemplateKeyOnChild),
+    VueNoVHtml(VueNoVHtml),
+    VueNoVText(VueNoVText),
+    VueNoVTextVHtmlOnComponent(VueNoVTextVHtmlOnComponent),
     VueNoWatchAfterAwait(VueNoWatchAfterAwait),
+    VueObjectShorthand(VueObjectShorthand),
+    VueOneComponentPerFile(VueOneComponentPerFile),
+    VueOrderInComponents(VueOrderInComponents),
+    VuePreferDefineOptions(VuePreferDefineOptions),
     VuePreferImportFromVue(VuePreferImportFromVue),
+    VuePreferSingleEventPayload(VuePreferSingleEventPayload),
+    VuePreferTemplate(VuePreferTemplate),
+    VuePreferTrueAttributeShorthand(VuePreferTrueAttributeShorthand),
+    VuePreferUseTemplateRef(VuePreferUseTemplateRef),
+    VuePreferVModel(VuePreferVModel),
     VuePropNameCasing(VuePropNameCasing),
+    VueQuoteProps(VueQuoteProps),
+    VueRequireComponentIs(VueRequireComponentIs),
     VueRequireDefaultExport(VueRequireDefaultExport),
     VueRequireDefaultProp(VueRequireDefaultProp),
     VueRequireDirectExport(VueRequireDirectExport),
+    VueRequireExplicitEmits(VueRequireExplicitEmits),
+    VueRequireExplicitSlots(VueRequireExplicitSlots),
+    VueRequireMacroVariableName(VueRequireMacroVariableName),
+    VueRequirePropComment(VueRequirePropComment),
     VueRequirePropTypeConstructor(VueRequirePropTypeConstructor),
     VueRequirePropTypes(VueRequirePropTypes),
     VueRequireRenderReturn(VueRequireRenderReturn),
     VueRequireSlotsAsFunctions(VueRequireSlotsAsFunctions),
+    VueRequireToggleInsideTransition(VueRequireToggleInsideTransition),
+    VueRequireTypedObjectProp(VueRequireTypedObjectProp),
     VueRequireTypedRef(VueRequireTypedRef),
     VueRequireVForKey(VueRequireVForKey),
+    VueRequireValidDefaultProp(VueRequireValidDefaultProp),
     VueReturnInComputedProperty(VueReturnInComputedProperty),
     VueReturnInEmitsValidator(VueReturnInEmitsValidator),
+    VueSlotNameCasing(VueSlotNameCasing),
+    VueSortKeys(VueSortKeys),
+    VueThisInTemplate(VueThisInTemplate),
+    VueUseVOnExact(VueUseVOnExact),
+    VueVBindStyle(VueVBindStyle),
+    VueVIfElseKey(VueVIfElseKey),
+    VueVOnEventHyphenation(VueVOnEventHyphenation),
+    VueVOnHandlerStyle(VueVOnHandlerStyle),
+    VueVOnStyle(VueVOnStyle),
+    VueVSlotStyle(VueVSlotStyle),
+    VueValidAttributeName(VueValidAttributeName),
     VueValidDefineEmits(VueValidDefineEmits),
     VueValidDefineOptions(VueValidDefineOptions),
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
+    VueValidTemplateRoot(VueValidTemplateRoot),
+    VueValidVBind(VueValidVBind),
+    VueValidVCloak(VueValidVCloak),
+    VueValidVElse(VueValidVElse),
+    VueValidVElseIf(VueValidVElseIf),
+    VueValidVFor(VueValidVFor),
+    VueValidVHtml(VueValidVHtml),
+    VueValidVIf(VueValidVIf),
+    VueValidVIs(VueValidVIs),
+    VueValidVMemo(VueValidVMemo),
+    VueValidVModel(VueValidVModel),
+    VueValidVOn(VueValidVOn),
+    VueValidVOnce(VueValidVOnce),
+    VueValidVPre(VueValidVPre),
+    VueValidVShow(VueValidVShow),
+    VueValidVSlot(VueValidVSlot),
+    VueValidVText(VueValidVText),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2653,54 +2939,197 @@ const NODE_NO_PATH_CONCAT_ID: usize = 839usize;
 const NODE_NO_PROCESS_ENV_ID: usize = 840usize;
 const NODE_NO_SYNC_ID: usize = 841usize;
 const NODE_NO_TOP_LEVEL_AWAIT_ID: usize = 842usize;
-const VUE_COMPONENT_DEFINITION_NAME_CASING_ID: usize = 843usize;
-const VUE_DEFINE_EMITS_DECLARATION_ID: usize = 844usize;
-const VUE_DEFINE_PROPS_DECLARATION_ID: usize = 845usize;
-const VUE_DEFINE_PROPS_DESTRUCTURING_ID: usize = 846usize;
-const VUE_MAX_PROPS_ID: usize = 847usize;
-const VUE_NEXT_TICK_STYLE_ID: usize = 848usize;
-const VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID: usize = 849usize;
-const VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID: usize = 850usize;
-const VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID: usize = 851usize;
-const VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID: usize = 852usize;
-const VUE_NO_DEPRECATED_DELETE_SET_ID: usize = 853usize;
-const VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID: usize = 854usize;
-const VUE_NO_DEPRECATED_EVENTS_API_ID: usize = 855usize;
-const VUE_NO_DEPRECATED_MODEL_DEFINITION_ID: usize = 856usize;
-const VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID: usize = 857usize;
-const VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID: usize = 858usize;
-const VUE_NO_DUPE_KEYS_ID: usize = 859usize;
-const VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID: usize = 860usize;
-const VUE_NO_EXPOSE_AFTER_AWAIT_ID: usize = 861usize;
-const VUE_NO_IMPORT_COMPILER_MACROS_ID: usize = 862usize;
-const VUE_NO_LIFECYCLE_AFTER_AWAIT_ID: usize = 863usize;
-const VUE_NO_MULTIPLE_SLOT_ARGS_ID: usize = 864usize;
-const VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID: usize = 865usize;
-const VUE_NO_RESERVED_COMPONENT_NAMES_ID: usize = 866usize;
-const VUE_NO_RESERVED_KEYS_ID: usize = 867usize;
-const VUE_NO_RESERVED_PROPS_ID: usize = 868usize;
-const VUE_NO_SHARED_COMPONENT_DATA_ID: usize = 869usize;
-const VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID: usize = 870usize;
-const VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID: usize = 871usize;
-const VUE_NO_WATCH_AFTER_AWAIT_ID: usize = 872usize;
-const VUE_PREFER_IMPORT_FROM_VUE_ID: usize = 873usize;
-const VUE_PROP_NAME_CASING_ID: usize = 874usize;
-const VUE_REQUIRE_DEFAULT_EXPORT_ID: usize = 875usize;
-const VUE_REQUIRE_DEFAULT_PROP_ID: usize = 876usize;
-const VUE_REQUIRE_DIRECT_EXPORT_ID: usize = 877usize;
-const VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID: usize = 878usize;
-const VUE_REQUIRE_PROP_TYPES_ID: usize = 879usize;
-const VUE_REQUIRE_RENDER_RETURN_ID: usize = 880usize;
-const VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID: usize = 881usize;
-const VUE_REQUIRE_TYPED_REF_ID: usize = 882usize;
-const VUE_REQUIRE_V_FOR_KEY_ID: usize = 883usize;
-const VUE_RETURN_IN_COMPUTED_PROPERTY_ID: usize = 884usize;
-const VUE_RETURN_IN_EMITS_VALIDATOR_ID: usize = 885usize;
-const VUE_VALID_DEFINE_EMITS_ID: usize = 886usize;
-const VUE_VALID_DEFINE_OPTIONS_ID: usize = 887usize;
-const VUE_VALID_DEFINE_PROPS_ID: usize = 888usize;
-const VUE_VALID_NEXT_TICK_ID: usize = 889usize;
-static RULE_NAMES: [&str; 890usize] = [
+const VUE_ATTRIBUTE_HYPHENATION_ID: usize = 843usize;
+const VUE_BLOCK_LANG_ID: usize = 844usize;
+const VUE_CAMELCASE_ID: usize = 845usize;
+const VUE_COMPONENT_DEFINITION_NAME_CASING_ID: usize = 846usize;
+const VUE_COMPONENT_NAME_IN_TEMPLATE_CASING_ID: usize = 847usize;
+const VUE_COMPONENT_OPTIONS_NAME_CASING_ID: usize = 848usize;
+const VUE_CUSTOM_EVENT_NAME_CASING_ID: usize = 849usize;
+const VUE_DEFINE_EMITS_DECLARATION_ID: usize = 850usize;
+const VUE_DEFINE_MACROS_ORDER_ID: usize = 851usize;
+const VUE_DEFINE_PROPS_DECLARATION_ID: usize = 852usize;
+const VUE_DEFINE_PROPS_DESTRUCTURING_ID: usize = 853usize;
+const VUE_DOT_NOTATION_ID: usize = 854usize;
+const VUE_ENFORCE_STYLE_ATTRIBUTE_ID: usize = 855usize;
+const VUE_EQEQEQ_ID: usize = 856usize;
+const VUE_HTML_BUTTON_HAS_TYPE_ID: usize = 857usize;
+const VUE_HTML_END_TAGS_ID: usize = 858usize;
+const VUE_HTML_QUOTES_ID: usize = 859usize;
+const VUE_HTML_SELF_CLOSING_ID: usize = 860usize;
+const VUE_JSX_USES_VARS_ID: usize = 861usize;
+const VUE_MAX_LINES_PER_BLOCK_ID: usize = 862usize;
+const VUE_MAX_PROPS_ID: usize = 863usize;
+const VUE_MAX_TEMPLATE_DEPTH_ID: usize = 864usize;
+const VUE_MULTI_WORD_COMPONENT_NAMES_ID: usize = 865usize;
+const VUE_MUSTACHE_INTERPOLATION_SPACING_ID: usize = 866usize;
+const VUE_NEXT_TICK_STYLE_ID: usize = 867usize;
+const VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID: usize = 868usize;
+const VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID: usize = 869usize;
+const VUE_NO_BARE_STRINGS_IN_TEMPLATE_ID: usize = 870usize;
+const VUE_NO_BOOLEAN_DEFAULT_ID: usize = 871usize;
+const VUE_NO_CHILD_CONTENT_ID: usize = 872usize;
+const VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID: usize = 873usize;
+const VUE_NO_CONSOLE_ID: usize = 874usize;
+const VUE_NO_CONSTANT_CONDITION_ID: usize = 875usize;
+const VUE_NO_CONTENT_OUTSIDE_BLOCK_ID: usize = 876usize;
+const VUE_NO_DEFINE_MODEL_DEFAULT_ID: usize = 877usize;
+const VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID: usize = 878usize;
+const VUE_NO_DEPRECATED_DELETE_SET_ID: usize = 879usize;
+const VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID: usize = 880usize;
+const VUE_NO_DEPRECATED_DOLLAR_LISTENERS_API_ID: usize = 881usize;
+const VUE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API_ID: usize = 882usize;
+const VUE_NO_DEPRECATED_EVENTS_API_ID: usize = 883usize;
+const VUE_NO_DEPRECATED_FILTER_ID: usize = 884usize;
+const VUE_NO_DEPRECATED_FUNCTIONAL_TEMPLATE_ID: usize = 885usize;
+const VUE_NO_DEPRECATED_HTML_ELEMENT_IS_ID: usize = 886usize;
+const VUE_NO_DEPRECATED_INLINE_TEMPLATE_ID: usize = 887usize;
+const VUE_NO_DEPRECATED_MODEL_DEFINITION_ID: usize = 888usize;
+const VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID: usize = 889usize;
+const VUE_NO_DEPRECATED_ROUTER_LINK_TAG_PROP_ID: usize = 890usize;
+const VUE_NO_DEPRECATED_SCOPE_ATTRIBUTE_ID: usize = 891usize;
+const VUE_NO_DEPRECATED_SLOT_ATTRIBUTE_ID: usize = 892usize;
+const VUE_NO_DEPRECATED_SLOT_SCOPE_ATTRIBUTE_ID: usize = 893usize;
+const VUE_NO_DEPRECATED_V_BIND_SYNC_ID: usize = 894usize;
+const VUE_NO_DEPRECATED_V_IS_ID: usize = 895usize;
+const VUE_NO_DEPRECATED_V_ON_NATIVE_MODIFIER_ID: usize = 896usize;
+const VUE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS_ID: usize = 897usize;
+const VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID: usize = 898usize;
+const VUE_NO_DUPE_KEYS_ID: usize = 899usize;
+const VUE_NO_DUPE_V_ELSE_IF_ID: usize = 900usize;
+const VUE_NO_DUPLICATE_ATTR_INHERITANCE_ID: usize = 901usize;
+const VUE_NO_DUPLICATE_ATTRIBUTES_ID: usize = 902usize;
+const VUE_NO_EMPTY_COMPONENT_BLOCK_ID: usize = 903usize;
+const VUE_NO_EMPTY_PATTERN_ID: usize = 904usize;
+const VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID: usize = 905usize;
+const VUE_NO_EXPOSE_AFTER_AWAIT_ID: usize = 906usize;
+const VUE_NO_IMPLICIT_COERCION_ID: usize = 907usize;
+const VUE_NO_IMPORT_COMPILER_MACROS_ID: usize = 908usize;
+const VUE_NO_IRREGULAR_WHITESPACE_ID: usize = 909usize;
+const VUE_NO_LIFECYCLE_AFTER_AWAIT_ID: usize = 910usize;
+const VUE_NO_LITERALS_IN_TEMPLATE_ID: usize = 911usize;
+const VUE_NO_LONE_TEMPLATE_ID: usize = 912usize;
+const VUE_NO_LOSS_OF_PRECISION_ID: usize = 913usize;
+const VUE_NO_MULTI_SPACES_ID: usize = 914usize;
+const VUE_NO_MULTIPLE_OBJECTS_IN_CLASS_ID: usize = 915usize;
+const VUE_NO_MULTIPLE_SLOT_ARGS_ID: usize = 916usize;
+const VUE_NO_MULTIPLE_TEMPLATE_ROOT_ID: usize = 917usize;
+const VUE_NO_MUTATING_PROPS_ID: usize = 918usize;
+const VUE_NO_NEGATED_CONDITION_ID: usize = 919usize;
+const VUE_NO_NEGATED_V_IF_CONDITION_ID: usize = 920usize;
+const VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID: usize = 921usize;
+const VUE_NO_PROPS_SHADOW_ID: usize = 922usize;
+const VUE_NO_REF_AS_OPERAND_ID: usize = 923usize;
+const VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID: usize = 924usize;
+const VUE_NO_RESERVED_COMPONENT_NAMES_ID: usize = 925usize;
+const VUE_NO_RESERVED_KEYS_ID: usize = 926usize;
+const VUE_NO_RESERVED_PROPS_ID: usize = 927usize;
+const VUE_NO_RESTRICTED_BLOCK_ID: usize = 928usize;
+const VUE_NO_RESTRICTED_CALL_AFTER_AWAIT_ID: usize = 929usize;
+const VUE_NO_RESTRICTED_CLASS_ID: usize = 930usize;
+const VUE_NO_RESTRICTED_COMPONENT_NAMES_ID: usize = 931usize;
+const VUE_NO_RESTRICTED_COMPONENT_OPTIONS_ID: usize = 932usize;
+const VUE_NO_RESTRICTED_CUSTOM_EVENT_ID: usize = 933usize;
+const VUE_NO_RESTRICTED_HTML_ELEMENTS_ID: usize = 934usize;
+const VUE_NO_RESTRICTED_PROPS_ID: usize = 935usize;
+const VUE_NO_RESTRICTED_STATIC_ATTRIBUTE_ID: usize = 936usize;
+const VUE_NO_RESTRICTED_SYNTAX_ID: usize = 937usize;
+const VUE_NO_RESTRICTED_V_BIND_ID: usize = 938usize;
+const VUE_NO_RESTRICTED_V_ON_ID: usize = 939usize;
+const VUE_NO_ROOT_V_IF_ID: usize = 940usize;
+const VUE_NO_SHADOW_NATIVE_EVENTS_ID: usize = 941usize;
+const VUE_NO_SHARED_COMPONENT_DATA_ID: usize = 942usize;
+const VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID: usize = 943usize;
+const VUE_NO_SPARSE_ARRAYS_ID: usize = 944usize;
+const VUE_NO_STATIC_INLINE_STYLES_ID: usize = 945usize;
+const VUE_NO_TEMPLATE_KEY_ID: usize = 946usize;
+const VUE_NO_TEMPLATE_SHADOW_ID: usize = 947usize;
+const VUE_NO_TEMPLATE_TARGET_BLANK_ID: usize = 948usize;
+const VUE_NO_TEXTAREA_MUSTACHE_ID: usize = 949usize;
+const VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID: usize = 950usize;
+const VUE_NO_UNSUPPORTED_FEATURES_ID: usize = 951usize;
+const VUE_NO_UNUSED_COMPONENTS_ID: usize = 952usize;
+const VUE_NO_UNUSED_EMIT_DECLARATIONS_ID: usize = 953usize;
+const VUE_NO_UNUSED_PROPERTIES_ID: usize = 954usize;
+const VUE_NO_UNUSED_REFS_ID: usize = 955usize;
+const VUE_NO_UNUSED_VARS_ID: usize = 956usize;
+const VUE_NO_USE_COMPUTED_PROPERTY_LIKE_METHOD_ID: usize = 957usize;
+const VUE_NO_USE_V_ELSE_WITH_V_FOR_ID: usize = 958usize;
+const VUE_NO_USE_V_IF_WITH_V_FOR_ID: usize = 959usize;
+const VUE_NO_USELESS_CONCAT_ID: usize = 960usize;
+const VUE_NO_USELESS_MUSTACHES_ID: usize = 961usize;
+const VUE_NO_USELESS_TEMPLATE_ATTRIBUTES_ID: usize = 962usize;
+const VUE_NO_USELESS_V_BIND_ID: usize = 963usize;
+const VUE_NO_V_FOR_TEMPLATE_KEY_ID: usize = 964usize;
+const VUE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD_ID: usize = 965usize;
+const VUE_NO_V_HTML_ID: usize = 966usize;
+const VUE_NO_V_TEXT_ID: usize = 967usize;
+const VUE_NO_V_TEXT_V_HTML_ON_COMPONENT_ID: usize = 968usize;
+const VUE_NO_WATCH_AFTER_AWAIT_ID: usize = 969usize;
+const VUE_OBJECT_SHORTHAND_ID: usize = 970usize;
+const VUE_ONE_COMPONENT_PER_FILE_ID: usize = 971usize;
+const VUE_ORDER_IN_COMPONENTS_ID: usize = 972usize;
+const VUE_PREFER_DEFINE_OPTIONS_ID: usize = 973usize;
+const VUE_PREFER_IMPORT_FROM_VUE_ID: usize = 974usize;
+const VUE_PREFER_SINGLE_EVENT_PAYLOAD_ID: usize = 975usize;
+const VUE_PREFER_TEMPLATE_ID: usize = 976usize;
+const VUE_PREFER_TRUE_ATTRIBUTE_SHORTHAND_ID: usize = 977usize;
+const VUE_PREFER_USE_TEMPLATE_REF_ID: usize = 978usize;
+const VUE_PREFER_V_MODEL_ID: usize = 979usize;
+const VUE_PROP_NAME_CASING_ID: usize = 980usize;
+const VUE_QUOTE_PROPS_ID: usize = 981usize;
+const VUE_REQUIRE_COMPONENT_IS_ID: usize = 982usize;
+const VUE_REQUIRE_DEFAULT_EXPORT_ID: usize = 983usize;
+const VUE_REQUIRE_DEFAULT_PROP_ID: usize = 984usize;
+const VUE_REQUIRE_DIRECT_EXPORT_ID: usize = 985usize;
+const VUE_REQUIRE_EXPLICIT_EMITS_ID: usize = 986usize;
+const VUE_REQUIRE_EXPLICIT_SLOTS_ID: usize = 987usize;
+const VUE_REQUIRE_MACRO_VARIABLE_NAME_ID: usize = 988usize;
+const VUE_REQUIRE_PROP_COMMENT_ID: usize = 989usize;
+const VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID: usize = 990usize;
+const VUE_REQUIRE_PROP_TYPES_ID: usize = 991usize;
+const VUE_REQUIRE_RENDER_RETURN_ID: usize = 992usize;
+const VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID: usize = 993usize;
+const VUE_REQUIRE_TOGGLE_INSIDE_TRANSITION_ID: usize = 994usize;
+const VUE_REQUIRE_TYPED_OBJECT_PROP_ID: usize = 995usize;
+const VUE_REQUIRE_TYPED_REF_ID: usize = 996usize;
+const VUE_REQUIRE_V_FOR_KEY_ID: usize = 997usize;
+const VUE_REQUIRE_VALID_DEFAULT_PROP_ID: usize = 998usize;
+const VUE_RETURN_IN_COMPUTED_PROPERTY_ID: usize = 999usize;
+const VUE_RETURN_IN_EMITS_VALIDATOR_ID: usize = 1000usize;
+const VUE_SLOT_NAME_CASING_ID: usize = 1001usize;
+const VUE_SORT_KEYS_ID: usize = 1002usize;
+const VUE_THIS_IN_TEMPLATE_ID: usize = 1003usize;
+const VUE_USE_V_ON_EXACT_ID: usize = 1004usize;
+const VUE_V_BIND_STYLE_ID: usize = 1005usize;
+const VUE_V_IF_ELSE_KEY_ID: usize = 1006usize;
+const VUE_V_ON_EVENT_HYPHENATION_ID: usize = 1007usize;
+const VUE_V_ON_HANDLER_STYLE_ID: usize = 1008usize;
+const VUE_V_ON_STYLE_ID: usize = 1009usize;
+const VUE_V_SLOT_STYLE_ID: usize = 1010usize;
+const VUE_VALID_ATTRIBUTE_NAME_ID: usize = 1011usize;
+const VUE_VALID_DEFINE_EMITS_ID: usize = 1012usize;
+const VUE_VALID_DEFINE_OPTIONS_ID: usize = 1013usize;
+const VUE_VALID_DEFINE_PROPS_ID: usize = 1014usize;
+const VUE_VALID_NEXT_TICK_ID: usize = 1015usize;
+const VUE_VALID_TEMPLATE_ROOT_ID: usize = 1016usize;
+const VUE_VALID_V_BIND_ID: usize = 1017usize;
+const VUE_VALID_V_CLOAK_ID: usize = 1018usize;
+const VUE_VALID_V_ELSE_ID: usize = 1019usize;
+const VUE_VALID_V_ELSE_IF_ID: usize = 1020usize;
+const VUE_VALID_V_FOR_ID: usize = 1021usize;
+const VUE_VALID_V_HTML_ID: usize = 1022usize;
+const VUE_VALID_V_IF_ID: usize = 1023usize;
+const VUE_VALID_V_IS_ID: usize = 1024usize;
+const VUE_VALID_V_MEMO_ID: usize = 1025usize;
+const VUE_VALID_V_MODEL_ID: usize = 1026usize;
+const VUE_VALID_V_ON_ID: usize = 1027usize;
+const VUE_VALID_V_ONCE_ID: usize = 1028usize;
+const VUE_VALID_V_PRE_ID: usize = 1029usize;
+const VUE_VALID_V_SHOW_ID: usize = 1030usize;
+const VUE_VALID_V_SLOT_ID: usize = 1031usize;
+const VUE_VALID_V_TEXT_ID: usize = 1032usize;
+static RULE_NAMES: [&str; 1033usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3544,53 +3973,196 @@ static RULE_NAMES: [&str; 890usize] = [
     NodeNoProcessEnv::NAME,
     NodeNoSync::NAME,
     NodeNoTopLevelAwait::NAME,
+    VueAttributeHyphenation::NAME,
+    VueBlockLang::NAME,
+    VueCamelcase::NAME,
     VueComponentDefinitionNameCasing::NAME,
+    VueComponentNameInTemplateCasing::NAME,
+    VueComponentOptionsNameCasing::NAME,
+    VueCustomEventNameCasing::NAME,
     VueDefineEmitsDeclaration::NAME,
+    VueDefineMacrosOrder::NAME,
     VueDefinePropsDeclaration::NAME,
     VueDefinePropsDestructuring::NAME,
+    VueDotNotation::NAME,
+    VueEnforceStyleAttribute::NAME,
+    VueEqeqeq::NAME,
+    VueHtmlButtonHasType::NAME,
+    VueHtmlEndTags::NAME,
+    VueHtmlQuotes::NAME,
+    VueHtmlSelfClosing::NAME,
+    VueJsxUsesVars::NAME,
+    VueMaxLinesPerBlock::NAME,
     VueMaxProps::NAME,
+    VueMaxTemplateDepth::NAME,
+    VueMultiWordComponentNames::NAME,
+    VueMustacheInterpolationSpacing::NAME,
     VueNextTickStyle::NAME,
     VueNoArrowFunctionsInWatch::NAME,
     VueNoAsyncInComputedProperties::NAME,
+    VueNoBareStringsInTemplate::NAME,
+    VueNoBooleanDefault::NAME,
+    VueNoChildContent::NAME,
     VueNoComputedPropertiesInData::NAME,
+    VueNoConsole::NAME,
+    VueNoConstantCondition::NAME,
+    VueNoContentOutsideBlock::NAME,
+    VueNoDefineModelDefault::NAME,
     VueNoDeprecatedDataObjectDeclaration::NAME,
     VueNoDeprecatedDeleteSet::NAME,
     VueNoDeprecatedDestroyedLifecycle::NAME,
+    VueNoDeprecatedDollarListenersApi::NAME,
+    VueNoDeprecatedDollarScopedslotsApi::NAME,
     VueNoDeprecatedEventsApi::NAME,
+    VueNoDeprecatedFilter::NAME,
+    VueNoDeprecatedFunctionalTemplate::NAME,
+    VueNoDeprecatedHtmlElementIs::NAME,
+    VueNoDeprecatedInlineTemplate::NAME,
     VueNoDeprecatedModelDefinition::NAME,
     VueNoDeprecatedPropsDefaultThis::NAME,
+    VueNoDeprecatedRouterLinkTagProp::NAME,
+    VueNoDeprecatedScopeAttribute::NAME,
+    VueNoDeprecatedSlotAttribute::NAME,
+    VueNoDeprecatedSlotScopeAttribute::NAME,
+    VueNoDeprecatedVBindSync::NAME,
+    VueNoDeprecatedVIs::NAME,
+    VueNoDeprecatedVOnNativeModifier::NAME,
+    VueNoDeprecatedVOnNumberModifiers::NAME,
     VueNoDeprecatedVueConfigKeycodes::NAME,
     VueNoDupeKeys::NAME,
+    VueNoDupeVElseIf::NAME,
+    VueNoDuplicateAttrInheritance::NAME,
+    VueNoDuplicateAttributes::NAME,
+    VueNoEmptyComponentBlock::NAME,
+    VueNoEmptyPattern::NAME,
     VueNoExportInScriptSetup::NAME,
     VueNoExposeAfterAwait::NAME,
+    VueNoImplicitCoercion::NAME,
     VueNoImportCompilerMacros::NAME,
+    VueNoIrregularWhitespace::NAME,
     VueNoLifecycleAfterAwait::NAME,
+    VueNoLiteralsInTemplate::NAME,
+    VueNoLoneTemplate::NAME,
+    VueNoLossOfPrecision::NAME,
+    VueNoMultiSpaces::NAME,
+    VueNoMultipleObjectsInClass::NAME,
     VueNoMultipleSlotArgs::NAME,
+    VueNoMultipleTemplateRoot::NAME,
+    VueNoMutatingProps::NAME,
+    VueNoNegatedCondition::NAME,
+    VueNoNegatedVIfCondition::NAME,
+    VueNoPotentialComponentOptionTypo::NAME,
+    VueNoPropsShadow::NAME,
+    VueNoRefAsOperand::NAME,
     VueNoRequiredPropWithDefault::NAME,
     VueNoReservedComponentNames::NAME,
     VueNoReservedKeys::NAME,
     VueNoReservedProps::NAME,
+    VueNoRestrictedBlock::NAME,
+    VueNoRestrictedCallAfterAwait::NAME,
+    VueNoRestrictedClass::NAME,
+    VueNoRestrictedComponentNames::NAME,
+    VueNoRestrictedComponentOptions::NAME,
+    VueNoRestrictedCustomEvent::NAME,
+    VueNoRestrictedHtmlElements::NAME,
+    VueNoRestrictedProps::NAME,
+    VueNoRestrictedStaticAttribute::NAME,
+    VueNoRestrictedSyntax::NAME,
+    VueNoRestrictedVBind::NAME,
+    VueNoRestrictedVOn::NAME,
+    VueNoRootVIf::NAME,
+    VueNoShadowNativeEvents::NAME,
     VueNoSharedComponentData::NAME,
     VueNoSideEffectsInComputedProperties::NAME,
+    VueNoSparseArrays::NAME,
+    VueNoStaticInlineStyles::NAME,
+    VueNoTemplateKey::NAME,
+    VueNoTemplateShadow::NAME,
+    VueNoTemplateTargetBlank::NAME,
+    VueNoTextareaMustache::NAME,
     VueNoThisInBeforeRouteEnter::NAME,
+    VueNoUnsupportedFeatures::NAME,
+    VueNoUnusedComponents::NAME,
+    VueNoUnusedEmitDeclarations::NAME,
+    VueNoUnusedProperties::NAME,
+    VueNoUnusedRefs::NAME,
+    VueNoUnusedVars::NAME,
+    VueNoUseComputedPropertyLikeMethod::NAME,
+    VueNoUseVElseWithVFor::NAME,
+    VueNoUseVIfWithVFor::NAME,
+    VueNoUselessConcat::NAME,
+    VueNoUselessMustaches::NAME,
+    VueNoUselessTemplateAttributes::NAME,
+    VueNoUselessVBind::NAME,
+    VueNoVForTemplateKey::NAME,
+    VueNoVForTemplateKeyOnChild::NAME,
+    VueNoVHtml::NAME,
+    VueNoVText::NAME,
+    VueNoVTextVHtmlOnComponent::NAME,
     VueNoWatchAfterAwait::NAME,
+    VueObjectShorthand::NAME,
+    VueOneComponentPerFile::NAME,
+    VueOrderInComponents::NAME,
+    VuePreferDefineOptions::NAME,
     VuePreferImportFromVue::NAME,
+    VuePreferSingleEventPayload::NAME,
+    VuePreferTemplate::NAME,
+    VuePreferTrueAttributeShorthand::NAME,
+    VuePreferUseTemplateRef::NAME,
+    VuePreferVModel::NAME,
     VuePropNameCasing::NAME,
+    VueQuoteProps::NAME,
+    VueRequireComponentIs::NAME,
     VueRequireDefaultExport::NAME,
     VueRequireDefaultProp::NAME,
     VueRequireDirectExport::NAME,
+    VueRequireExplicitEmits::NAME,
+    VueRequireExplicitSlots::NAME,
+    VueRequireMacroVariableName::NAME,
+    VueRequirePropComment::NAME,
     VueRequirePropTypeConstructor::NAME,
     VueRequirePropTypes::NAME,
     VueRequireRenderReturn::NAME,
     VueRequireSlotsAsFunctions::NAME,
+    VueRequireToggleInsideTransition::NAME,
+    VueRequireTypedObjectProp::NAME,
     VueRequireTypedRef::NAME,
     VueRequireVForKey::NAME,
+    VueRequireValidDefaultProp::NAME,
     VueReturnInComputedProperty::NAME,
     VueReturnInEmitsValidator::NAME,
+    VueSlotNameCasing::NAME,
+    VueSortKeys::NAME,
+    VueThisInTemplate::NAME,
+    VueUseVOnExact::NAME,
+    VueVBindStyle::NAME,
+    VueVIfElseKey::NAME,
+    VueVOnEventHyphenation::NAME,
+    VueVOnHandlerStyle::NAME,
+    VueVOnStyle::NAME,
+    VueVSlotStyle::NAME,
+    VueValidAttributeName::NAME,
     VueValidDefineEmits::NAME,
     VueValidDefineOptions::NAME,
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
+    VueValidTemplateRoot::NAME,
+    VueValidVBind::NAME,
+    VueValidVCloak::NAME,
+    VueValidVElse::NAME,
+    VueValidVElseIf::NAME,
+    VueValidVFor::NAME,
+    VueValidVHtml::NAME,
+    VueValidVIf::NAME,
+    VueValidVIs::NAME,
+    VueValidVMemo::NAME,
+    VueValidVModel::NAME,
+    VueValidVOn::NAME,
+    VueValidVOnce::NAME,
+    VueValidVPre::NAME,
+    VueValidVShow::NAME,
+    VueValidVSlot::NAME,
+    VueValidVText::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4576,57 +5148,206 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NODE_NO_PROCESS_ENV_ID,
             Self::NodeNoSync(_) => NODE_NO_SYNC_ID,
             Self::NodeNoTopLevelAwait(_) => NODE_NO_TOP_LEVEL_AWAIT_ID,
+            Self::VueAttributeHyphenation(_) => VUE_ATTRIBUTE_HYPHENATION_ID,
+            Self::VueBlockLang(_) => VUE_BLOCK_LANG_ID,
+            Self::VueCamelcase(_) => VUE_CAMELCASE_ID,
             Self::VueComponentDefinitionNameCasing(_) => VUE_COMPONENT_DEFINITION_NAME_CASING_ID,
+            Self::VueComponentNameInTemplateCasing(_) => VUE_COMPONENT_NAME_IN_TEMPLATE_CASING_ID,
+            Self::VueComponentOptionsNameCasing(_) => VUE_COMPONENT_OPTIONS_NAME_CASING_ID,
+            Self::VueCustomEventNameCasing(_) => VUE_CUSTOM_EVENT_NAME_CASING_ID,
             Self::VueDefineEmitsDeclaration(_) => VUE_DEFINE_EMITS_DECLARATION_ID,
+            Self::VueDefineMacrosOrder(_) => VUE_DEFINE_MACROS_ORDER_ID,
             Self::VueDefinePropsDeclaration(_) => VUE_DEFINE_PROPS_DECLARATION_ID,
             Self::VueDefinePropsDestructuring(_) => VUE_DEFINE_PROPS_DESTRUCTURING_ID,
+            Self::VueDotNotation(_) => VUE_DOT_NOTATION_ID,
+            Self::VueEnforceStyleAttribute(_) => VUE_ENFORCE_STYLE_ATTRIBUTE_ID,
+            Self::VueEqeqeq(_) => VUE_EQEQEQ_ID,
+            Self::VueHtmlButtonHasType(_) => VUE_HTML_BUTTON_HAS_TYPE_ID,
+            Self::VueHtmlEndTags(_) => VUE_HTML_END_TAGS_ID,
+            Self::VueHtmlQuotes(_) => VUE_HTML_QUOTES_ID,
+            Self::VueHtmlSelfClosing(_) => VUE_HTML_SELF_CLOSING_ID,
+            Self::VueJsxUsesVars(_) => VUE_JSX_USES_VARS_ID,
+            Self::VueMaxLinesPerBlock(_) => VUE_MAX_LINES_PER_BLOCK_ID,
             Self::VueMaxProps(_) => VUE_MAX_PROPS_ID,
+            Self::VueMaxTemplateDepth(_) => VUE_MAX_TEMPLATE_DEPTH_ID,
+            Self::VueMultiWordComponentNames(_) => VUE_MULTI_WORD_COMPONENT_NAMES_ID,
+            Self::VueMustacheInterpolationSpacing(_) => VUE_MUSTACHE_INTERPOLATION_SPACING_ID,
             Self::VueNextTickStyle(_) => VUE_NEXT_TICK_STYLE_ID,
             Self::VueNoArrowFunctionsInWatch(_) => VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID,
             Self::VueNoAsyncInComputedProperties(_) => VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID,
+            Self::VueNoBareStringsInTemplate(_) => VUE_NO_BARE_STRINGS_IN_TEMPLATE_ID,
+            Self::VueNoBooleanDefault(_) => VUE_NO_BOOLEAN_DEFAULT_ID,
+            Self::VueNoChildContent(_) => VUE_NO_CHILD_CONTENT_ID,
             Self::VueNoComputedPropertiesInData(_) => VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID,
+            Self::VueNoConsole(_) => VUE_NO_CONSOLE_ID,
+            Self::VueNoConstantCondition(_) => VUE_NO_CONSTANT_CONDITION_ID,
+            Self::VueNoContentOutsideBlock(_) => VUE_NO_CONTENT_OUTSIDE_BLOCK_ID,
+            Self::VueNoDefineModelDefault(_) => VUE_NO_DEFINE_MODEL_DEFAULT_ID,
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID
             }
             Self::VueNoDeprecatedDeleteSet(_) => VUE_NO_DEPRECATED_DELETE_SET_ID,
             Self::VueNoDeprecatedDestroyedLifecycle(_) => VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID,
+            Self::VueNoDeprecatedDollarListenersApi(_) => VUE_NO_DEPRECATED_DOLLAR_LISTENERS_API_ID,
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VUE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API_ID
+            }
             Self::VueNoDeprecatedEventsApi(_) => VUE_NO_DEPRECATED_EVENTS_API_ID,
+            Self::VueNoDeprecatedFilter(_) => VUE_NO_DEPRECATED_FILTER_ID,
+            Self::VueNoDeprecatedFunctionalTemplate(_) => VUE_NO_DEPRECATED_FUNCTIONAL_TEMPLATE_ID,
+            Self::VueNoDeprecatedHtmlElementIs(_) => VUE_NO_DEPRECATED_HTML_ELEMENT_IS_ID,
+            Self::VueNoDeprecatedInlineTemplate(_) => VUE_NO_DEPRECATED_INLINE_TEMPLATE_ID,
             Self::VueNoDeprecatedModelDefinition(_) => VUE_NO_DEPRECATED_MODEL_DEFINITION_ID,
             Self::VueNoDeprecatedPropsDefaultThis(_) => VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID,
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => VUE_NO_DEPRECATED_ROUTER_LINK_TAG_PROP_ID,
+            Self::VueNoDeprecatedScopeAttribute(_) => VUE_NO_DEPRECATED_SCOPE_ATTRIBUTE_ID,
+            Self::VueNoDeprecatedSlotAttribute(_) => VUE_NO_DEPRECATED_SLOT_ATTRIBUTE_ID,
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => VUE_NO_DEPRECATED_SLOT_SCOPE_ATTRIBUTE_ID,
+            Self::VueNoDeprecatedVBindSync(_) => VUE_NO_DEPRECATED_V_BIND_SYNC_ID,
+            Self::VueNoDeprecatedVIs(_) => VUE_NO_DEPRECATED_V_IS_ID,
+            Self::VueNoDeprecatedVOnNativeModifier(_) => VUE_NO_DEPRECATED_V_ON_NATIVE_MODIFIER_ID,
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => {
+                VUE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS_ID
+            }
             Self::VueNoDeprecatedVueConfigKeycodes(_) => VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID,
             Self::VueNoDupeKeys(_) => VUE_NO_DUPE_KEYS_ID,
+            Self::VueNoDupeVElseIf(_) => VUE_NO_DUPE_V_ELSE_IF_ID,
+            Self::VueNoDuplicateAttrInheritance(_) => VUE_NO_DUPLICATE_ATTR_INHERITANCE_ID,
+            Self::VueNoDuplicateAttributes(_) => VUE_NO_DUPLICATE_ATTRIBUTES_ID,
+            Self::VueNoEmptyComponentBlock(_) => VUE_NO_EMPTY_COMPONENT_BLOCK_ID,
+            Self::VueNoEmptyPattern(_) => VUE_NO_EMPTY_PATTERN_ID,
             Self::VueNoExportInScriptSetup(_) => VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID,
             Self::VueNoExposeAfterAwait(_) => VUE_NO_EXPOSE_AFTER_AWAIT_ID,
+            Self::VueNoImplicitCoercion(_) => VUE_NO_IMPLICIT_COERCION_ID,
             Self::VueNoImportCompilerMacros(_) => VUE_NO_IMPORT_COMPILER_MACROS_ID,
+            Self::VueNoIrregularWhitespace(_) => VUE_NO_IRREGULAR_WHITESPACE_ID,
             Self::VueNoLifecycleAfterAwait(_) => VUE_NO_LIFECYCLE_AFTER_AWAIT_ID,
+            Self::VueNoLiteralsInTemplate(_) => VUE_NO_LITERALS_IN_TEMPLATE_ID,
+            Self::VueNoLoneTemplate(_) => VUE_NO_LONE_TEMPLATE_ID,
+            Self::VueNoLossOfPrecision(_) => VUE_NO_LOSS_OF_PRECISION_ID,
+            Self::VueNoMultiSpaces(_) => VUE_NO_MULTI_SPACES_ID,
+            Self::VueNoMultipleObjectsInClass(_) => VUE_NO_MULTIPLE_OBJECTS_IN_CLASS_ID,
             Self::VueNoMultipleSlotArgs(_) => VUE_NO_MULTIPLE_SLOT_ARGS_ID,
+            Self::VueNoMultipleTemplateRoot(_) => VUE_NO_MULTIPLE_TEMPLATE_ROOT_ID,
+            Self::VueNoMutatingProps(_) => VUE_NO_MUTATING_PROPS_ID,
+            Self::VueNoNegatedCondition(_) => VUE_NO_NEGATED_CONDITION_ID,
+            Self::VueNoNegatedVIfCondition(_) => VUE_NO_NEGATED_V_IF_CONDITION_ID,
+            Self::VueNoPotentialComponentOptionTypo(_) => VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID,
+            Self::VueNoPropsShadow(_) => VUE_NO_PROPS_SHADOW_ID,
+            Self::VueNoRefAsOperand(_) => VUE_NO_REF_AS_OPERAND_ID,
             Self::VueNoRequiredPropWithDefault(_) => VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID,
             Self::VueNoReservedComponentNames(_) => VUE_NO_RESERVED_COMPONENT_NAMES_ID,
             Self::VueNoReservedKeys(_) => VUE_NO_RESERVED_KEYS_ID,
             Self::VueNoReservedProps(_) => VUE_NO_RESERVED_PROPS_ID,
+            Self::VueNoRestrictedBlock(_) => VUE_NO_RESTRICTED_BLOCK_ID,
+            Self::VueNoRestrictedCallAfterAwait(_) => VUE_NO_RESTRICTED_CALL_AFTER_AWAIT_ID,
+            Self::VueNoRestrictedClass(_) => VUE_NO_RESTRICTED_CLASS_ID,
+            Self::VueNoRestrictedComponentNames(_) => VUE_NO_RESTRICTED_COMPONENT_NAMES_ID,
+            Self::VueNoRestrictedComponentOptions(_) => VUE_NO_RESTRICTED_COMPONENT_OPTIONS_ID,
+            Self::VueNoRestrictedCustomEvent(_) => VUE_NO_RESTRICTED_CUSTOM_EVENT_ID,
+            Self::VueNoRestrictedHtmlElements(_) => VUE_NO_RESTRICTED_HTML_ELEMENTS_ID,
+            Self::VueNoRestrictedProps(_) => VUE_NO_RESTRICTED_PROPS_ID,
+            Self::VueNoRestrictedStaticAttribute(_) => VUE_NO_RESTRICTED_STATIC_ATTRIBUTE_ID,
+            Self::VueNoRestrictedSyntax(_) => VUE_NO_RESTRICTED_SYNTAX_ID,
+            Self::VueNoRestrictedVBind(_) => VUE_NO_RESTRICTED_V_BIND_ID,
+            Self::VueNoRestrictedVOn(_) => VUE_NO_RESTRICTED_V_ON_ID,
+            Self::VueNoRootVIf(_) => VUE_NO_ROOT_V_IF_ID,
+            Self::VueNoShadowNativeEvents(_) => VUE_NO_SHADOW_NATIVE_EVENTS_ID,
             Self::VueNoSharedComponentData(_) => VUE_NO_SHARED_COMPONENT_DATA_ID,
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID
             }
+            Self::VueNoSparseArrays(_) => VUE_NO_SPARSE_ARRAYS_ID,
+            Self::VueNoStaticInlineStyles(_) => VUE_NO_STATIC_INLINE_STYLES_ID,
+            Self::VueNoTemplateKey(_) => VUE_NO_TEMPLATE_KEY_ID,
+            Self::VueNoTemplateShadow(_) => VUE_NO_TEMPLATE_SHADOW_ID,
+            Self::VueNoTemplateTargetBlank(_) => VUE_NO_TEMPLATE_TARGET_BLANK_ID,
+            Self::VueNoTextareaMustache(_) => VUE_NO_TEXTAREA_MUSTACHE_ID,
             Self::VueNoThisInBeforeRouteEnter(_) => VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID,
+            Self::VueNoUnsupportedFeatures(_) => VUE_NO_UNSUPPORTED_FEATURES_ID,
+            Self::VueNoUnusedComponents(_) => VUE_NO_UNUSED_COMPONENTS_ID,
+            Self::VueNoUnusedEmitDeclarations(_) => VUE_NO_UNUSED_EMIT_DECLARATIONS_ID,
+            Self::VueNoUnusedProperties(_) => VUE_NO_UNUSED_PROPERTIES_ID,
+            Self::VueNoUnusedRefs(_) => VUE_NO_UNUSED_REFS_ID,
+            Self::VueNoUnusedVars(_) => VUE_NO_UNUSED_VARS_ID,
+            Self::VueNoUseComputedPropertyLikeMethod(_) => {
+                VUE_NO_USE_COMPUTED_PROPERTY_LIKE_METHOD_ID
+            }
+            Self::VueNoUseVElseWithVFor(_) => VUE_NO_USE_V_ELSE_WITH_V_FOR_ID,
+            Self::VueNoUseVIfWithVFor(_) => VUE_NO_USE_V_IF_WITH_V_FOR_ID,
+            Self::VueNoUselessConcat(_) => VUE_NO_USELESS_CONCAT_ID,
+            Self::VueNoUselessMustaches(_) => VUE_NO_USELESS_MUSTACHES_ID,
+            Self::VueNoUselessTemplateAttributes(_) => VUE_NO_USELESS_TEMPLATE_ATTRIBUTES_ID,
+            Self::VueNoUselessVBind(_) => VUE_NO_USELESS_V_BIND_ID,
+            Self::VueNoVForTemplateKey(_) => VUE_NO_V_FOR_TEMPLATE_KEY_ID,
+            Self::VueNoVForTemplateKeyOnChild(_) => VUE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD_ID,
+            Self::VueNoVHtml(_) => VUE_NO_V_HTML_ID,
+            Self::VueNoVText(_) => VUE_NO_V_TEXT_ID,
+            Self::VueNoVTextVHtmlOnComponent(_) => VUE_NO_V_TEXT_V_HTML_ON_COMPONENT_ID,
             Self::VueNoWatchAfterAwait(_) => VUE_NO_WATCH_AFTER_AWAIT_ID,
+            Self::VueObjectShorthand(_) => VUE_OBJECT_SHORTHAND_ID,
+            Self::VueOneComponentPerFile(_) => VUE_ONE_COMPONENT_PER_FILE_ID,
+            Self::VueOrderInComponents(_) => VUE_ORDER_IN_COMPONENTS_ID,
+            Self::VuePreferDefineOptions(_) => VUE_PREFER_DEFINE_OPTIONS_ID,
             Self::VuePreferImportFromVue(_) => VUE_PREFER_IMPORT_FROM_VUE_ID,
+            Self::VuePreferSingleEventPayload(_) => VUE_PREFER_SINGLE_EVENT_PAYLOAD_ID,
+            Self::VuePreferTemplate(_) => VUE_PREFER_TEMPLATE_ID,
+            Self::VuePreferTrueAttributeShorthand(_) => VUE_PREFER_TRUE_ATTRIBUTE_SHORTHAND_ID,
+            Self::VuePreferUseTemplateRef(_) => VUE_PREFER_USE_TEMPLATE_REF_ID,
+            Self::VuePreferVModel(_) => VUE_PREFER_V_MODEL_ID,
             Self::VuePropNameCasing(_) => VUE_PROP_NAME_CASING_ID,
+            Self::VueQuoteProps(_) => VUE_QUOTE_PROPS_ID,
+            Self::VueRequireComponentIs(_) => VUE_REQUIRE_COMPONENT_IS_ID,
             Self::VueRequireDefaultExport(_) => VUE_REQUIRE_DEFAULT_EXPORT_ID,
             Self::VueRequireDefaultProp(_) => VUE_REQUIRE_DEFAULT_PROP_ID,
             Self::VueRequireDirectExport(_) => VUE_REQUIRE_DIRECT_EXPORT_ID,
+            Self::VueRequireExplicitEmits(_) => VUE_REQUIRE_EXPLICIT_EMITS_ID,
+            Self::VueRequireExplicitSlots(_) => VUE_REQUIRE_EXPLICIT_SLOTS_ID,
+            Self::VueRequireMacroVariableName(_) => VUE_REQUIRE_MACRO_VARIABLE_NAME_ID,
+            Self::VueRequirePropComment(_) => VUE_REQUIRE_PROP_COMMENT_ID,
             Self::VueRequirePropTypeConstructor(_) => VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID,
             Self::VueRequirePropTypes(_) => VUE_REQUIRE_PROP_TYPES_ID,
             Self::VueRequireRenderReturn(_) => VUE_REQUIRE_RENDER_RETURN_ID,
             Self::VueRequireSlotsAsFunctions(_) => VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID,
+            Self::VueRequireToggleInsideTransition(_) => VUE_REQUIRE_TOGGLE_INSIDE_TRANSITION_ID,
+            Self::VueRequireTypedObjectProp(_) => VUE_REQUIRE_TYPED_OBJECT_PROP_ID,
             Self::VueRequireTypedRef(_) => VUE_REQUIRE_TYPED_REF_ID,
             Self::VueRequireVForKey(_) => VUE_REQUIRE_V_FOR_KEY_ID,
+            Self::VueRequireValidDefaultProp(_) => VUE_REQUIRE_VALID_DEFAULT_PROP_ID,
             Self::VueReturnInComputedProperty(_) => VUE_RETURN_IN_COMPUTED_PROPERTY_ID,
             Self::VueReturnInEmitsValidator(_) => VUE_RETURN_IN_EMITS_VALIDATOR_ID,
+            Self::VueSlotNameCasing(_) => VUE_SLOT_NAME_CASING_ID,
+            Self::VueSortKeys(_) => VUE_SORT_KEYS_ID,
+            Self::VueThisInTemplate(_) => VUE_THIS_IN_TEMPLATE_ID,
+            Self::VueUseVOnExact(_) => VUE_USE_V_ON_EXACT_ID,
+            Self::VueVBindStyle(_) => VUE_V_BIND_STYLE_ID,
+            Self::VueVIfElseKey(_) => VUE_V_IF_ELSE_KEY_ID,
+            Self::VueVOnEventHyphenation(_) => VUE_V_ON_EVENT_HYPHENATION_ID,
+            Self::VueVOnHandlerStyle(_) => VUE_V_ON_HANDLER_STYLE_ID,
+            Self::VueVOnStyle(_) => VUE_V_ON_STYLE_ID,
+            Self::VueVSlotStyle(_) => VUE_V_SLOT_STYLE_ID,
+            Self::VueValidAttributeName(_) => VUE_VALID_ATTRIBUTE_NAME_ID,
             Self::VueValidDefineEmits(_) => VUE_VALID_DEFINE_EMITS_ID,
             Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
+            Self::VueValidTemplateRoot(_) => VUE_VALID_TEMPLATE_ROOT_ID,
+            Self::VueValidVBind(_) => VUE_VALID_V_BIND_ID,
+            Self::VueValidVCloak(_) => VUE_VALID_V_CLOAK_ID,
+            Self::VueValidVElse(_) => VUE_VALID_V_ELSE_ID,
+            Self::VueValidVElseIf(_) => VUE_VALID_V_ELSE_IF_ID,
+            Self::VueValidVFor(_) => VUE_VALID_V_FOR_ID,
+            Self::VueValidVHtml(_) => VUE_VALID_V_HTML_ID,
+            Self::VueValidVIf(_) => VUE_VALID_V_IF_ID,
+            Self::VueValidVIs(_) => VUE_VALID_V_IS_ID,
+            Self::VueValidVMemo(_) => VUE_VALID_V_MEMO_ID,
+            Self::VueValidVModel(_) => VUE_VALID_V_MODEL_ID,
+            Self::VueValidVOn(_) => VUE_VALID_V_ON_ID,
+            Self::VueValidVOnce(_) => VUE_VALID_V_ONCE_ID,
+            Self::VueValidVPre(_) => VUE_VALID_V_PRE_ID,
+            Self::VueValidVShow(_) => VUE_VALID_V_SHOW_ID,
+            Self::VueValidVSlot(_) => VUE_VALID_V_SLOT_ID,
+            Self::VueValidVText(_) => VUE_VALID_V_TEXT_ID,
         }
     }
     pub fn name(&self) -> &'static str {
@@ -5661,15 +6382,41 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NodeNoProcessEnv::CATEGORY,
             Self::NodeNoSync(_) => NodeNoSync::CATEGORY,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::CATEGORY,
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::CATEGORY,
+            Self::VueBlockLang(_) => VueBlockLang::CATEGORY,
+            Self::VueCamelcase(_) => VueCamelcase::CATEGORY,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::CATEGORY,
+            Self::VueComponentNameInTemplateCasing(_) => VueComponentNameInTemplateCasing::CATEGORY,
+            Self::VueComponentOptionsNameCasing(_) => VueComponentOptionsNameCasing::CATEGORY,
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::CATEGORY,
             Self::VueDefineEmitsDeclaration(_) => VueDefineEmitsDeclaration::CATEGORY,
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::CATEGORY,
             Self::VueDefinePropsDeclaration(_) => VueDefinePropsDeclaration::CATEGORY,
             Self::VueDefinePropsDestructuring(_) => VueDefinePropsDestructuring::CATEGORY,
+            Self::VueDotNotation(_) => VueDotNotation::CATEGORY,
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::CATEGORY,
+            Self::VueEqeqeq(_) => VueEqeqeq::CATEGORY,
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::CATEGORY,
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::CATEGORY,
+            Self::VueHtmlQuotes(_) => VueHtmlQuotes::CATEGORY,
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::CATEGORY,
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::CATEGORY,
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::CATEGORY,
             Self::VueMaxProps(_) => VueMaxProps::CATEGORY,
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::CATEGORY,
+            Self::VueMultiWordComponentNames(_) => VueMultiWordComponentNames::CATEGORY,
+            Self::VueMustacheInterpolationSpacing(_) => VueMustacheInterpolationSpacing::CATEGORY,
             Self::VueNextTickStyle(_) => VueNextTickStyle::CATEGORY,
             Self::VueNoArrowFunctionsInWatch(_) => VueNoArrowFunctionsInWatch::CATEGORY,
             Self::VueNoAsyncInComputedProperties(_) => VueNoAsyncInComputedProperties::CATEGORY,
+            Self::VueNoBareStringsInTemplate(_) => VueNoBareStringsInTemplate::CATEGORY,
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::CATEGORY,
+            Self::VueNoChildContent(_) => VueNoChildContent::CATEGORY,
             Self::VueNoComputedPropertiesInData(_) => VueNoComputedPropertiesInData::CATEGORY,
+            Self::VueNoConsole(_) => VueNoConsole::CATEGORY,
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::CATEGORY,
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::CATEGORY,
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::CATEGORY,
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::CATEGORY
             }
@@ -5677,43 +6424,174 @@ impl RuleEnum {
             Self::VueNoDeprecatedDestroyedLifecycle(_) => {
                 VueNoDeprecatedDestroyedLifecycle::CATEGORY
             }
+            Self::VueNoDeprecatedDollarListenersApi(_) => {
+                VueNoDeprecatedDollarListenersApi::CATEGORY
+            }
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::CATEGORY
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::CATEGORY,
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::CATEGORY,
+            Self::VueNoDeprecatedFunctionalTemplate(_) => {
+                VueNoDeprecatedFunctionalTemplate::CATEGORY
+            }
+            Self::VueNoDeprecatedHtmlElementIs(_) => VueNoDeprecatedHtmlElementIs::CATEGORY,
+            Self::VueNoDeprecatedInlineTemplate(_) => VueNoDeprecatedInlineTemplate::CATEGORY,
             Self::VueNoDeprecatedModelDefinition(_) => VueNoDeprecatedModelDefinition::CATEGORY,
             Self::VueNoDeprecatedPropsDefaultThis(_) => VueNoDeprecatedPropsDefaultThis::CATEGORY,
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => VueNoDeprecatedRouterLinkTagProp::CATEGORY,
+            Self::VueNoDeprecatedScopeAttribute(_) => VueNoDeprecatedScopeAttribute::CATEGORY,
+            Self::VueNoDeprecatedSlotAttribute(_) => VueNoDeprecatedSlotAttribute::CATEGORY,
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => {
+                VueNoDeprecatedSlotScopeAttribute::CATEGORY
+            }
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::CATEGORY,
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::CATEGORY,
+            Self::VueNoDeprecatedVOnNativeModifier(_) => VueNoDeprecatedVOnNativeModifier::CATEGORY,
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => {
+                VueNoDeprecatedVOnNumberModifiers::CATEGORY
+            }
             Self::VueNoDeprecatedVueConfigKeycodes(_) => VueNoDeprecatedVueConfigKeycodes::CATEGORY,
             Self::VueNoDupeKeys(_) => VueNoDupeKeys::CATEGORY,
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::CATEGORY,
+            Self::VueNoDuplicateAttrInheritance(_) => VueNoDuplicateAttrInheritance::CATEGORY,
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::CATEGORY,
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::CATEGORY,
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::CATEGORY,
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::CATEGORY,
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::CATEGORY,
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::CATEGORY,
             Self::VueNoImportCompilerMacros(_) => VueNoImportCompilerMacros::CATEGORY,
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::CATEGORY,
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::CATEGORY,
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::CATEGORY,
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::CATEGORY,
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::CATEGORY,
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::CATEGORY,
+            Self::VueNoMultipleObjectsInClass(_) => VueNoMultipleObjectsInClass::CATEGORY,
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::CATEGORY,
+            Self::VueNoMultipleTemplateRoot(_) => VueNoMultipleTemplateRoot::CATEGORY,
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::CATEGORY,
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::CATEGORY,
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::CATEGORY,
+            Self::VueNoPotentialComponentOptionTypo(_) => {
+                VueNoPotentialComponentOptionTypo::CATEGORY
+            }
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::CATEGORY,
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::CATEGORY,
             Self::VueNoRequiredPropWithDefault(_) => VueNoRequiredPropWithDefault::CATEGORY,
             Self::VueNoReservedComponentNames(_) => VueNoReservedComponentNames::CATEGORY,
             Self::VueNoReservedKeys(_) => VueNoReservedKeys::CATEGORY,
             Self::VueNoReservedProps(_) => VueNoReservedProps::CATEGORY,
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::CATEGORY,
+            Self::VueNoRestrictedCallAfterAwait(_) => VueNoRestrictedCallAfterAwait::CATEGORY,
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::CATEGORY,
+            Self::VueNoRestrictedComponentNames(_) => VueNoRestrictedComponentNames::CATEGORY,
+            Self::VueNoRestrictedComponentOptions(_) => VueNoRestrictedComponentOptions::CATEGORY,
+            Self::VueNoRestrictedCustomEvent(_) => VueNoRestrictedCustomEvent::CATEGORY,
+            Self::VueNoRestrictedHtmlElements(_) => VueNoRestrictedHtmlElements::CATEGORY,
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::CATEGORY,
+            Self::VueNoRestrictedStaticAttribute(_) => VueNoRestrictedStaticAttribute::CATEGORY,
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::CATEGORY,
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::CATEGORY,
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::CATEGORY,
+            Self::VueNoRootVIf(_) => VueNoRootVIf::CATEGORY,
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::CATEGORY,
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::CATEGORY,
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::CATEGORY
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::CATEGORY,
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::CATEGORY,
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::CATEGORY,
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::CATEGORY,
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::CATEGORY,
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::CATEGORY,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::CATEGORY,
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::CATEGORY,
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::CATEGORY,
+            Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::CATEGORY,
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::CATEGORY,
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::CATEGORY,
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::CATEGORY,
+            Self::VueNoUseComputedPropertyLikeMethod(_) => {
+                VueNoUseComputedPropertyLikeMethod::CATEGORY
+            }
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::CATEGORY,
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::CATEGORY,
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::CATEGORY,
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::CATEGORY,
+            Self::VueNoUselessTemplateAttributes(_) => VueNoUselessTemplateAttributes::CATEGORY,
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::CATEGORY,
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::CATEGORY,
+            Self::VueNoVForTemplateKeyOnChild(_) => VueNoVForTemplateKeyOnChild::CATEGORY,
+            Self::VueNoVHtml(_) => VueNoVHtml::CATEGORY,
+            Self::VueNoVText(_) => VueNoVText::CATEGORY,
+            Self::VueNoVTextVHtmlOnComponent(_) => VueNoVTextVHtmlOnComponent::CATEGORY,
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::CATEGORY,
+            Self::VueObjectShorthand(_) => VueObjectShorthand::CATEGORY,
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::CATEGORY,
+            Self::VueOrderInComponents(_) => VueOrderInComponents::CATEGORY,
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::CATEGORY,
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::CATEGORY,
+            Self::VuePreferSingleEventPayload(_) => VuePreferSingleEventPayload::CATEGORY,
+            Self::VuePreferTemplate(_) => VuePreferTemplate::CATEGORY,
+            Self::VuePreferTrueAttributeShorthand(_) => VuePreferTrueAttributeShorthand::CATEGORY,
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::CATEGORY,
+            Self::VuePreferVModel(_) => VuePreferVModel::CATEGORY,
             Self::VuePropNameCasing(_) => VuePropNameCasing::CATEGORY,
+            Self::VueQuoteProps(_) => VueQuoteProps::CATEGORY,
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::CATEGORY,
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::CATEGORY,
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::CATEGORY,
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::CATEGORY,
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::CATEGORY,
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::CATEGORY,
+            Self::VueRequireMacroVariableName(_) => VueRequireMacroVariableName::CATEGORY,
+            Self::VueRequirePropComment(_) => VueRequirePropComment::CATEGORY,
             Self::VueRequirePropTypeConstructor(_) => VueRequirePropTypeConstructor::CATEGORY,
             Self::VueRequirePropTypes(_) => VueRequirePropTypes::CATEGORY,
             Self::VueRequireRenderReturn(_) => VueRequireRenderReturn::CATEGORY,
             Self::VueRequireSlotsAsFunctions(_) => VueRequireSlotsAsFunctions::CATEGORY,
+            Self::VueRequireToggleInsideTransition(_) => VueRequireToggleInsideTransition::CATEGORY,
+            Self::VueRequireTypedObjectProp(_) => VueRequireTypedObjectProp::CATEGORY,
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::CATEGORY,
             Self::VueRequireVForKey(_) => VueRequireVForKey::CATEGORY,
+            Self::VueRequireValidDefaultProp(_) => VueRequireValidDefaultProp::CATEGORY,
             Self::VueReturnInComputedProperty(_) => VueReturnInComputedProperty::CATEGORY,
             Self::VueReturnInEmitsValidator(_) => VueReturnInEmitsValidator::CATEGORY,
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::CATEGORY,
+            Self::VueSortKeys(_) => VueSortKeys::CATEGORY,
+            Self::VueThisInTemplate(_) => VueThisInTemplate::CATEGORY,
+            Self::VueUseVOnExact(_) => VueUseVOnExact::CATEGORY,
+            Self::VueVBindStyle(_) => VueVBindStyle::CATEGORY,
+            Self::VueVIfElseKey(_) => VueVIfElseKey::CATEGORY,
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::CATEGORY,
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::CATEGORY,
+            Self::VueVOnStyle(_) => VueVOnStyle::CATEGORY,
+            Self::VueVSlotStyle(_) => VueVSlotStyle::CATEGORY,
+            Self::VueValidAttributeName(_) => VueValidAttributeName::CATEGORY,
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::CATEGORY,
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::CATEGORY,
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::CATEGORY,
+            Self::VueValidVBind(_) => VueValidVBind::CATEGORY,
+            Self::VueValidVCloak(_) => VueValidVCloak::CATEGORY,
+            Self::VueValidVElse(_) => VueValidVElse::CATEGORY,
+            Self::VueValidVElseIf(_) => VueValidVElseIf::CATEGORY,
+            Self::VueValidVFor(_) => VueValidVFor::CATEGORY,
+            Self::VueValidVHtml(_) => VueValidVHtml::CATEGORY,
+            Self::VueValidVIf(_) => VueValidVIf::CATEGORY,
+            Self::VueValidVIs(_) => VueValidVIs::CATEGORY,
+            Self::VueValidVMemo(_) => VueValidVMemo::CATEGORY,
+            Self::VueValidVModel(_) => VueValidVModel::CATEGORY,
+            Self::VueValidVOn(_) => VueValidVOn::CATEGORY,
+            Self::VueValidVOnce(_) => VueValidVOnce::CATEGORY,
+            Self::VueValidVPre(_) => VueValidVPre::CATEGORY,
+            Self::VueValidVShow(_) => VueValidVShow::CATEGORY,
+            Self::VueValidVSlot(_) => VueValidVSlot::CATEGORY,
+            Self::VueValidVText(_) => VueValidVText::CATEGORY,
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6680,57 +7558,202 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NodeNoProcessEnv::FIX,
             Self::NodeNoSync(_) => NodeNoSync::FIX,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::FIX,
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::FIX,
+            Self::VueBlockLang(_) => VueBlockLang::FIX,
+            Self::VueCamelcase(_) => VueCamelcase::FIX,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::FIX,
+            Self::VueComponentNameInTemplateCasing(_) => VueComponentNameInTemplateCasing::FIX,
+            Self::VueComponentOptionsNameCasing(_) => VueComponentOptionsNameCasing::FIX,
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::FIX,
             Self::VueDefineEmitsDeclaration(_) => VueDefineEmitsDeclaration::FIX,
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::FIX,
             Self::VueDefinePropsDeclaration(_) => VueDefinePropsDeclaration::FIX,
             Self::VueDefinePropsDestructuring(_) => VueDefinePropsDestructuring::FIX,
+            Self::VueDotNotation(_) => VueDotNotation::FIX,
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::FIX,
+            Self::VueEqeqeq(_) => VueEqeqeq::FIX,
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::FIX,
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::FIX,
+            Self::VueHtmlQuotes(_) => VueHtmlQuotes::FIX,
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::FIX,
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::FIX,
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::FIX,
             Self::VueMaxProps(_) => VueMaxProps::FIX,
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::FIX,
+            Self::VueMultiWordComponentNames(_) => VueMultiWordComponentNames::FIX,
+            Self::VueMustacheInterpolationSpacing(_) => VueMustacheInterpolationSpacing::FIX,
             Self::VueNextTickStyle(_) => VueNextTickStyle::FIX,
             Self::VueNoArrowFunctionsInWatch(_) => VueNoArrowFunctionsInWatch::FIX,
             Self::VueNoAsyncInComputedProperties(_) => VueNoAsyncInComputedProperties::FIX,
+            Self::VueNoBareStringsInTemplate(_) => VueNoBareStringsInTemplate::FIX,
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::FIX,
+            Self::VueNoChildContent(_) => VueNoChildContent::FIX,
             Self::VueNoComputedPropertiesInData(_) => VueNoComputedPropertiesInData::FIX,
+            Self::VueNoConsole(_) => VueNoConsole::FIX,
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::FIX,
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::FIX,
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::FIX,
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::FIX
             }
             Self::VueNoDeprecatedDeleteSet(_) => VueNoDeprecatedDeleteSet::FIX,
             Self::VueNoDeprecatedDestroyedLifecycle(_) => VueNoDeprecatedDestroyedLifecycle::FIX,
+            Self::VueNoDeprecatedDollarListenersApi(_) => VueNoDeprecatedDollarListenersApi::FIX,
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::FIX
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::FIX,
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::FIX,
+            Self::VueNoDeprecatedFunctionalTemplate(_) => VueNoDeprecatedFunctionalTemplate::FIX,
+            Self::VueNoDeprecatedHtmlElementIs(_) => VueNoDeprecatedHtmlElementIs::FIX,
+            Self::VueNoDeprecatedInlineTemplate(_) => VueNoDeprecatedInlineTemplate::FIX,
             Self::VueNoDeprecatedModelDefinition(_) => VueNoDeprecatedModelDefinition::FIX,
             Self::VueNoDeprecatedPropsDefaultThis(_) => VueNoDeprecatedPropsDefaultThis::FIX,
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => VueNoDeprecatedRouterLinkTagProp::FIX,
+            Self::VueNoDeprecatedScopeAttribute(_) => VueNoDeprecatedScopeAttribute::FIX,
+            Self::VueNoDeprecatedSlotAttribute(_) => VueNoDeprecatedSlotAttribute::FIX,
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => VueNoDeprecatedSlotScopeAttribute::FIX,
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::FIX,
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::FIX,
+            Self::VueNoDeprecatedVOnNativeModifier(_) => VueNoDeprecatedVOnNativeModifier::FIX,
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => VueNoDeprecatedVOnNumberModifiers::FIX,
             Self::VueNoDeprecatedVueConfigKeycodes(_) => VueNoDeprecatedVueConfigKeycodes::FIX,
             Self::VueNoDupeKeys(_) => VueNoDupeKeys::FIX,
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::FIX,
+            Self::VueNoDuplicateAttrInheritance(_) => VueNoDuplicateAttrInheritance::FIX,
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::FIX,
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::FIX,
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::FIX,
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::FIX,
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::FIX,
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::FIX,
             Self::VueNoImportCompilerMacros(_) => VueNoImportCompilerMacros::FIX,
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::FIX,
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::FIX,
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::FIX,
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::FIX,
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::FIX,
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::FIX,
+            Self::VueNoMultipleObjectsInClass(_) => VueNoMultipleObjectsInClass::FIX,
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::FIX,
+            Self::VueNoMultipleTemplateRoot(_) => VueNoMultipleTemplateRoot::FIX,
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::FIX,
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::FIX,
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::FIX,
+            Self::VueNoPotentialComponentOptionTypo(_) => VueNoPotentialComponentOptionTypo::FIX,
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::FIX,
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::FIX,
             Self::VueNoRequiredPropWithDefault(_) => VueNoRequiredPropWithDefault::FIX,
             Self::VueNoReservedComponentNames(_) => VueNoReservedComponentNames::FIX,
             Self::VueNoReservedKeys(_) => VueNoReservedKeys::FIX,
             Self::VueNoReservedProps(_) => VueNoReservedProps::FIX,
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::FIX,
+            Self::VueNoRestrictedCallAfterAwait(_) => VueNoRestrictedCallAfterAwait::FIX,
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::FIX,
+            Self::VueNoRestrictedComponentNames(_) => VueNoRestrictedComponentNames::FIX,
+            Self::VueNoRestrictedComponentOptions(_) => VueNoRestrictedComponentOptions::FIX,
+            Self::VueNoRestrictedCustomEvent(_) => VueNoRestrictedCustomEvent::FIX,
+            Self::VueNoRestrictedHtmlElements(_) => VueNoRestrictedHtmlElements::FIX,
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::FIX,
+            Self::VueNoRestrictedStaticAttribute(_) => VueNoRestrictedStaticAttribute::FIX,
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::FIX,
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::FIX,
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::FIX,
+            Self::VueNoRootVIf(_) => VueNoRootVIf::FIX,
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::FIX,
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::FIX,
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::FIX
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::FIX,
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::FIX,
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::FIX,
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::FIX,
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::FIX,
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::FIX,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::FIX,
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::FIX,
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::FIX,
+            Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::FIX,
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::FIX,
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::FIX,
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::FIX,
+            Self::VueNoUseComputedPropertyLikeMethod(_) => VueNoUseComputedPropertyLikeMethod::FIX,
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::FIX,
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::FIX,
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::FIX,
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::FIX,
+            Self::VueNoUselessTemplateAttributes(_) => VueNoUselessTemplateAttributes::FIX,
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::FIX,
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::FIX,
+            Self::VueNoVForTemplateKeyOnChild(_) => VueNoVForTemplateKeyOnChild::FIX,
+            Self::VueNoVHtml(_) => VueNoVHtml::FIX,
+            Self::VueNoVText(_) => VueNoVText::FIX,
+            Self::VueNoVTextVHtmlOnComponent(_) => VueNoVTextVHtmlOnComponent::FIX,
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::FIX,
+            Self::VueObjectShorthand(_) => VueObjectShorthand::FIX,
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::FIX,
+            Self::VueOrderInComponents(_) => VueOrderInComponents::FIX,
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::FIX,
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::FIX,
+            Self::VuePreferSingleEventPayload(_) => VuePreferSingleEventPayload::FIX,
+            Self::VuePreferTemplate(_) => VuePreferTemplate::FIX,
+            Self::VuePreferTrueAttributeShorthand(_) => VuePreferTrueAttributeShorthand::FIX,
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::FIX,
+            Self::VuePreferVModel(_) => VuePreferVModel::FIX,
             Self::VuePropNameCasing(_) => VuePropNameCasing::FIX,
+            Self::VueQuoteProps(_) => VueQuoteProps::FIX,
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::FIX,
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::FIX,
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::FIX,
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::FIX,
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::FIX,
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::FIX,
+            Self::VueRequireMacroVariableName(_) => VueRequireMacroVariableName::FIX,
+            Self::VueRequirePropComment(_) => VueRequirePropComment::FIX,
             Self::VueRequirePropTypeConstructor(_) => VueRequirePropTypeConstructor::FIX,
             Self::VueRequirePropTypes(_) => VueRequirePropTypes::FIX,
             Self::VueRequireRenderReturn(_) => VueRequireRenderReturn::FIX,
             Self::VueRequireSlotsAsFunctions(_) => VueRequireSlotsAsFunctions::FIX,
+            Self::VueRequireToggleInsideTransition(_) => VueRequireToggleInsideTransition::FIX,
+            Self::VueRequireTypedObjectProp(_) => VueRequireTypedObjectProp::FIX,
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::FIX,
             Self::VueRequireVForKey(_) => VueRequireVForKey::FIX,
+            Self::VueRequireValidDefaultProp(_) => VueRequireValidDefaultProp::FIX,
             Self::VueReturnInComputedProperty(_) => VueReturnInComputedProperty::FIX,
             Self::VueReturnInEmitsValidator(_) => VueReturnInEmitsValidator::FIX,
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::FIX,
+            Self::VueSortKeys(_) => VueSortKeys::FIX,
+            Self::VueThisInTemplate(_) => VueThisInTemplate::FIX,
+            Self::VueUseVOnExact(_) => VueUseVOnExact::FIX,
+            Self::VueVBindStyle(_) => VueVBindStyle::FIX,
+            Self::VueVIfElseKey(_) => VueVIfElseKey::FIX,
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::FIX,
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::FIX,
+            Self::VueVOnStyle(_) => VueVOnStyle::FIX,
+            Self::VueVSlotStyle(_) => VueVSlotStyle::FIX,
+            Self::VueValidAttributeName(_) => VueValidAttributeName::FIX,
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::FIX,
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FIX,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::FIX,
+            Self::VueValidVBind(_) => VueValidVBind::FIX,
+            Self::VueValidVCloak(_) => VueValidVCloak::FIX,
+            Self::VueValidVElse(_) => VueValidVElse::FIX,
+            Self::VueValidVElseIf(_) => VueValidVElseIf::FIX,
+            Self::VueValidVFor(_) => VueValidVFor::FIX,
+            Self::VueValidVHtml(_) => VueValidVHtml::FIX,
+            Self::VueValidVIf(_) => VueValidVIf::FIX,
+            Self::VueValidVIs(_) => VueValidVIs::FIX,
+            Self::VueValidVMemo(_) => VueValidVMemo::FIX,
+            Self::VueValidVModel(_) => VueValidVModel::FIX,
+            Self::VueValidVOn(_) => VueValidVOn::FIX,
+            Self::VueValidVOnce(_) => VueValidVOnce::FIX,
+            Self::VueValidVPre(_) => VueValidVPre::FIX,
+            Self::VueValidVShow(_) => VueValidVShow::FIX,
+            Self::VueValidVSlot(_) => VueValidVSlot::FIX,
+            Self::VueValidVText(_) => VueValidVText::FIX,
         }
     }
     #[cfg(feature = "ruledocs")]
@@ -7977,21 +9000,53 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NodeNoProcessEnv::documentation(),
             Self::NodeNoSync(_) => NodeNoSync::documentation(),
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::documentation(),
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::documentation(),
+            Self::VueBlockLang(_) => VueBlockLang::documentation(),
+            Self::VueCamelcase(_) => VueCamelcase::documentation(),
             Self::VueComponentDefinitionNameCasing(_) => {
                 VueComponentDefinitionNameCasing::documentation()
             }
+            Self::VueComponentNameInTemplateCasing(_) => {
+                VueComponentNameInTemplateCasing::documentation()
+            }
+            Self::VueComponentOptionsNameCasing(_) => {
+                VueComponentOptionsNameCasing::documentation()
+            }
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::documentation(),
             Self::VueDefineEmitsDeclaration(_) => VueDefineEmitsDeclaration::documentation(),
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::documentation(),
             Self::VueDefinePropsDeclaration(_) => VueDefinePropsDeclaration::documentation(),
             Self::VueDefinePropsDestructuring(_) => VueDefinePropsDestructuring::documentation(),
+            Self::VueDotNotation(_) => VueDotNotation::documentation(),
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::documentation(),
+            Self::VueEqeqeq(_) => VueEqeqeq::documentation(),
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::documentation(),
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::documentation(),
+            Self::VueHtmlQuotes(_) => VueHtmlQuotes::documentation(),
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::documentation(),
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::documentation(),
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::documentation(),
             Self::VueMaxProps(_) => VueMaxProps::documentation(),
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::documentation(),
+            Self::VueMultiWordComponentNames(_) => VueMultiWordComponentNames::documentation(),
+            Self::VueMustacheInterpolationSpacing(_) => {
+                VueMustacheInterpolationSpacing::documentation()
+            }
             Self::VueNextTickStyle(_) => VueNextTickStyle::documentation(),
             Self::VueNoArrowFunctionsInWatch(_) => VueNoArrowFunctionsInWatch::documentation(),
             Self::VueNoAsyncInComputedProperties(_) => {
                 VueNoAsyncInComputedProperties::documentation()
             }
+            Self::VueNoBareStringsInTemplate(_) => VueNoBareStringsInTemplate::documentation(),
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::documentation(),
+            Self::VueNoChildContent(_) => VueNoChildContent::documentation(),
             Self::VueNoComputedPropertiesInData(_) => {
                 VueNoComputedPropertiesInData::documentation()
             }
+            Self::VueNoConsole(_) => VueNoConsole::documentation(),
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::documentation(),
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::documentation(),
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::documentation(),
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::documentation()
             }
@@ -7999,51 +9054,206 @@ impl RuleEnum {
             Self::VueNoDeprecatedDestroyedLifecycle(_) => {
                 VueNoDeprecatedDestroyedLifecycle::documentation()
             }
+            Self::VueNoDeprecatedDollarListenersApi(_) => {
+                VueNoDeprecatedDollarListenersApi::documentation()
+            }
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::documentation()
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::documentation(),
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::documentation(),
+            Self::VueNoDeprecatedFunctionalTemplate(_) => {
+                VueNoDeprecatedFunctionalTemplate::documentation()
+            }
+            Self::VueNoDeprecatedHtmlElementIs(_) => VueNoDeprecatedHtmlElementIs::documentation(),
+            Self::VueNoDeprecatedInlineTemplate(_) => {
+                VueNoDeprecatedInlineTemplate::documentation()
+            }
             Self::VueNoDeprecatedModelDefinition(_) => {
                 VueNoDeprecatedModelDefinition::documentation()
             }
             Self::VueNoDeprecatedPropsDefaultThis(_) => {
                 VueNoDeprecatedPropsDefaultThis::documentation()
             }
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => {
+                VueNoDeprecatedRouterLinkTagProp::documentation()
+            }
+            Self::VueNoDeprecatedScopeAttribute(_) => {
+                VueNoDeprecatedScopeAttribute::documentation()
+            }
+            Self::VueNoDeprecatedSlotAttribute(_) => VueNoDeprecatedSlotAttribute::documentation(),
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => {
+                VueNoDeprecatedSlotScopeAttribute::documentation()
+            }
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::documentation(),
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::documentation(),
+            Self::VueNoDeprecatedVOnNativeModifier(_) => {
+                VueNoDeprecatedVOnNativeModifier::documentation()
+            }
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => {
+                VueNoDeprecatedVOnNumberModifiers::documentation()
+            }
             Self::VueNoDeprecatedVueConfigKeycodes(_) => {
                 VueNoDeprecatedVueConfigKeycodes::documentation()
             }
             Self::VueNoDupeKeys(_) => VueNoDupeKeys::documentation(),
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::documentation(),
+            Self::VueNoDuplicateAttrInheritance(_) => {
+                VueNoDuplicateAttrInheritance::documentation()
+            }
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::documentation(),
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::documentation(),
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::documentation(),
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::documentation(),
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::documentation(),
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::documentation(),
             Self::VueNoImportCompilerMacros(_) => VueNoImportCompilerMacros::documentation(),
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::documentation(),
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::documentation(),
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::documentation(),
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::documentation(),
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::documentation(),
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::documentation(),
+            Self::VueNoMultipleObjectsInClass(_) => VueNoMultipleObjectsInClass::documentation(),
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::documentation(),
+            Self::VueNoMultipleTemplateRoot(_) => VueNoMultipleTemplateRoot::documentation(),
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::documentation(),
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::documentation(),
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::documentation(),
+            Self::VueNoPotentialComponentOptionTypo(_) => {
+                VueNoPotentialComponentOptionTypo::documentation()
+            }
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::documentation(),
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::documentation(),
             Self::VueNoRequiredPropWithDefault(_) => VueNoRequiredPropWithDefault::documentation(),
             Self::VueNoReservedComponentNames(_) => VueNoReservedComponentNames::documentation(),
             Self::VueNoReservedKeys(_) => VueNoReservedKeys::documentation(),
             Self::VueNoReservedProps(_) => VueNoReservedProps::documentation(),
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::documentation(),
+            Self::VueNoRestrictedCallAfterAwait(_) => {
+                VueNoRestrictedCallAfterAwait::documentation()
+            }
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::documentation(),
+            Self::VueNoRestrictedComponentNames(_) => {
+                VueNoRestrictedComponentNames::documentation()
+            }
+            Self::VueNoRestrictedComponentOptions(_) => {
+                VueNoRestrictedComponentOptions::documentation()
+            }
+            Self::VueNoRestrictedCustomEvent(_) => VueNoRestrictedCustomEvent::documentation(),
+            Self::VueNoRestrictedHtmlElements(_) => VueNoRestrictedHtmlElements::documentation(),
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::documentation(),
+            Self::VueNoRestrictedStaticAttribute(_) => {
+                VueNoRestrictedStaticAttribute::documentation()
+            }
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::documentation(),
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::documentation(),
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::documentation(),
+            Self::VueNoRootVIf(_) => VueNoRootVIf::documentation(),
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::documentation(),
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::documentation(),
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::documentation()
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::documentation(),
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::documentation(),
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::documentation(),
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::documentation(),
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::documentation(),
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::documentation(),
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::documentation(),
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::documentation(),
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::documentation(),
+            Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::documentation(),
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::documentation(),
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::documentation(),
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::documentation(),
+            Self::VueNoUseComputedPropertyLikeMethod(_) => {
+                VueNoUseComputedPropertyLikeMethod::documentation()
+            }
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::documentation(),
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::documentation(),
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::documentation(),
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::documentation(),
+            Self::VueNoUselessTemplateAttributes(_) => {
+                VueNoUselessTemplateAttributes::documentation()
+            }
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::documentation(),
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::documentation(),
+            Self::VueNoVForTemplateKeyOnChild(_) => VueNoVForTemplateKeyOnChild::documentation(),
+            Self::VueNoVHtml(_) => VueNoVHtml::documentation(),
+            Self::VueNoVText(_) => VueNoVText::documentation(),
+            Self::VueNoVTextVHtmlOnComponent(_) => VueNoVTextVHtmlOnComponent::documentation(),
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::documentation(),
+            Self::VueObjectShorthand(_) => VueObjectShorthand::documentation(),
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::documentation(),
+            Self::VueOrderInComponents(_) => VueOrderInComponents::documentation(),
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::documentation(),
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::documentation(),
+            Self::VuePreferSingleEventPayload(_) => VuePreferSingleEventPayload::documentation(),
+            Self::VuePreferTemplate(_) => VuePreferTemplate::documentation(),
+            Self::VuePreferTrueAttributeShorthand(_) => {
+                VuePreferTrueAttributeShorthand::documentation()
+            }
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::documentation(),
+            Self::VuePreferVModel(_) => VuePreferVModel::documentation(),
             Self::VuePropNameCasing(_) => VuePropNameCasing::documentation(),
+            Self::VueQuoteProps(_) => VueQuoteProps::documentation(),
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::documentation(),
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::documentation(),
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::documentation(),
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::documentation(),
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::documentation(),
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::documentation(),
+            Self::VueRequireMacroVariableName(_) => VueRequireMacroVariableName::documentation(),
+            Self::VueRequirePropComment(_) => VueRequirePropComment::documentation(),
             Self::VueRequirePropTypeConstructor(_) => {
                 VueRequirePropTypeConstructor::documentation()
             }
             Self::VueRequirePropTypes(_) => VueRequirePropTypes::documentation(),
             Self::VueRequireRenderReturn(_) => VueRequireRenderReturn::documentation(),
             Self::VueRequireSlotsAsFunctions(_) => VueRequireSlotsAsFunctions::documentation(),
+            Self::VueRequireToggleInsideTransition(_) => {
+                VueRequireToggleInsideTransition::documentation()
+            }
+            Self::VueRequireTypedObjectProp(_) => VueRequireTypedObjectProp::documentation(),
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::documentation(),
             Self::VueRequireVForKey(_) => VueRequireVForKey::documentation(),
+            Self::VueRequireValidDefaultProp(_) => VueRequireValidDefaultProp::documentation(),
             Self::VueReturnInComputedProperty(_) => VueReturnInComputedProperty::documentation(),
             Self::VueReturnInEmitsValidator(_) => VueReturnInEmitsValidator::documentation(),
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::documentation(),
+            Self::VueSortKeys(_) => VueSortKeys::documentation(),
+            Self::VueThisInTemplate(_) => VueThisInTemplate::documentation(),
+            Self::VueUseVOnExact(_) => VueUseVOnExact::documentation(),
+            Self::VueVBindStyle(_) => VueVBindStyle::documentation(),
+            Self::VueVIfElseKey(_) => VueVIfElseKey::documentation(),
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::documentation(),
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::documentation(),
+            Self::VueVOnStyle(_) => VueVOnStyle::documentation(),
+            Self::VueVSlotStyle(_) => VueVSlotStyle::documentation(),
+            Self::VueValidAttributeName(_) => VueValidAttributeName::documentation(),
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::documentation(),
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::documentation(),
             Self::VueValidDefineProps(_) => VueValidDefineProps::documentation(),
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::documentation(),
+            Self::VueValidVBind(_) => VueValidVBind::documentation(),
+            Self::VueValidVCloak(_) => VueValidVCloak::documentation(),
+            Self::VueValidVElse(_) => VueValidVElse::documentation(),
+            Self::VueValidVElseIf(_) => VueValidVElseIf::documentation(),
+            Self::VueValidVFor(_) => VueValidVFor::documentation(),
+            Self::VueValidVHtml(_) => VueValidVHtml::documentation(),
+            Self::VueValidVIf(_) => VueValidVIf::documentation(),
+            Self::VueValidVIs(_) => VueValidVIs::documentation(),
+            Self::VueValidVMemo(_) => VueValidVMemo::documentation(),
+            Self::VueValidVModel(_) => VueValidVModel::documentation(),
+            Self::VueValidVOn(_) => VueValidVOn::documentation(),
+            Self::VueValidVOnce(_) => VueValidVOnce::documentation(),
+            Self::VueValidVPre(_) => VueValidVPre::documentation(),
+            Self::VueValidVShow(_) => VueValidVShow::documentation(),
+            Self::VueValidVSlot(_) => VueValidVSlot::documentation(),
+            Self::VueValidVText(_) => VueValidVText::documentation(),
         }
     }
     #[cfg(feature = "ruledocs")]
@@ -10477,14 +11687,34 @@ impl RuleEnum {
             }
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::config_schema(generator)
                 .or_else(|| NodeNoTopLevelAwait::schema(generator)),
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::config_schema(generator)
+                .or_else(|| VueAttributeHyphenation::schema(generator)),
+            Self::VueBlockLang(_) => {
+                VueBlockLang::config_schema(generator).or_else(|| VueBlockLang::schema(generator))
+            }
+            Self::VueCamelcase(_) => {
+                VueCamelcase::config_schema(generator).or_else(|| VueCamelcase::schema(generator))
+            }
             Self::VueComponentDefinitionNameCasing(_) => {
                 VueComponentDefinitionNameCasing::config_schema(generator)
                     .or_else(|| VueComponentDefinitionNameCasing::schema(generator))
             }
+            Self::VueComponentNameInTemplateCasing(_) => {
+                VueComponentNameInTemplateCasing::config_schema(generator)
+                    .or_else(|| VueComponentNameInTemplateCasing::schema(generator))
+            }
+            Self::VueComponentOptionsNameCasing(_) => {
+                VueComponentOptionsNameCasing::config_schema(generator)
+                    .or_else(|| VueComponentOptionsNameCasing::schema(generator))
+            }
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::config_schema(generator)
+                .or_else(|| VueCustomEventNameCasing::schema(generator)),
             Self::VueDefineEmitsDeclaration(_) => {
                 VueDefineEmitsDeclaration::config_schema(generator)
                     .or_else(|| VueDefineEmitsDeclaration::schema(generator))
             }
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::config_schema(generator)
+                .or_else(|| VueDefineMacrosOrder::schema(generator)),
             Self::VueDefinePropsDeclaration(_) => {
                 VueDefinePropsDeclaration::config_schema(generator)
                     .or_else(|| VueDefinePropsDeclaration::schema(generator))
@@ -10493,8 +11723,38 @@ impl RuleEnum {
                 VueDefinePropsDestructuring::config_schema(generator)
                     .or_else(|| VueDefinePropsDestructuring::schema(generator))
             }
+            Self::VueDotNotation(_) => VueDotNotation::config_schema(generator)
+                .or_else(|| VueDotNotation::schema(generator)),
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::config_schema(generator)
+                .or_else(|| VueEnforceStyleAttribute::schema(generator)),
+            Self::VueEqeqeq(_) => {
+                VueEqeqeq::config_schema(generator).or_else(|| VueEqeqeq::schema(generator))
+            }
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::config_schema(generator)
+                .or_else(|| VueHtmlButtonHasType::schema(generator)),
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::config_schema(generator)
+                .or_else(|| VueHtmlEndTags::schema(generator)),
+            Self::VueHtmlQuotes(_) => {
+                VueHtmlQuotes::config_schema(generator).or_else(|| VueHtmlQuotes::schema(generator))
+            }
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::config_schema(generator)
+                .or_else(|| VueHtmlSelfClosing::schema(generator)),
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::config_schema(generator)
+                .or_else(|| VueJsxUsesVars::schema(generator)),
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::config_schema(generator)
+                .or_else(|| VueMaxLinesPerBlock::schema(generator)),
             Self::VueMaxProps(_) => {
                 VueMaxProps::config_schema(generator).or_else(|| VueMaxProps::schema(generator))
+            }
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::config_schema(generator)
+                .or_else(|| VueMaxTemplateDepth::schema(generator)),
+            Self::VueMultiWordComponentNames(_) => {
+                VueMultiWordComponentNames::config_schema(generator)
+                    .or_else(|| VueMultiWordComponentNames::schema(generator))
+            }
+            Self::VueMustacheInterpolationSpacing(_) => {
+                VueMustacheInterpolationSpacing::config_schema(generator)
+                    .or_else(|| VueMustacheInterpolationSpacing::schema(generator))
             }
             Self::VueNextTickStyle(_) => VueNextTickStyle::config_schema(generator)
                 .or_else(|| VueNextTickStyle::schema(generator)),
@@ -10506,10 +11766,27 @@ impl RuleEnum {
                 VueNoAsyncInComputedProperties::config_schema(generator)
                     .or_else(|| VueNoAsyncInComputedProperties::schema(generator))
             }
+            Self::VueNoBareStringsInTemplate(_) => {
+                VueNoBareStringsInTemplate::config_schema(generator)
+                    .or_else(|| VueNoBareStringsInTemplate::schema(generator))
+            }
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::config_schema(generator)
+                .or_else(|| VueNoBooleanDefault::schema(generator)),
+            Self::VueNoChildContent(_) => VueNoChildContent::config_schema(generator)
+                .or_else(|| VueNoChildContent::schema(generator)),
             Self::VueNoComputedPropertiesInData(_) => {
                 VueNoComputedPropertiesInData::config_schema(generator)
                     .or_else(|| VueNoComputedPropertiesInData::schema(generator))
             }
+            Self::VueNoConsole(_) => {
+                VueNoConsole::config_schema(generator).or_else(|| VueNoConsole::schema(generator))
+            }
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::config_schema(generator)
+                .or_else(|| VueNoConstantCondition::schema(generator)),
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::config_schema(generator)
+                .or_else(|| VueNoContentOutsideBlock::schema(generator)),
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::config_schema(generator)
+                .or_else(|| VueNoDefineModelDefault::schema(generator)),
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::config_schema(generator)
                     .or_else(|| VueNoDeprecatedDataObjectDeclaration::schema(generator))
@@ -10520,8 +11797,30 @@ impl RuleEnum {
                 VueNoDeprecatedDestroyedLifecycle::config_schema(generator)
                     .or_else(|| VueNoDeprecatedDestroyedLifecycle::schema(generator))
             }
+            Self::VueNoDeprecatedDollarListenersApi(_) => {
+                VueNoDeprecatedDollarListenersApi::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedDollarListenersApi::schema(generator))
+            }
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedDollarScopedslotsApi::schema(generator))
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::config_schema(generator)
                 .or_else(|| VueNoDeprecatedEventsApi::schema(generator)),
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::config_schema(generator)
+                .or_else(|| VueNoDeprecatedFilter::schema(generator)),
+            Self::VueNoDeprecatedFunctionalTemplate(_) => {
+                VueNoDeprecatedFunctionalTemplate::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedFunctionalTemplate::schema(generator))
+            }
+            Self::VueNoDeprecatedHtmlElementIs(_) => {
+                VueNoDeprecatedHtmlElementIs::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedHtmlElementIs::schema(generator))
+            }
+            Self::VueNoDeprecatedInlineTemplate(_) => {
+                VueNoDeprecatedInlineTemplate::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedInlineTemplate::schema(generator))
+            }
             Self::VueNoDeprecatedModelDefinition(_) => {
                 VueNoDeprecatedModelDefinition::config_schema(generator)
                     .or_else(|| VueNoDeprecatedModelDefinition::schema(generator))
@@ -10530,6 +11829,34 @@ impl RuleEnum {
                 VueNoDeprecatedPropsDefaultThis::config_schema(generator)
                     .or_else(|| VueNoDeprecatedPropsDefaultThis::schema(generator))
             }
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => {
+                VueNoDeprecatedRouterLinkTagProp::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedRouterLinkTagProp::schema(generator))
+            }
+            Self::VueNoDeprecatedScopeAttribute(_) => {
+                VueNoDeprecatedScopeAttribute::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedScopeAttribute::schema(generator))
+            }
+            Self::VueNoDeprecatedSlotAttribute(_) => {
+                VueNoDeprecatedSlotAttribute::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedSlotAttribute::schema(generator))
+            }
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => {
+                VueNoDeprecatedSlotScopeAttribute::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedSlotScopeAttribute::schema(generator))
+            }
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::config_schema(generator)
+                .or_else(|| VueNoDeprecatedVBindSync::schema(generator)),
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::config_schema(generator)
+                .or_else(|| VueNoDeprecatedVIs::schema(generator)),
+            Self::VueNoDeprecatedVOnNativeModifier(_) => {
+                VueNoDeprecatedVOnNativeModifier::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedVOnNativeModifier::schema(generator))
+            }
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => {
+                VueNoDeprecatedVOnNumberModifiers::config_schema(generator)
+                    .or_else(|| VueNoDeprecatedVOnNumberModifiers::schema(generator))
+            }
             Self::VueNoDeprecatedVueConfigKeycodes(_) => {
                 VueNoDeprecatedVueConfigKeycodes::config_schema(generator)
                     .or_else(|| VueNoDeprecatedVueConfigKeycodes::schema(generator))
@@ -10537,18 +11864,64 @@ impl RuleEnum {
             Self::VueNoDupeKeys(_) => {
                 VueNoDupeKeys::config_schema(generator).or_else(|| VueNoDupeKeys::schema(generator))
             }
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::config_schema(generator)
+                .or_else(|| VueNoDupeVElseIf::schema(generator)),
+            Self::VueNoDuplicateAttrInheritance(_) => {
+                VueNoDuplicateAttrInheritance::config_schema(generator)
+                    .or_else(|| VueNoDuplicateAttrInheritance::schema(generator))
+            }
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::config_schema(generator)
+                .or_else(|| VueNoDuplicateAttributes::schema(generator)),
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::config_schema(generator)
+                .or_else(|| VueNoEmptyComponentBlock::schema(generator)),
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::config_schema(generator)
+                .or_else(|| VueNoEmptyPattern::schema(generator)),
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::config_schema(generator)
                 .or_else(|| VueNoExportInScriptSetup::schema(generator)),
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::config_schema(generator)
                 .or_else(|| VueNoExposeAfterAwait::schema(generator)),
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::config_schema(generator)
+                .or_else(|| VueNoImplicitCoercion::schema(generator)),
             Self::VueNoImportCompilerMacros(_) => {
                 VueNoImportCompilerMacros::config_schema(generator)
                     .or_else(|| VueNoImportCompilerMacros::schema(generator))
             }
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::config_schema(generator)
+                .or_else(|| VueNoIrregularWhitespace::schema(generator)),
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::config_schema(generator)
                 .or_else(|| VueNoLifecycleAfterAwait::schema(generator)),
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::config_schema(generator)
+                .or_else(|| VueNoLiteralsInTemplate::schema(generator)),
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::config_schema(generator)
+                .or_else(|| VueNoLoneTemplate::schema(generator)),
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::config_schema(generator)
+                .or_else(|| VueNoLossOfPrecision::schema(generator)),
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::config_schema(generator)
+                .or_else(|| VueNoMultiSpaces::schema(generator)),
+            Self::VueNoMultipleObjectsInClass(_) => {
+                VueNoMultipleObjectsInClass::config_schema(generator)
+                    .or_else(|| VueNoMultipleObjectsInClass::schema(generator))
+            }
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::config_schema(generator)
                 .or_else(|| VueNoMultipleSlotArgs::schema(generator)),
+            Self::VueNoMultipleTemplateRoot(_) => {
+                VueNoMultipleTemplateRoot::config_schema(generator)
+                    .or_else(|| VueNoMultipleTemplateRoot::schema(generator))
+            }
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::config_schema(generator)
+                .or_else(|| VueNoMutatingProps::schema(generator)),
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::config_schema(generator)
+                .or_else(|| VueNoNegatedCondition::schema(generator)),
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::config_schema(generator)
+                .or_else(|| VueNoNegatedVIfCondition::schema(generator)),
+            Self::VueNoPotentialComponentOptionTypo(_) => {
+                VueNoPotentialComponentOptionTypo::config_schema(generator)
+                    .or_else(|| VueNoPotentialComponentOptionTypo::schema(generator))
+            }
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::config_schema(generator)
+                .or_else(|| VueNoPropsShadow::schema(generator)),
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::config_schema(generator)
+                .or_else(|| VueNoRefAsOperand::schema(generator)),
             Self::VueNoRequiredPropWithDefault(_) => {
                 VueNoRequiredPropWithDefault::config_schema(generator)
                     .or_else(|| VueNoRequiredPropWithDefault::schema(generator))
@@ -10561,28 +11934,166 @@ impl RuleEnum {
                 .or_else(|| VueNoReservedKeys::schema(generator)),
             Self::VueNoReservedProps(_) => VueNoReservedProps::config_schema(generator)
                 .or_else(|| VueNoReservedProps::schema(generator)),
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::config_schema(generator)
+                .or_else(|| VueNoRestrictedBlock::schema(generator)),
+            Self::VueNoRestrictedCallAfterAwait(_) => {
+                VueNoRestrictedCallAfterAwait::config_schema(generator)
+                    .or_else(|| VueNoRestrictedCallAfterAwait::schema(generator))
+            }
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::config_schema(generator)
+                .or_else(|| VueNoRestrictedClass::schema(generator)),
+            Self::VueNoRestrictedComponentNames(_) => {
+                VueNoRestrictedComponentNames::config_schema(generator)
+                    .or_else(|| VueNoRestrictedComponentNames::schema(generator))
+            }
+            Self::VueNoRestrictedComponentOptions(_) => {
+                VueNoRestrictedComponentOptions::config_schema(generator)
+                    .or_else(|| VueNoRestrictedComponentOptions::schema(generator))
+            }
+            Self::VueNoRestrictedCustomEvent(_) => {
+                VueNoRestrictedCustomEvent::config_schema(generator)
+                    .or_else(|| VueNoRestrictedCustomEvent::schema(generator))
+            }
+            Self::VueNoRestrictedHtmlElements(_) => {
+                VueNoRestrictedHtmlElements::config_schema(generator)
+                    .or_else(|| VueNoRestrictedHtmlElements::schema(generator))
+            }
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::config_schema(generator)
+                .or_else(|| VueNoRestrictedProps::schema(generator)),
+            Self::VueNoRestrictedStaticAttribute(_) => {
+                VueNoRestrictedStaticAttribute::config_schema(generator)
+                    .or_else(|| VueNoRestrictedStaticAttribute::schema(generator))
+            }
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::config_schema(generator)
+                .or_else(|| VueNoRestrictedSyntax::schema(generator)),
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::config_schema(generator)
+                .or_else(|| VueNoRestrictedVBind::schema(generator)),
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::config_schema(generator)
+                .or_else(|| VueNoRestrictedVOn::schema(generator)),
+            Self::VueNoRootVIf(_) => {
+                VueNoRootVIf::config_schema(generator).or_else(|| VueNoRootVIf::schema(generator))
+            }
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::config_schema(generator)
+                .or_else(|| VueNoShadowNativeEvents::schema(generator)),
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::config_schema(generator)
                 .or_else(|| VueNoSharedComponentData::schema(generator)),
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::config_schema(generator)
                     .or_else(|| VueNoSideEffectsInComputedProperties::schema(generator))
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::config_schema(generator)
+                .or_else(|| VueNoSparseArrays::schema(generator)),
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::config_schema(generator)
+                .or_else(|| VueNoStaticInlineStyles::schema(generator)),
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::config_schema(generator)
+                .or_else(|| VueNoTemplateKey::schema(generator)),
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::config_schema(generator)
+                .or_else(|| VueNoTemplateShadow::schema(generator)),
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::config_schema(generator)
+                .or_else(|| VueNoTemplateTargetBlank::schema(generator)),
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::config_schema(generator)
+                .or_else(|| VueNoTextareaMustache::schema(generator)),
             Self::VueNoThisInBeforeRouteEnter(_) => {
                 VueNoThisInBeforeRouteEnter::config_schema(generator)
                     .or_else(|| VueNoThisInBeforeRouteEnter::schema(generator))
             }
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::config_schema(generator)
+                .or_else(|| VueNoUnsupportedFeatures::schema(generator)),
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::config_schema(generator)
+                .or_else(|| VueNoUnusedComponents::schema(generator)),
+            Self::VueNoUnusedEmitDeclarations(_) => {
+                VueNoUnusedEmitDeclarations::config_schema(generator)
+                    .or_else(|| VueNoUnusedEmitDeclarations::schema(generator))
+            }
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::config_schema(generator)
+                .or_else(|| VueNoUnusedProperties::schema(generator)),
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::config_schema(generator)
+                .or_else(|| VueNoUnusedRefs::schema(generator)),
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::config_schema(generator)
+                .or_else(|| VueNoUnusedVars::schema(generator)),
+            Self::VueNoUseComputedPropertyLikeMethod(_) => {
+                VueNoUseComputedPropertyLikeMethod::config_schema(generator)
+                    .or_else(|| VueNoUseComputedPropertyLikeMethod::schema(generator))
+            }
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::config_schema(generator)
+                .or_else(|| VueNoUseVElseWithVFor::schema(generator)),
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::config_schema(generator)
+                .or_else(|| VueNoUseVIfWithVFor::schema(generator)),
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::config_schema(generator)
+                .or_else(|| VueNoUselessConcat::schema(generator)),
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::config_schema(generator)
+                .or_else(|| VueNoUselessMustaches::schema(generator)),
+            Self::VueNoUselessTemplateAttributes(_) => {
+                VueNoUselessTemplateAttributes::config_schema(generator)
+                    .or_else(|| VueNoUselessTemplateAttributes::schema(generator))
+            }
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::config_schema(generator)
+                .or_else(|| VueNoUselessVBind::schema(generator)),
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::config_schema(generator)
+                .or_else(|| VueNoVForTemplateKey::schema(generator)),
+            Self::VueNoVForTemplateKeyOnChild(_) => {
+                VueNoVForTemplateKeyOnChild::config_schema(generator)
+                    .or_else(|| VueNoVForTemplateKeyOnChild::schema(generator))
+            }
+            Self::VueNoVHtml(_) => {
+                VueNoVHtml::config_schema(generator).or_else(|| VueNoVHtml::schema(generator))
+            }
+            Self::VueNoVText(_) => {
+                VueNoVText::config_schema(generator).or_else(|| VueNoVText::schema(generator))
+            }
+            Self::VueNoVTextVHtmlOnComponent(_) => {
+                VueNoVTextVHtmlOnComponent::config_schema(generator)
+                    .or_else(|| VueNoVTextVHtmlOnComponent::schema(generator))
+            }
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::config_schema(generator)
                 .or_else(|| VueNoWatchAfterAwait::schema(generator)),
+            Self::VueObjectShorthand(_) => VueObjectShorthand::config_schema(generator)
+                .or_else(|| VueObjectShorthand::schema(generator)),
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::config_schema(generator)
+                .or_else(|| VueOneComponentPerFile::schema(generator)),
+            Self::VueOrderInComponents(_) => VueOrderInComponents::config_schema(generator)
+                .or_else(|| VueOrderInComponents::schema(generator)),
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::config_schema(generator)
+                .or_else(|| VuePreferDefineOptions::schema(generator)),
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::config_schema(generator)
                 .or_else(|| VuePreferImportFromVue::schema(generator)),
+            Self::VuePreferSingleEventPayload(_) => {
+                VuePreferSingleEventPayload::config_schema(generator)
+                    .or_else(|| VuePreferSingleEventPayload::schema(generator))
+            }
+            Self::VuePreferTemplate(_) => VuePreferTemplate::config_schema(generator)
+                .or_else(|| VuePreferTemplate::schema(generator)),
+            Self::VuePreferTrueAttributeShorthand(_) => {
+                VuePreferTrueAttributeShorthand::config_schema(generator)
+                    .or_else(|| VuePreferTrueAttributeShorthand::schema(generator))
+            }
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::config_schema(generator)
+                .or_else(|| VuePreferUseTemplateRef::schema(generator)),
+            Self::VuePreferVModel(_) => VuePreferVModel::config_schema(generator)
+                .or_else(|| VuePreferVModel::schema(generator)),
             Self::VuePropNameCasing(_) => VuePropNameCasing::config_schema(generator)
                 .or_else(|| VuePropNameCasing::schema(generator)),
+            Self::VueQuoteProps(_) => {
+                VueQuoteProps::config_schema(generator).or_else(|| VueQuoteProps::schema(generator))
+            }
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::config_schema(generator)
+                .or_else(|| VueRequireComponentIs::schema(generator)),
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::config_schema(generator)
                 .or_else(|| VueRequireDefaultExport::schema(generator)),
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::config_schema(generator)
                 .or_else(|| VueRequireDefaultProp::schema(generator)),
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::config_schema(generator)
                 .or_else(|| VueRequireDirectExport::schema(generator)),
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::config_schema(generator)
+                .or_else(|| VueRequireExplicitEmits::schema(generator)),
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::config_schema(generator)
+                .or_else(|| VueRequireExplicitSlots::schema(generator)),
+            Self::VueRequireMacroVariableName(_) => {
+                VueRequireMacroVariableName::config_schema(generator)
+                    .or_else(|| VueRequireMacroVariableName::schema(generator))
+            }
+            Self::VueRequirePropComment(_) => VueRequirePropComment::config_schema(generator)
+                .or_else(|| VueRequirePropComment::schema(generator)),
             Self::VueRequirePropTypeConstructor(_) => {
                 VueRequirePropTypeConstructor::config_schema(generator)
                     .or_else(|| VueRequirePropTypeConstructor::schema(generator))
@@ -10595,10 +12106,22 @@ impl RuleEnum {
                 VueRequireSlotsAsFunctions::config_schema(generator)
                     .or_else(|| VueRequireSlotsAsFunctions::schema(generator))
             }
+            Self::VueRequireToggleInsideTransition(_) => {
+                VueRequireToggleInsideTransition::config_schema(generator)
+                    .or_else(|| VueRequireToggleInsideTransition::schema(generator))
+            }
+            Self::VueRequireTypedObjectProp(_) => {
+                VueRequireTypedObjectProp::config_schema(generator)
+                    .or_else(|| VueRequireTypedObjectProp::schema(generator))
+            }
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::config_schema(generator)
                 .or_else(|| VueRequireTypedRef::schema(generator)),
             Self::VueRequireVForKey(_) => VueRequireVForKey::config_schema(generator)
                 .or_else(|| VueRequireVForKey::schema(generator)),
+            Self::VueRequireValidDefaultProp(_) => {
+                VueRequireValidDefaultProp::config_schema(generator)
+                    .or_else(|| VueRequireValidDefaultProp::schema(generator))
+            }
             Self::VueReturnInComputedProperty(_) => {
                 VueReturnInComputedProperty::config_schema(generator)
                     .or_else(|| VueReturnInComputedProperty::schema(generator))
@@ -10607,6 +12130,33 @@ impl RuleEnum {
                 VueReturnInEmitsValidator::config_schema(generator)
                     .or_else(|| VueReturnInEmitsValidator::schema(generator))
             }
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::config_schema(generator)
+                .or_else(|| VueSlotNameCasing::schema(generator)),
+            Self::VueSortKeys(_) => {
+                VueSortKeys::config_schema(generator).or_else(|| VueSortKeys::schema(generator))
+            }
+            Self::VueThisInTemplate(_) => VueThisInTemplate::config_schema(generator)
+                .or_else(|| VueThisInTemplate::schema(generator)),
+            Self::VueUseVOnExact(_) => VueUseVOnExact::config_schema(generator)
+                .or_else(|| VueUseVOnExact::schema(generator)),
+            Self::VueVBindStyle(_) => {
+                VueVBindStyle::config_schema(generator).or_else(|| VueVBindStyle::schema(generator))
+            }
+            Self::VueVIfElseKey(_) => {
+                VueVIfElseKey::config_schema(generator).or_else(|| VueVIfElseKey::schema(generator))
+            }
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::config_schema(generator)
+                .or_else(|| VueVOnEventHyphenation::schema(generator)),
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::config_schema(generator)
+                .or_else(|| VueVOnHandlerStyle::schema(generator)),
+            Self::VueVOnStyle(_) => {
+                VueVOnStyle::config_schema(generator).or_else(|| VueVOnStyle::schema(generator))
+            }
+            Self::VueVSlotStyle(_) => {
+                VueVSlotStyle::config_schema(generator).or_else(|| VueVSlotStyle::schema(generator))
+            }
+            Self::VueValidAttributeName(_) => VueValidAttributeName::config_schema(generator)
+                .or_else(|| VueValidAttributeName::schema(generator)),
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::config_schema(generator)
                 .or_else(|| VueValidDefineEmits::schema(generator)),
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::config_schema(generator)
@@ -10615,6 +12165,53 @@ impl RuleEnum {
                 .or_else(|| VueValidDefineProps::schema(generator)),
             Self::VueValidNextTick(_) => VueValidNextTick::config_schema(generator)
                 .or_else(|| VueValidNextTick::schema(generator)),
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::config_schema(generator)
+                .or_else(|| VueValidTemplateRoot::schema(generator)),
+            Self::VueValidVBind(_) => {
+                VueValidVBind::config_schema(generator).or_else(|| VueValidVBind::schema(generator))
+            }
+            Self::VueValidVCloak(_) => VueValidVCloak::config_schema(generator)
+                .or_else(|| VueValidVCloak::schema(generator)),
+            Self::VueValidVElse(_) => {
+                VueValidVElse::config_schema(generator).or_else(|| VueValidVElse::schema(generator))
+            }
+            Self::VueValidVElseIf(_) => VueValidVElseIf::config_schema(generator)
+                .or_else(|| VueValidVElseIf::schema(generator)),
+            Self::VueValidVFor(_) => {
+                VueValidVFor::config_schema(generator).or_else(|| VueValidVFor::schema(generator))
+            }
+            Self::VueValidVHtml(_) => {
+                VueValidVHtml::config_schema(generator).or_else(|| VueValidVHtml::schema(generator))
+            }
+            Self::VueValidVIf(_) => {
+                VueValidVIf::config_schema(generator).or_else(|| VueValidVIf::schema(generator))
+            }
+            Self::VueValidVIs(_) => {
+                VueValidVIs::config_schema(generator).or_else(|| VueValidVIs::schema(generator))
+            }
+            Self::VueValidVMemo(_) => {
+                VueValidVMemo::config_schema(generator).or_else(|| VueValidVMemo::schema(generator))
+            }
+            Self::VueValidVModel(_) => VueValidVModel::config_schema(generator)
+                .or_else(|| VueValidVModel::schema(generator)),
+            Self::VueValidVOn(_) => {
+                VueValidVOn::config_schema(generator).or_else(|| VueValidVOn::schema(generator))
+            }
+            Self::VueValidVOnce(_) => {
+                VueValidVOnce::config_schema(generator).or_else(|| VueValidVOnce::schema(generator))
+            }
+            Self::VueValidVPre(_) => {
+                VueValidVPre::config_schema(generator).or_else(|| VueValidVPre::schema(generator))
+            }
+            Self::VueValidVShow(_) => {
+                VueValidVShow::config_schema(generator).or_else(|| VueValidVShow::schema(generator))
+            }
+            Self::VueValidVSlot(_) => {
+                VueValidVSlot::config_schema(generator).or_else(|| VueValidVSlot::schema(generator))
+            }
+            Self::VueValidVText(_) => {
+                VueValidVText::config_schema(generator).or_else(|| VueValidVText::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11462,53 +13059,196 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => "node",
             Self::NodeNoSync(_) => "node",
             Self::NodeNoTopLevelAwait(_) => "node",
+            Self::VueAttributeHyphenation(_) => "vue",
+            Self::VueBlockLang(_) => "vue",
+            Self::VueCamelcase(_) => "vue",
             Self::VueComponentDefinitionNameCasing(_) => "vue",
+            Self::VueComponentNameInTemplateCasing(_) => "vue",
+            Self::VueComponentOptionsNameCasing(_) => "vue",
+            Self::VueCustomEventNameCasing(_) => "vue",
             Self::VueDefineEmitsDeclaration(_) => "vue",
+            Self::VueDefineMacrosOrder(_) => "vue",
             Self::VueDefinePropsDeclaration(_) => "vue",
             Self::VueDefinePropsDestructuring(_) => "vue",
+            Self::VueDotNotation(_) => "vue",
+            Self::VueEnforceStyleAttribute(_) => "vue",
+            Self::VueEqeqeq(_) => "vue",
+            Self::VueHtmlButtonHasType(_) => "vue",
+            Self::VueHtmlEndTags(_) => "vue",
+            Self::VueHtmlQuotes(_) => "vue",
+            Self::VueHtmlSelfClosing(_) => "vue",
+            Self::VueJsxUsesVars(_) => "vue",
+            Self::VueMaxLinesPerBlock(_) => "vue",
             Self::VueMaxProps(_) => "vue",
+            Self::VueMaxTemplateDepth(_) => "vue",
+            Self::VueMultiWordComponentNames(_) => "vue",
+            Self::VueMustacheInterpolationSpacing(_) => "vue",
             Self::VueNextTickStyle(_) => "vue",
             Self::VueNoArrowFunctionsInWatch(_) => "vue",
             Self::VueNoAsyncInComputedProperties(_) => "vue",
+            Self::VueNoBareStringsInTemplate(_) => "vue",
+            Self::VueNoBooleanDefault(_) => "vue",
+            Self::VueNoChildContent(_) => "vue",
             Self::VueNoComputedPropertiesInData(_) => "vue",
+            Self::VueNoConsole(_) => "vue",
+            Self::VueNoConstantCondition(_) => "vue",
+            Self::VueNoContentOutsideBlock(_) => "vue",
+            Self::VueNoDefineModelDefault(_) => "vue",
             Self::VueNoDeprecatedDataObjectDeclaration(_) => "vue",
             Self::VueNoDeprecatedDeleteSet(_) => "vue",
             Self::VueNoDeprecatedDestroyedLifecycle(_) => "vue",
+            Self::VueNoDeprecatedDollarListenersApi(_) => "vue",
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => "vue",
             Self::VueNoDeprecatedEventsApi(_) => "vue",
+            Self::VueNoDeprecatedFilter(_) => "vue",
+            Self::VueNoDeprecatedFunctionalTemplate(_) => "vue",
+            Self::VueNoDeprecatedHtmlElementIs(_) => "vue",
+            Self::VueNoDeprecatedInlineTemplate(_) => "vue",
             Self::VueNoDeprecatedModelDefinition(_) => "vue",
             Self::VueNoDeprecatedPropsDefaultThis(_) => "vue",
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => "vue",
+            Self::VueNoDeprecatedScopeAttribute(_) => "vue",
+            Self::VueNoDeprecatedSlotAttribute(_) => "vue",
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => "vue",
+            Self::VueNoDeprecatedVBindSync(_) => "vue",
+            Self::VueNoDeprecatedVIs(_) => "vue",
+            Self::VueNoDeprecatedVOnNativeModifier(_) => "vue",
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => "vue",
             Self::VueNoDeprecatedVueConfigKeycodes(_) => "vue",
             Self::VueNoDupeKeys(_) => "vue",
+            Self::VueNoDupeVElseIf(_) => "vue",
+            Self::VueNoDuplicateAttrInheritance(_) => "vue",
+            Self::VueNoDuplicateAttributes(_) => "vue",
+            Self::VueNoEmptyComponentBlock(_) => "vue",
+            Self::VueNoEmptyPattern(_) => "vue",
             Self::VueNoExportInScriptSetup(_) => "vue",
             Self::VueNoExposeAfterAwait(_) => "vue",
+            Self::VueNoImplicitCoercion(_) => "vue",
             Self::VueNoImportCompilerMacros(_) => "vue",
+            Self::VueNoIrregularWhitespace(_) => "vue",
             Self::VueNoLifecycleAfterAwait(_) => "vue",
+            Self::VueNoLiteralsInTemplate(_) => "vue",
+            Self::VueNoLoneTemplate(_) => "vue",
+            Self::VueNoLossOfPrecision(_) => "vue",
+            Self::VueNoMultiSpaces(_) => "vue",
+            Self::VueNoMultipleObjectsInClass(_) => "vue",
             Self::VueNoMultipleSlotArgs(_) => "vue",
+            Self::VueNoMultipleTemplateRoot(_) => "vue",
+            Self::VueNoMutatingProps(_) => "vue",
+            Self::VueNoNegatedCondition(_) => "vue",
+            Self::VueNoNegatedVIfCondition(_) => "vue",
+            Self::VueNoPotentialComponentOptionTypo(_) => "vue",
+            Self::VueNoPropsShadow(_) => "vue",
+            Self::VueNoRefAsOperand(_) => "vue",
             Self::VueNoRequiredPropWithDefault(_) => "vue",
             Self::VueNoReservedComponentNames(_) => "vue",
             Self::VueNoReservedKeys(_) => "vue",
             Self::VueNoReservedProps(_) => "vue",
+            Self::VueNoRestrictedBlock(_) => "vue",
+            Self::VueNoRestrictedCallAfterAwait(_) => "vue",
+            Self::VueNoRestrictedClass(_) => "vue",
+            Self::VueNoRestrictedComponentNames(_) => "vue",
+            Self::VueNoRestrictedComponentOptions(_) => "vue",
+            Self::VueNoRestrictedCustomEvent(_) => "vue",
+            Self::VueNoRestrictedHtmlElements(_) => "vue",
+            Self::VueNoRestrictedProps(_) => "vue",
+            Self::VueNoRestrictedStaticAttribute(_) => "vue",
+            Self::VueNoRestrictedSyntax(_) => "vue",
+            Self::VueNoRestrictedVBind(_) => "vue",
+            Self::VueNoRestrictedVOn(_) => "vue",
+            Self::VueNoRootVIf(_) => "vue",
+            Self::VueNoShadowNativeEvents(_) => "vue",
             Self::VueNoSharedComponentData(_) => "vue",
             Self::VueNoSideEffectsInComputedProperties(_) => "vue",
+            Self::VueNoSparseArrays(_) => "vue",
+            Self::VueNoStaticInlineStyles(_) => "vue",
+            Self::VueNoTemplateKey(_) => "vue",
+            Self::VueNoTemplateShadow(_) => "vue",
+            Self::VueNoTemplateTargetBlank(_) => "vue",
+            Self::VueNoTextareaMustache(_) => "vue",
             Self::VueNoThisInBeforeRouteEnter(_) => "vue",
+            Self::VueNoUnsupportedFeatures(_) => "vue",
+            Self::VueNoUnusedComponents(_) => "vue",
+            Self::VueNoUnusedEmitDeclarations(_) => "vue",
+            Self::VueNoUnusedProperties(_) => "vue",
+            Self::VueNoUnusedRefs(_) => "vue",
+            Self::VueNoUnusedVars(_) => "vue",
+            Self::VueNoUseComputedPropertyLikeMethod(_) => "vue",
+            Self::VueNoUseVElseWithVFor(_) => "vue",
+            Self::VueNoUseVIfWithVFor(_) => "vue",
+            Self::VueNoUselessConcat(_) => "vue",
+            Self::VueNoUselessMustaches(_) => "vue",
+            Self::VueNoUselessTemplateAttributes(_) => "vue",
+            Self::VueNoUselessVBind(_) => "vue",
+            Self::VueNoVForTemplateKey(_) => "vue",
+            Self::VueNoVForTemplateKeyOnChild(_) => "vue",
+            Self::VueNoVHtml(_) => "vue",
+            Self::VueNoVText(_) => "vue",
+            Self::VueNoVTextVHtmlOnComponent(_) => "vue",
             Self::VueNoWatchAfterAwait(_) => "vue",
+            Self::VueObjectShorthand(_) => "vue",
+            Self::VueOneComponentPerFile(_) => "vue",
+            Self::VueOrderInComponents(_) => "vue",
+            Self::VuePreferDefineOptions(_) => "vue",
             Self::VuePreferImportFromVue(_) => "vue",
+            Self::VuePreferSingleEventPayload(_) => "vue",
+            Self::VuePreferTemplate(_) => "vue",
+            Self::VuePreferTrueAttributeShorthand(_) => "vue",
+            Self::VuePreferUseTemplateRef(_) => "vue",
+            Self::VuePreferVModel(_) => "vue",
             Self::VuePropNameCasing(_) => "vue",
+            Self::VueQuoteProps(_) => "vue",
+            Self::VueRequireComponentIs(_) => "vue",
             Self::VueRequireDefaultExport(_) => "vue",
             Self::VueRequireDefaultProp(_) => "vue",
             Self::VueRequireDirectExport(_) => "vue",
+            Self::VueRequireExplicitEmits(_) => "vue",
+            Self::VueRequireExplicitSlots(_) => "vue",
+            Self::VueRequireMacroVariableName(_) => "vue",
+            Self::VueRequirePropComment(_) => "vue",
             Self::VueRequirePropTypeConstructor(_) => "vue",
             Self::VueRequirePropTypes(_) => "vue",
             Self::VueRequireRenderReturn(_) => "vue",
             Self::VueRequireSlotsAsFunctions(_) => "vue",
+            Self::VueRequireToggleInsideTransition(_) => "vue",
+            Self::VueRequireTypedObjectProp(_) => "vue",
             Self::VueRequireTypedRef(_) => "vue",
             Self::VueRequireVForKey(_) => "vue",
+            Self::VueRequireValidDefaultProp(_) => "vue",
             Self::VueReturnInComputedProperty(_) => "vue",
             Self::VueReturnInEmitsValidator(_) => "vue",
+            Self::VueSlotNameCasing(_) => "vue",
+            Self::VueSortKeys(_) => "vue",
+            Self::VueThisInTemplate(_) => "vue",
+            Self::VueUseVOnExact(_) => "vue",
+            Self::VueVBindStyle(_) => "vue",
+            Self::VueVIfElseKey(_) => "vue",
+            Self::VueVOnEventHyphenation(_) => "vue",
+            Self::VueVOnHandlerStyle(_) => "vue",
+            Self::VueVOnStyle(_) => "vue",
+            Self::VueVSlotStyle(_) => "vue",
+            Self::VueValidAttributeName(_) => "vue",
             Self::VueValidDefineEmits(_) => "vue",
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
+            Self::VueValidTemplateRoot(_) => "vue",
+            Self::VueValidVBind(_) => "vue",
+            Self::VueValidVCloak(_) => "vue",
+            Self::VueValidVElse(_) => "vue",
+            Self::VueValidVElseIf(_) => "vue",
+            Self::VueValidVFor(_) => "vue",
+            Self::VueValidVHtml(_) => "vue",
+            Self::VueValidVIf(_) => "vue",
+            Self::VueValidVIs(_) => "vue",
+            Self::VueValidVMemo(_) => "vue",
+            Self::VueValidVModel(_) => "vue",
+            Self::VueValidVOn(_) => "vue",
+            Self::VueValidVOnce(_) => "vue",
+            Self::VueValidVPre(_) => "vue",
+            Self::VueValidVShow(_) => "vue",
+            Self::VueValidVSlot(_) => "vue",
+            Self::VueValidVText(_) => "vue",
         }
     }
     pub fn from_configuration(
@@ -13511,53 +15251,196 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(rule) => rule.run(node, ctx),
             Self::NodeNoSync(rule) => rule.run(node, ctx),
             Self::NodeNoTopLevelAwait(rule) => rule.run(node, ctx),
+            Self::VueAttributeHyphenation(rule) => rule.run(node, ctx),
+            Self::VueBlockLang(rule) => rule.run(node, ctx),
+            Self::VueCamelcase(rule) => rule.run(node, ctx),
             Self::VueComponentDefinitionNameCasing(rule) => rule.run(node, ctx),
+            Self::VueComponentNameInTemplateCasing(rule) => rule.run(node, ctx),
+            Self::VueComponentOptionsNameCasing(rule) => rule.run(node, ctx),
+            Self::VueCustomEventNameCasing(rule) => rule.run(node, ctx),
             Self::VueDefineEmitsDeclaration(rule) => rule.run(node, ctx),
+            Self::VueDefineMacrosOrder(rule) => rule.run(node, ctx),
             Self::VueDefinePropsDeclaration(rule) => rule.run(node, ctx),
             Self::VueDefinePropsDestructuring(rule) => rule.run(node, ctx),
+            Self::VueDotNotation(rule) => rule.run(node, ctx),
+            Self::VueEnforceStyleAttribute(rule) => rule.run(node, ctx),
+            Self::VueEqeqeq(rule) => rule.run(node, ctx),
+            Self::VueHtmlButtonHasType(rule) => rule.run(node, ctx),
+            Self::VueHtmlEndTags(rule) => rule.run(node, ctx),
+            Self::VueHtmlQuotes(rule) => rule.run(node, ctx),
+            Self::VueHtmlSelfClosing(rule) => rule.run(node, ctx),
+            Self::VueJsxUsesVars(rule) => rule.run(node, ctx),
+            Self::VueMaxLinesPerBlock(rule) => rule.run(node, ctx),
             Self::VueMaxProps(rule) => rule.run(node, ctx),
+            Self::VueMaxTemplateDepth(rule) => rule.run(node, ctx),
+            Self::VueMultiWordComponentNames(rule) => rule.run(node, ctx),
+            Self::VueMustacheInterpolationSpacing(rule) => rule.run(node, ctx),
             Self::VueNextTickStyle(rule) => rule.run(node, ctx),
             Self::VueNoArrowFunctionsInWatch(rule) => rule.run(node, ctx),
             Self::VueNoAsyncInComputedProperties(rule) => rule.run(node, ctx),
+            Self::VueNoBareStringsInTemplate(rule) => rule.run(node, ctx),
+            Self::VueNoBooleanDefault(rule) => rule.run(node, ctx),
+            Self::VueNoChildContent(rule) => rule.run(node, ctx),
             Self::VueNoComputedPropertiesInData(rule) => rule.run(node, ctx),
+            Self::VueNoConsole(rule) => rule.run(node, ctx),
+            Self::VueNoConstantCondition(rule) => rule.run(node, ctx),
+            Self::VueNoContentOutsideBlock(rule) => rule.run(node, ctx),
+            Self::VueNoDefineModelDefault(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedDataObjectDeclaration(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedDeleteSet(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedDestroyedLifecycle(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedDollarListenersApi(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedDollarScopedslotsApi(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedEventsApi(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedFilter(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedFunctionalTemplate(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedHtmlElementIs(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedInlineTemplate(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedModelDefinition(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedPropsDefaultThis(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedRouterLinkTagProp(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedScopeAttribute(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedSlotAttribute(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedSlotScopeAttribute(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedVBindSync(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedVIs(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedVOnNativeModifier(rule) => rule.run(node, ctx),
+            Self::VueNoDeprecatedVOnNumberModifiers(rule) => rule.run(node, ctx),
             Self::VueNoDeprecatedVueConfigKeycodes(rule) => rule.run(node, ctx),
             Self::VueNoDupeKeys(rule) => rule.run(node, ctx),
+            Self::VueNoDupeVElseIf(rule) => rule.run(node, ctx),
+            Self::VueNoDuplicateAttrInheritance(rule) => rule.run(node, ctx),
+            Self::VueNoDuplicateAttributes(rule) => rule.run(node, ctx),
+            Self::VueNoEmptyComponentBlock(rule) => rule.run(node, ctx),
+            Self::VueNoEmptyPattern(rule) => rule.run(node, ctx),
             Self::VueNoExportInScriptSetup(rule) => rule.run(node, ctx),
             Self::VueNoExposeAfterAwait(rule) => rule.run(node, ctx),
+            Self::VueNoImplicitCoercion(rule) => rule.run(node, ctx),
             Self::VueNoImportCompilerMacros(rule) => rule.run(node, ctx),
+            Self::VueNoIrregularWhitespace(rule) => rule.run(node, ctx),
             Self::VueNoLifecycleAfterAwait(rule) => rule.run(node, ctx),
+            Self::VueNoLiteralsInTemplate(rule) => rule.run(node, ctx),
+            Self::VueNoLoneTemplate(rule) => rule.run(node, ctx),
+            Self::VueNoLossOfPrecision(rule) => rule.run(node, ctx),
+            Self::VueNoMultiSpaces(rule) => rule.run(node, ctx),
+            Self::VueNoMultipleObjectsInClass(rule) => rule.run(node, ctx),
             Self::VueNoMultipleSlotArgs(rule) => rule.run(node, ctx),
+            Self::VueNoMultipleTemplateRoot(rule) => rule.run(node, ctx),
+            Self::VueNoMutatingProps(rule) => rule.run(node, ctx),
+            Self::VueNoNegatedCondition(rule) => rule.run(node, ctx),
+            Self::VueNoNegatedVIfCondition(rule) => rule.run(node, ctx),
+            Self::VueNoPotentialComponentOptionTypo(rule) => rule.run(node, ctx),
+            Self::VueNoPropsShadow(rule) => rule.run(node, ctx),
+            Self::VueNoRefAsOperand(rule) => rule.run(node, ctx),
             Self::VueNoRequiredPropWithDefault(rule) => rule.run(node, ctx),
             Self::VueNoReservedComponentNames(rule) => rule.run(node, ctx),
             Self::VueNoReservedKeys(rule) => rule.run(node, ctx),
             Self::VueNoReservedProps(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedBlock(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedCallAfterAwait(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedClass(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedComponentNames(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedComponentOptions(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedCustomEvent(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedHtmlElements(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedProps(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedStaticAttribute(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedSyntax(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedVBind(rule) => rule.run(node, ctx),
+            Self::VueNoRestrictedVOn(rule) => rule.run(node, ctx),
+            Self::VueNoRootVIf(rule) => rule.run(node, ctx),
+            Self::VueNoShadowNativeEvents(rule) => rule.run(node, ctx),
             Self::VueNoSharedComponentData(rule) => rule.run(node, ctx),
             Self::VueNoSideEffectsInComputedProperties(rule) => rule.run(node, ctx),
+            Self::VueNoSparseArrays(rule) => rule.run(node, ctx),
+            Self::VueNoStaticInlineStyles(rule) => rule.run(node, ctx),
+            Self::VueNoTemplateKey(rule) => rule.run(node, ctx),
+            Self::VueNoTemplateShadow(rule) => rule.run(node, ctx),
+            Self::VueNoTemplateTargetBlank(rule) => rule.run(node, ctx),
+            Self::VueNoTextareaMustache(rule) => rule.run(node, ctx),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.run(node, ctx),
+            Self::VueNoUnsupportedFeatures(rule) => rule.run(node, ctx),
+            Self::VueNoUnusedComponents(rule) => rule.run(node, ctx),
+            Self::VueNoUnusedEmitDeclarations(rule) => rule.run(node, ctx),
+            Self::VueNoUnusedProperties(rule) => rule.run(node, ctx),
+            Self::VueNoUnusedRefs(rule) => rule.run(node, ctx),
+            Self::VueNoUnusedVars(rule) => rule.run(node, ctx),
+            Self::VueNoUseComputedPropertyLikeMethod(rule) => rule.run(node, ctx),
+            Self::VueNoUseVElseWithVFor(rule) => rule.run(node, ctx),
+            Self::VueNoUseVIfWithVFor(rule) => rule.run(node, ctx),
+            Self::VueNoUselessConcat(rule) => rule.run(node, ctx),
+            Self::VueNoUselessMustaches(rule) => rule.run(node, ctx),
+            Self::VueNoUselessTemplateAttributes(rule) => rule.run(node, ctx),
+            Self::VueNoUselessVBind(rule) => rule.run(node, ctx),
+            Self::VueNoVForTemplateKey(rule) => rule.run(node, ctx),
+            Self::VueNoVForTemplateKeyOnChild(rule) => rule.run(node, ctx),
+            Self::VueNoVHtml(rule) => rule.run(node, ctx),
+            Self::VueNoVText(rule) => rule.run(node, ctx),
+            Self::VueNoVTextVHtmlOnComponent(rule) => rule.run(node, ctx),
             Self::VueNoWatchAfterAwait(rule) => rule.run(node, ctx),
+            Self::VueObjectShorthand(rule) => rule.run(node, ctx),
+            Self::VueOneComponentPerFile(rule) => rule.run(node, ctx),
+            Self::VueOrderInComponents(rule) => rule.run(node, ctx),
+            Self::VuePreferDefineOptions(rule) => rule.run(node, ctx),
             Self::VuePreferImportFromVue(rule) => rule.run(node, ctx),
+            Self::VuePreferSingleEventPayload(rule) => rule.run(node, ctx),
+            Self::VuePreferTemplate(rule) => rule.run(node, ctx),
+            Self::VuePreferTrueAttributeShorthand(rule) => rule.run(node, ctx),
+            Self::VuePreferUseTemplateRef(rule) => rule.run(node, ctx),
+            Self::VuePreferVModel(rule) => rule.run(node, ctx),
             Self::VuePropNameCasing(rule) => rule.run(node, ctx),
+            Self::VueQuoteProps(rule) => rule.run(node, ctx),
+            Self::VueRequireComponentIs(rule) => rule.run(node, ctx),
             Self::VueRequireDefaultExport(rule) => rule.run(node, ctx),
             Self::VueRequireDefaultProp(rule) => rule.run(node, ctx),
             Self::VueRequireDirectExport(rule) => rule.run(node, ctx),
+            Self::VueRequireExplicitEmits(rule) => rule.run(node, ctx),
+            Self::VueRequireExplicitSlots(rule) => rule.run(node, ctx),
+            Self::VueRequireMacroVariableName(rule) => rule.run(node, ctx),
+            Self::VueRequirePropComment(rule) => rule.run(node, ctx),
             Self::VueRequirePropTypeConstructor(rule) => rule.run(node, ctx),
             Self::VueRequirePropTypes(rule) => rule.run(node, ctx),
             Self::VueRequireRenderReturn(rule) => rule.run(node, ctx),
             Self::VueRequireSlotsAsFunctions(rule) => rule.run(node, ctx),
+            Self::VueRequireToggleInsideTransition(rule) => rule.run(node, ctx),
+            Self::VueRequireTypedObjectProp(rule) => rule.run(node, ctx),
             Self::VueRequireTypedRef(rule) => rule.run(node, ctx),
             Self::VueRequireVForKey(rule) => rule.run(node, ctx),
+            Self::VueRequireValidDefaultProp(rule) => rule.run(node, ctx),
             Self::VueReturnInComputedProperty(rule) => rule.run(node, ctx),
             Self::VueReturnInEmitsValidator(rule) => rule.run(node, ctx),
+            Self::VueSlotNameCasing(rule) => rule.run(node, ctx),
+            Self::VueSortKeys(rule) => rule.run(node, ctx),
+            Self::VueThisInTemplate(rule) => rule.run(node, ctx),
+            Self::VueUseVOnExact(rule) => rule.run(node, ctx),
+            Self::VueVBindStyle(rule) => rule.run(node, ctx),
+            Self::VueVIfElseKey(rule) => rule.run(node, ctx),
+            Self::VueVOnEventHyphenation(rule) => rule.run(node, ctx),
+            Self::VueVOnHandlerStyle(rule) => rule.run(node, ctx),
+            Self::VueVOnStyle(rule) => rule.run(node, ctx),
+            Self::VueVSlotStyle(rule) => rule.run(node, ctx),
+            Self::VueValidAttributeName(rule) => rule.run(node, ctx),
             Self::VueValidDefineEmits(rule) => rule.run(node, ctx),
             Self::VueValidDefineOptions(rule) => rule.run(node, ctx),
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
+            Self::VueValidTemplateRoot(rule) => rule.run(node, ctx),
+            Self::VueValidVBind(rule) => rule.run(node, ctx),
+            Self::VueValidVCloak(rule) => rule.run(node, ctx),
+            Self::VueValidVElse(rule) => rule.run(node, ctx),
+            Self::VueValidVElseIf(rule) => rule.run(node, ctx),
+            Self::VueValidVFor(rule) => rule.run(node, ctx),
+            Self::VueValidVHtml(rule) => rule.run(node, ctx),
+            Self::VueValidVIf(rule) => rule.run(node, ctx),
+            Self::VueValidVIs(rule) => rule.run(node, ctx),
+            Self::VueValidVMemo(rule) => rule.run(node, ctx),
+            Self::VueValidVModel(rule) => rule.run(node, ctx),
+            Self::VueValidVOn(rule) => rule.run(node, ctx),
+            Self::VueValidVOnce(rule) => rule.run(node, ctx),
+            Self::VueValidVPre(rule) => rule.run(node, ctx),
+            Self::VueValidVShow(rule) => rule.run(node, ctx),
+            Self::VueValidVSlot(rule) => rule.run(node, ctx),
+            Self::VueValidVText(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14418,53 +16301,196 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(rule) => rule.run_once(ctx),
             Self::NodeNoSync(rule) => rule.run_once(ctx),
             Self::NodeNoTopLevelAwait(rule) => rule.run_once(ctx),
+            Self::VueAttributeHyphenation(rule) => rule.run_once(ctx),
+            Self::VueBlockLang(rule) => rule.run_once(ctx),
+            Self::VueCamelcase(rule) => rule.run_once(ctx),
             Self::VueComponentDefinitionNameCasing(rule) => rule.run_once(ctx),
+            Self::VueComponentNameInTemplateCasing(rule) => rule.run_once(ctx),
+            Self::VueComponentOptionsNameCasing(rule) => rule.run_once(ctx),
+            Self::VueCustomEventNameCasing(rule) => rule.run_once(ctx),
             Self::VueDefineEmitsDeclaration(rule) => rule.run_once(ctx),
+            Self::VueDefineMacrosOrder(rule) => rule.run_once(ctx),
             Self::VueDefinePropsDeclaration(rule) => rule.run_once(ctx),
             Self::VueDefinePropsDestructuring(rule) => rule.run_once(ctx),
+            Self::VueDotNotation(rule) => rule.run_once(ctx),
+            Self::VueEnforceStyleAttribute(rule) => rule.run_once(ctx),
+            Self::VueEqeqeq(rule) => rule.run_once(ctx),
+            Self::VueHtmlButtonHasType(rule) => rule.run_once(ctx),
+            Self::VueHtmlEndTags(rule) => rule.run_once(ctx),
+            Self::VueHtmlQuotes(rule) => rule.run_once(ctx),
+            Self::VueHtmlSelfClosing(rule) => rule.run_once(ctx),
+            Self::VueJsxUsesVars(rule) => rule.run_once(ctx),
+            Self::VueMaxLinesPerBlock(rule) => rule.run_once(ctx),
             Self::VueMaxProps(rule) => rule.run_once(ctx),
+            Self::VueMaxTemplateDepth(rule) => rule.run_once(ctx),
+            Self::VueMultiWordComponentNames(rule) => rule.run_once(ctx),
+            Self::VueMustacheInterpolationSpacing(rule) => rule.run_once(ctx),
             Self::VueNextTickStyle(rule) => rule.run_once(ctx),
             Self::VueNoArrowFunctionsInWatch(rule) => rule.run_once(ctx),
             Self::VueNoAsyncInComputedProperties(rule) => rule.run_once(ctx),
+            Self::VueNoBareStringsInTemplate(rule) => rule.run_once(ctx),
+            Self::VueNoBooleanDefault(rule) => rule.run_once(ctx),
+            Self::VueNoChildContent(rule) => rule.run_once(ctx),
             Self::VueNoComputedPropertiesInData(rule) => rule.run_once(ctx),
+            Self::VueNoConsole(rule) => rule.run_once(ctx),
+            Self::VueNoConstantCondition(rule) => rule.run_once(ctx),
+            Self::VueNoContentOutsideBlock(rule) => rule.run_once(ctx),
+            Self::VueNoDefineModelDefault(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedDataObjectDeclaration(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedDeleteSet(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedDestroyedLifecycle(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedDollarListenersApi(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedDollarScopedslotsApi(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedEventsApi(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedFilter(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedFunctionalTemplate(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedHtmlElementIs(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedInlineTemplate(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedModelDefinition(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedPropsDefaultThis(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedRouterLinkTagProp(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedScopeAttribute(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedSlotAttribute(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedSlotScopeAttribute(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedVBindSync(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedVIs(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedVOnNativeModifier(rule) => rule.run_once(ctx),
+            Self::VueNoDeprecatedVOnNumberModifiers(rule) => rule.run_once(ctx),
             Self::VueNoDeprecatedVueConfigKeycodes(rule) => rule.run_once(ctx),
             Self::VueNoDupeKeys(rule) => rule.run_once(ctx),
+            Self::VueNoDupeVElseIf(rule) => rule.run_once(ctx),
+            Self::VueNoDuplicateAttrInheritance(rule) => rule.run_once(ctx),
+            Self::VueNoDuplicateAttributes(rule) => rule.run_once(ctx),
+            Self::VueNoEmptyComponentBlock(rule) => rule.run_once(ctx),
+            Self::VueNoEmptyPattern(rule) => rule.run_once(ctx),
             Self::VueNoExportInScriptSetup(rule) => rule.run_once(ctx),
             Self::VueNoExposeAfterAwait(rule) => rule.run_once(ctx),
+            Self::VueNoImplicitCoercion(rule) => rule.run_once(ctx),
             Self::VueNoImportCompilerMacros(rule) => rule.run_once(ctx),
+            Self::VueNoIrregularWhitespace(rule) => rule.run_once(ctx),
             Self::VueNoLifecycleAfterAwait(rule) => rule.run_once(ctx),
+            Self::VueNoLiteralsInTemplate(rule) => rule.run_once(ctx),
+            Self::VueNoLoneTemplate(rule) => rule.run_once(ctx),
+            Self::VueNoLossOfPrecision(rule) => rule.run_once(ctx),
+            Self::VueNoMultiSpaces(rule) => rule.run_once(ctx),
+            Self::VueNoMultipleObjectsInClass(rule) => rule.run_once(ctx),
             Self::VueNoMultipleSlotArgs(rule) => rule.run_once(ctx),
+            Self::VueNoMultipleTemplateRoot(rule) => rule.run_once(ctx),
+            Self::VueNoMutatingProps(rule) => rule.run_once(ctx),
+            Self::VueNoNegatedCondition(rule) => rule.run_once(ctx),
+            Self::VueNoNegatedVIfCondition(rule) => rule.run_once(ctx),
+            Self::VueNoPotentialComponentOptionTypo(rule) => rule.run_once(ctx),
+            Self::VueNoPropsShadow(rule) => rule.run_once(ctx),
+            Self::VueNoRefAsOperand(rule) => rule.run_once(ctx),
             Self::VueNoRequiredPropWithDefault(rule) => rule.run_once(ctx),
             Self::VueNoReservedComponentNames(rule) => rule.run_once(ctx),
             Self::VueNoReservedKeys(rule) => rule.run_once(ctx),
             Self::VueNoReservedProps(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedBlock(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedCallAfterAwait(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedClass(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedComponentNames(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedComponentOptions(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedCustomEvent(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedHtmlElements(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedProps(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedStaticAttribute(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedSyntax(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedVBind(rule) => rule.run_once(ctx),
+            Self::VueNoRestrictedVOn(rule) => rule.run_once(ctx),
+            Self::VueNoRootVIf(rule) => rule.run_once(ctx),
+            Self::VueNoShadowNativeEvents(rule) => rule.run_once(ctx),
             Self::VueNoSharedComponentData(rule) => rule.run_once(ctx),
             Self::VueNoSideEffectsInComputedProperties(rule) => rule.run_once(ctx),
+            Self::VueNoSparseArrays(rule) => rule.run_once(ctx),
+            Self::VueNoStaticInlineStyles(rule) => rule.run_once(ctx),
+            Self::VueNoTemplateKey(rule) => rule.run_once(ctx),
+            Self::VueNoTemplateShadow(rule) => rule.run_once(ctx),
+            Self::VueNoTemplateTargetBlank(rule) => rule.run_once(ctx),
+            Self::VueNoTextareaMustache(rule) => rule.run_once(ctx),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.run_once(ctx),
+            Self::VueNoUnsupportedFeatures(rule) => rule.run_once(ctx),
+            Self::VueNoUnusedComponents(rule) => rule.run_once(ctx),
+            Self::VueNoUnusedEmitDeclarations(rule) => rule.run_once(ctx),
+            Self::VueNoUnusedProperties(rule) => rule.run_once(ctx),
+            Self::VueNoUnusedRefs(rule) => rule.run_once(ctx),
+            Self::VueNoUnusedVars(rule) => rule.run_once(ctx),
+            Self::VueNoUseComputedPropertyLikeMethod(rule) => rule.run_once(ctx),
+            Self::VueNoUseVElseWithVFor(rule) => rule.run_once(ctx),
+            Self::VueNoUseVIfWithVFor(rule) => rule.run_once(ctx),
+            Self::VueNoUselessConcat(rule) => rule.run_once(ctx),
+            Self::VueNoUselessMustaches(rule) => rule.run_once(ctx),
+            Self::VueNoUselessTemplateAttributes(rule) => rule.run_once(ctx),
+            Self::VueNoUselessVBind(rule) => rule.run_once(ctx),
+            Self::VueNoVForTemplateKey(rule) => rule.run_once(ctx),
+            Self::VueNoVForTemplateKeyOnChild(rule) => rule.run_once(ctx),
+            Self::VueNoVHtml(rule) => rule.run_once(ctx),
+            Self::VueNoVText(rule) => rule.run_once(ctx),
+            Self::VueNoVTextVHtmlOnComponent(rule) => rule.run_once(ctx),
             Self::VueNoWatchAfterAwait(rule) => rule.run_once(ctx),
+            Self::VueObjectShorthand(rule) => rule.run_once(ctx),
+            Self::VueOneComponentPerFile(rule) => rule.run_once(ctx),
+            Self::VueOrderInComponents(rule) => rule.run_once(ctx),
+            Self::VuePreferDefineOptions(rule) => rule.run_once(ctx),
             Self::VuePreferImportFromVue(rule) => rule.run_once(ctx),
+            Self::VuePreferSingleEventPayload(rule) => rule.run_once(ctx),
+            Self::VuePreferTemplate(rule) => rule.run_once(ctx),
+            Self::VuePreferTrueAttributeShorthand(rule) => rule.run_once(ctx),
+            Self::VuePreferUseTemplateRef(rule) => rule.run_once(ctx),
+            Self::VuePreferVModel(rule) => rule.run_once(ctx),
             Self::VuePropNameCasing(rule) => rule.run_once(ctx),
+            Self::VueQuoteProps(rule) => rule.run_once(ctx),
+            Self::VueRequireComponentIs(rule) => rule.run_once(ctx),
             Self::VueRequireDefaultExport(rule) => rule.run_once(ctx),
             Self::VueRequireDefaultProp(rule) => rule.run_once(ctx),
             Self::VueRequireDirectExport(rule) => rule.run_once(ctx),
+            Self::VueRequireExplicitEmits(rule) => rule.run_once(ctx),
+            Self::VueRequireExplicitSlots(rule) => rule.run_once(ctx),
+            Self::VueRequireMacroVariableName(rule) => rule.run_once(ctx),
+            Self::VueRequirePropComment(rule) => rule.run_once(ctx),
             Self::VueRequirePropTypeConstructor(rule) => rule.run_once(ctx),
             Self::VueRequirePropTypes(rule) => rule.run_once(ctx),
             Self::VueRequireRenderReturn(rule) => rule.run_once(ctx),
             Self::VueRequireSlotsAsFunctions(rule) => rule.run_once(ctx),
+            Self::VueRequireToggleInsideTransition(rule) => rule.run_once(ctx),
+            Self::VueRequireTypedObjectProp(rule) => rule.run_once(ctx),
             Self::VueRequireTypedRef(rule) => rule.run_once(ctx),
             Self::VueRequireVForKey(rule) => rule.run_once(ctx),
+            Self::VueRequireValidDefaultProp(rule) => rule.run_once(ctx),
             Self::VueReturnInComputedProperty(rule) => rule.run_once(ctx),
             Self::VueReturnInEmitsValidator(rule) => rule.run_once(ctx),
+            Self::VueSlotNameCasing(rule) => rule.run_once(ctx),
+            Self::VueSortKeys(rule) => rule.run_once(ctx),
+            Self::VueThisInTemplate(rule) => rule.run_once(ctx),
+            Self::VueUseVOnExact(rule) => rule.run_once(ctx),
+            Self::VueVBindStyle(rule) => rule.run_once(ctx),
+            Self::VueVIfElseKey(rule) => rule.run_once(ctx),
+            Self::VueVOnEventHyphenation(rule) => rule.run_once(ctx),
+            Self::VueVOnHandlerStyle(rule) => rule.run_once(ctx),
+            Self::VueVOnStyle(rule) => rule.run_once(ctx),
+            Self::VueVSlotStyle(rule) => rule.run_once(ctx),
+            Self::VueValidAttributeName(rule) => rule.run_once(ctx),
             Self::VueValidDefineEmits(rule) => rule.run_once(ctx),
             Self::VueValidDefineOptions(rule) => rule.run_once(ctx),
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
+            Self::VueValidTemplateRoot(rule) => rule.run_once(ctx),
+            Self::VueValidVBind(rule) => rule.run_once(ctx),
+            Self::VueValidVCloak(rule) => rule.run_once(ctx),
+            Self::VueValidVElse(rule) => rule.run_once(ctx),
+            Self::VueValidVElseIf(rule) => rule.run_once(ctx),
+            Self::VueValidVFor(rule) => rule.run_once(ctx),
+            Self::VueValidVHtml(rule) => rule.run_once(ctx),
+            Self::VueValidVIf(rule) => rule.run_once(ctx),
+            Self::VueValidVIs(rule) => rule.run_once(ctx),
+            Self::VueValidVMemo(rule) => rule.run_once(ctx),
+            Self::VueValidVModel(rule) => rule.run_once(ctx),
+            Self::VueValidVOn(rule) => rule.run_once(ctx),
+            Self::VueValidVOnce(rule) => rule.run_once(ctx),
+            Self::VueValidVPre(rule) => rule.run_once(ctx),
+            Self::VueValidVShow(rule) => rule.run_once(ctx),
+            Self::VueValidVSlot(rule) => rule.run_once(ctx),
+            Self::VueValidVText(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15323,53 +17349,196 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(rule) => rule.should_run(ctx),
             Self::NodeNoSync(rule) => rule.should_run(ctx),
             Self::NodeNoTopLevelAwait(rule) => rule.should_run(ctx),
+            Self::VueAttributeHyphenation(rule) => rule.should_run(ctx),
+            Self::VueBlockLang(rule) => rule.should_run(ctx),
+            Self::VueCamelcase(rule) => rule.should_run(ctx),
             Self::VueComponentDefinitionNameCasing(rule) => rule.should_run(ctx),
+            Self::VueComponentNameInTemplateCasing(rule) => rule.should_run(ctx),
+            Self::VueComponentOptionsNameCasing(rule) => rule.should_run(ctx),
+            Self::VueCustomEventNameCasing(rule) => rule.should_run(ctx),
             Self::VueDefineEmitsDeclaration(rule) => rule.should_run(ctx),
+            Self::VueDefineMacrosOrder(rule) => rule.should_run(ctx),
             Self::VueDefinePropsDeclaration(rule) => rule.should_run(ctx),
             Self::VueDefinePropsDestructuring(rule) => rule.should_run(ctx),
+            Self::VueDotNotation(rule) => rule.should_run(ctx),
+            Self::VueEnforceStyleAttribute(rule) => rule.should_run(ctx),
+            Self::VueEqeqeq(rule) => rule.should_run(ctx),
+            Self::VueHtmlButtonHasType(rule) => rule.should_run(ctx),
+            Self::VueHtmlEndTags(rule) => rule.should_run(ctx),
+            Self::VueHtmlQuotes(rule) => rule.should_run(ctx),
+            Self::VueHtmlSelfClosing(rule) => rule.should_run(ctx),
+            Self::VueJsxUsesVars(rule) => rule.should_run(ctx),
+            Self::VueMaxLinesPerBlock(rule) => rule.should_run(ctx),
             Self::VueMaxProps(rule) => rule.should_run(ctx),
+            Self::VueMaxTemplateDepth(rule) => rule.should_run(ctx),
+            Self::VueMultiWordComponentNames(rule) => rule.should_run(ctx),
+            Self::VueMustacheInterpolationSpacing(rule) => rule.should_run(ctx),
             Self::VueNextTickStyle(rule) => rule.should_run(ctx),
             Self::VueNoArrowFunctionsInWatch(rule) => rule.should_run(ctx),
             Self::VueNoAsyncInComputedProperties(rule) => rule.should_run(ctx),
+            Self::VueNoBareStringsInTemplate(rule) => rule.should_run(ctx),
+            Self::VueNoBooleanDefault(rule) => rule.should_run(ctx),
+            Self::VueNoChildContent(rule) => rule.should_run(ctx),
             Self::VueNoComputedPropertiesInData(rule) => rule.should_run(ctx),
+            Self::VueNoConsole(rule) => rule.should_run(ctx),
+            Self::VueNoConstantCondition(rule) => rule.should_run(ctx),
+            Self::VueNoContentOutsideBlock(rule) => rule.should_run(ctx),
+            Self::VueNoDefineModelDefault(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedDataObjectDeclaration(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedDeleteSet(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedDestroyedLifecycle(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedDollarListenersApi(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedDollarScopedslotsApi(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedEventsApi(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedFilter(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedFunctionalTemplate(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedHtmlElementIs(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedInlineTemplate(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedModelDefinition(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedPropsDefaultThis(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedRouterLinkTagProp(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedScopeAttribute(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedSlotAttribute(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedSlotScopeAttribute(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedVBindSync(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedVIs(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedVOnNativeModifier(rule) => rule.should_run(ctx),
+            Self::VueNoDeprecatedVOnNumberModifiers(rule) => rule.should_run(ctx),
             Self::VueNoDeprecatedVueConfigKeycodes(rule) => rule.should_run(ctx),
             Self::VueNoDupeKeys(rule) => rule.should_run(ctx),
+            Self::VueNoDupeVElseIf(rule) => rule.should_run(ctx),
+            Self::VueNoDuplicateAttrInheritance(rule) => rule.should_run(ctx),
+            Self::VueNoDuplicateAttributes(rule) => rule.should_run(ctx),
+            Self::VueNoEmptyComponentBlock(rule) => rule.should_run(ctx),
+            Self::VueNoEmptyPattern(rule) => rule.should_run(ctx),
             Self::VueNoExportInScriptSetup(rule) => rule.should_run(ctx),
             Self::VueNoExposeAfterAwait(rule) => rule.should_run(ctx),
+            Self::VueNoImplicitCoercion(rule) => rule.should_run(ctx),
             Self::VueNoImportCompilerMacros(rule) => rule.should_run(ctx),
+            Self::VueNoIrregularWhitespace(rule) => rule.should_run(ctx),
             Self::VueNoLifecycleAfterAwait(rule) => rule.should_run(ctx),
+            Self::VueNoLiteralsInTemplate(rule) => rule.should_run(ctx),
+            Self::VueNoLoneTemplate(rule) => rule.should_run(ctx),
+            Self::VueNoLossOfPrecision(rule) => rule.should_run(ctx),
+            Self::VueNoMultiSpaces(rule) => rule.should_run(ctx),
+            Self::VueNoMultipleObjectsInClass(rule) => rule.should_run(ctx),
             Self::VueNoMultipleSlotArgs(rule) => rule.should_run(ctx),
+            Self::VueNoMultipleTemplateRoot(rule) => rule.should_run(ctx),
+            Self::VueNoMutatingProps(rule) => rule.should_run(ctx),
+            Self::VueNoNegatedCondition(rule) => rule.should_run(ctx),
+            Self::VueNoNegatedVIfCondition(rule) => rule.should_run(ctx),
+            Self::VueNoPotentialComponentOptionTypo(rule) => rule.should_run(ctx),
+            Self::VueNoPropsShadow(rule) => rule.should_run(ctx),
+            Self::VueNoRefAsOperand(rule) => rule.should_run(ctx),
             Self::VueNoRequiredPropWithDefault(rule) => rule.should_run(ctx),
             Self::VueNoReservedComponentNames(rule) => rule.should_run(ctx),
             Self::VueNoReservedKeys(rule) => rule.should_run(ctx),
             Self::VueNoReservedProps(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedBlock(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedCallAfterAwait(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedClass(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedComponentNames(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedComponentOptions(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedCustomEvent(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedHtmlElements(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedProps(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedStaticAttribute(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedSyntax(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedVBind(rule) => rule.should_run(ctx),
+            Self::VueNoRestrictedVOn(rule) => rule.should_run(ctx),
+            Self::VueNoRootVIf(rule) => rule.should_run(ctx),
+            Self::VueNoShadowNativeEvents(rule) => rule.should_run(ctx),
             Self::VueNoSharedComponentData(rule) => rule.should_run(ctx),
             Self::VueNoSideEffectsInComputedProperties(rule) => rule.should_run(ctx),
+            Self::VueNoSparseArrays(rule) => rule.should_run(ctx),
+            Self::VueNoStaticInlineStyles(rule) => rule.should_run(ctx),
+            Self::VueNoTemplateKey(rule) => rule.should_run(ctx),
+            Self::VueNoTemplateShadow(rule) => rule.should_run(ctx),
+            Self::VueNoTemplateTargetBlank(rule) => rule.should_run(ctx),
+            Self::VueNoTextareaMustache(rule) => rule.should_run(ctx),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.should_run(ctx),
+            Self::VueNoUnsupportedFeatures(rule) => rule.should_run(ctx),
+            Self::VueNoUnusedComponents(rule) => rule.should_run(ctx),
+            Self::VueNoUnusedEmitDeclarations(rule) => rule.should_run(ctx),
+            Self::VueNoUnusedProperties(rule) => rule.should_run(ctx),
+            Self::VueNoUnusedRefs(rule) => rule.should_run(ctx),
+            Self::VueNoUnusedVars(rule) => rule.should_run(ctx),
+            Self::VueNoUseComputedPropertyLikeMethod(rule) => rule.should_run(ctx),
+            Self::VueNoUseVElseWithVFor(rule) => rule.should_run(ctx),
+            Self::VueNoUseVIfWithVFor(rule) => rule.should_run(ctx),
+            Self::VueNoUselessConcat(rule) => rule.should_run(ctx),
+            Self::VueNoUselessMustaches(rule) => rule.should_run(ctx),
+            Self::VueNoUselessTemplateAttributes(rule) => rule.should_run(ctx),
+            Self::VueNoUselessVBind(rule) => rule.should_run(ctx),
+            Self::VueNoVForTemplateKey(rule) => rule.should_run(ctx),
+            Self::VueNoVForTemplateKeyOnChild(rule) => rule.should_run(ctx),
+            Self::VueNoVHtml(rule) => rule.should_run(ctx),
+            Self::VueNoVText(rule) => rule.should_run(ctx),
+            Self::VueNoVTextVHtmlOnComponent(rule) => rule.should_run(ctx),
             Self::VueNoWatchAfterAwait(rule) => rule.should_run(ctx),
+            Self::VueObjectShorthand(rule) => rule.should_run(ctx),
+            Self::VueOneComponentPerFile(rule) => rule.should_run(ctx),
+            Self::VueOrderInComponents(rule) => rule.should_run(ctx),
+            Self::VuePreferDefineOptions(rule) => rule.should_run(ctx),
             Self::VuePreferImportFromVue(rule) => rule.should_run(ctx),
+            Self::VuePreferSingleEventPayload(rule) => rule.should_run(ctx),
+            Self::VuePreferTemplate(rule) => rule.should_run(ctx),
+            Self::VuePreferTrueAttributeShorthand(rule) => rule.should_run(ctx),
+            Self::VuePreferUseTemplateRef(rule) => rule.should_run(ctx),
+            Self::VuePreferVModel(rule) => rule.should_run(ctx),
             Self::VuePropNameCasing(rule) => rule.should_run(ctx),
+            Self::VueQuoteProps(rule) => rule.should_run(ctx),
+            Self::VueRequireComponentIs(rule) => rule.should_run(ctx),
             Self::VueRequireDefaultExport(rule) => rule.should_run(ctx),
             Self::VueRequireDefaultProp(rule) => rule.should_run(ctx),
             Self::VueRequireDirectExport(rule) => rule.should_run(ctx),
+            Self::VueRequireExplicitEmits(rule) => rule.should_run(ctx),
+            Self::VueRequireExplicitSlots(rule) => rule.should_run(ctx),
+            Self::VueRequireMacroVariableName(rule) => rule.should_run(ctx),
+            Self::VueRequirePropComment(rule) => rule.should_run(ctx),
             Self::VueRequirePropTypeConstructor(rule) => rule.should_run(ctx),
             Self::VueRequirePropTypes(rule) => rule.should_run(ctx),
             Self::VueRequireRenderReturn(rule) => rule.should_run(ctx),
             Self::VueRequireSlotsAsFunctions(rule) => rule.should_run(ctx),
+            Self::VueRequireToggleInsideTransition(rule) => rule.should_run(ctx),
+            Self::VueRequireTypedObjectProp(rule) => rule.should_run(ctx),
             Self::VueRequireTypedRef(rule) => rule.should_run(ctx),
             Self::VueRequireVForKey(rule) => rule.should_run(ctx),
+            Self::VueRequireValidDefaultProp(rule) => rule.should_run(ctx),
             Self::VueReturnInComputedProperty(rule) => rule.should_run(ctx),
             Self::VueReturnInEmitsValidator(rule) => rule.should_run(ctx),
+            Self::VueSlotNameCasing(rule) => rule.should_run(ctx),
+            Self::VueSortKeys(rule) => rule.should_run(ctx),
+            Self::VueThisInTemplate(rule) => rule.should_run(ctx),
+            Self::VueUseVOnExact(rule) => rule.should_run(ctx),
+            Self::VueVBindStyle(rule) => rule.should_run(ctx),
+            Self::VueVIfElseKey(rule) => rule.should_run(ctx),
+            Self::VueVOnEventHyphenation(rule) => rule.should_run(ctx),
+            Self::VueVOnHandlerStyle(rule) => rule.should_run(ctx),
+            Self::VueVOnStyle(rule) => rule.should_run(ctx),
+            Self::VueVSlotStyle(rule) => rule.should_run(ctx),
+            Self::VueValidAttributeName(rule) => rule.should_run(ctx),
             Self::VueValidDefineEmits(rule) => rule.should_run(ctx),
             Self::VueValidDefineOptions(rule) => rule.should_run(ctx),
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
+            Self::VueValidTemplateRoot(rule) => rule.should_run(ctx),
+            Self::VueValidVBind(rule) => rule.should_run(ctx),
+            Self::VueValidVCloak(rule) => rule.should_run(ctx),
+            Self::VueValidVElse(rule) => rule.should_run(ctx),
+            Self::VueValidVElseIf(rule) => rule.should_run(ctx),
+            Self::VueValidVFor(rule) => rule.should_run(ctx),
+            Self::VueValidVHtml(rule) => rule.should_run(ctx),
+            Self::VueValidVIf(rule) => rule.should_run(ctx),
+            Self::VueValidVIs(rule) => rule.should_run(ctx),
+            Self::VueValidVMemo(rule) => rule.should_run(ctx),
+            Self::VueValidVModel(rule) => rule.should_run(ctx),
+            Self::VueValidVOn(rule) => rule.should_run(ctx),
+            Self::VueValidVOnce(rule) => rule.should_run(ctx),
+            Self::VueValidVPre(rule) => rule.should_run(ctx),
+            Self::VueValidVShow(rule) => rule.should_run(ctx),
+            Self::VueValidVSlot(rule) => rule.should_run(ctx),
+            Self::VueValidVText(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16360,57 +18529,204 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NodeNoProcessEnv::FLAGS,
             Self::NodeNoSync(_) => NodeNoSync::FLAGS,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::FLAGS,
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::FLAGS,
+            Self::VueBlockLang(_) => VueBlockLang::FLAGS,
+            Self::VueCamelcase(_) => VueCamelcase::FLAGS,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::FLAGS,
+            Self::VueComponentNameInTemplateCasing(_) => VueComponentNameInTemplateCasing::FLAGS,
+            Self::VueComponentOptionsNameCasing(_) => VueComponentOptionsNameCasing::FLAGS,
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::FLAGS,
             Self::VueDefineEmitsDeclaration(_) => VueDefineEmitsDeclaration::FLAGS,
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::FLAGS,
             Self::VueDefinePropsDeclaration(_) => VueDefinePropsDeclaration::FLAGS,
             Self::VueDefinePropsDestructuring(_) => VueDefinePropsDestructuring::FLAGS,
+            Self::VueDotNotation(_) => VueDotNotation::FLAGS,
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::FLAGS,
+            Self::VueEqeqeq(_) => VueEqeqeq::FLAGS,
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::FLAGS,
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::FLAGS,
+            Self::VueHtmlQuotes(_) => VueHtmlQuotes::FLAGS,
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::FLAGS,
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::FLAGS,
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::FLAGS,
             Self::VueMaxProps(_) => VueMaxProps::FLAGS,
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::FLAGS,
+            Self::VueMultiWordComponentNames(_) => VueMultiWordComponentNames::FLAGS,
+            Self::VueMustacheInterpolationSpacing(_) => VueMustacheInterpolationSpacing::FLAGS,
             Self::VueNextTickStyle(_) => VueNextTickStyle::FLAGS,
             Self::VueNoArrowFunctionsInWatch(_) => VueNoArrowFunctionsInWatch::FLAGS,
             Self::VueNoAsyncInComputedProperties(_) => VueNoAsyncInComputedProperties::FLAGS,
+            Self::VueNoBareStringsInTemplate(_) => VueNoBareStringsInTemplate::FLAGS,
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::FLAGS,
+            Self::VueNoChildContent(_) => VueNoChildContent::FLAGS,
             Self::VueNoComputedPropertiesInData(_) => VueNoComputedPropertiesInData::FLAGS,
+            Self::VueNoConsole(_) => VueNoConsole::FLAGS,
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::FLAGS,
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::FLAGS,
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::FLAGS,
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::FLAGS
             }
             Self::VueNoDeprecatedDeleteSet(_) => VueNoDeprecatedDeleteSet::FLAGS,
             Self::VueNoDeprecatedDestroyedLifecycle(_) => VueNoDeprecatedDestroyedLifecycle::FLAGS,
+            Self::VueNoDeprecatedDollarListenersApi(_) => VueNoDeprecatedDollarListenersApi::FLAGS,
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::FLAGS
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::FLAGS,
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::FLAGS,
+            Self::VueNoDeprecatedFunctionalTemplate(_) => VueNoDeprecatedFunctionalTemplate::FLAGS,
+            Self::VueNoDeprecatedHtmlElementIs(_) => VueNoDeprecatedHtmlElementIs::FLAGS,
+            Self::VueNoDeprecatedInlineTemplate(_) => VueNoDeprecatedInlineTemplate::FLAGS,
             Self::VueNoDeprecatedModelDefinition(_) => VueNoDeprecatedModelDefinition::FLAGS,
             Self::VueNoDeprecatedPropsDefaultThis(_) => VueNoDeprecatedPropsDefaultThis::FLAGS,
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => VueNoDeprecatedRouterLinkTagProp::FLAGS,
+            Self::VueNoDeprecatedScopeAttribute(_) => VueNoDeprecatedScopeAttribute::FLAGS,
+            Self::VueNoDeprecatedSlotAttribute(_) => VueNoDeprecatedSlotAttribute::FLAGS,
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => VueNoDeprecatedSlotScopeAttribute::FLAGS,
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::FLAGS,
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::FLAGS,
+            Self::VueNoDeprecatedVOnNativeModifier(_) => VueNoDeprecatedVOnNativeModifier::FLAGS,
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => VueNoDeprecatedVOnNumberModifiers::FLAGS,
             Self::VueNoDeprecatedVueConfigKeycodes(_) => VueNoDeprecatedVueConfigKeycodes::FLAGS,
             Self::VueNoDupeKeys(_) => VueNoDupeKeys::FLAGS,
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::FLAGS,
+            Self::VueNoDuplicateAttrInheritance(_) => VueNoDuplicateAttrInheritance::FLAGS,
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::FLAGS,
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::FLAGS,
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::FLAGS,
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::FLAGS,
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::FLAGS,
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::FLAGS,
             Self::VueNoImportCompilerMacros(_) => VueNoImportCompilerMacros::FLAGS,
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::FLAGS,
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::FLAGS,
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::FLAGS,
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::FLAGS,
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::FLAGS,
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::FLAGS,
+            Self::VueNoMultipleObjectsInClass(_) => VueNoMultipleObjectsInClass::FLAGS,
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::FLAGS,
+            Self::VueNoMultipleTemplateRoot(_) => VueNoMultipleTemplateRoot::FLAGS,
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::FLAGS,
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::FLAGS,
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::FLAGS,
+            Self::VueNoPotentialComponentOptionTypo(_) => VueNoPotentialComponentOptionTypo::FLAGS,
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::FLAGS,
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::FLAGS,
             Self::VueNoRequiredPropWithDefault(_) => VueNoRequiredPropWithDefault::FLAGS,
             Self::VueNoReservedComponentNames(_) => VueNoReservedComponentNames::FLAGS,
             Self::VueNoReservedKeys(_) => VueNoReservedKeys::FLAGS,
             Self::VueNoReservedProps(_) => VueNoReservedProps::FLAGS,
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::FLAGS,
+            Self::VueNoRestrictedCallAfterAwait(_) => VueNoRestrictedCallAfterAwait::FLAGS,
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::FLAGS,
+            Self::VueNoRestrictedComponentNames(_) => VueNoRestrictedComponentNames::FLAGS,
+            Self::VueNoRestrictedComponentOptions(_) => VueNoRestrictedComponentOptions::FLAGS,
+            Self::VueNoRestrictedCustomEvent(_) => VueNoRestrictedCustomEvent::FLAGS,
+            Self::VueNoRestrictedHtmlElements(_) => VueNoRestrictedHtmlElements::FLAGS,
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::FLAGS,
+            Self::VueNoRestrictedStaticAttribute(_) => VueNoRestrictedStaticAttribute::FLAGS,
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::FLAGS,
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::FLAGS,
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::FLAGS,
+            Self::VueNoRootVIf(_) => VueNoRootVIf::FLAGS,
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::FLAGS,
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::FLAGS,
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::FLAGS
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::FLAGS,
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::FLAGS,
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::FLAGS,
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::FLAGS,
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::FLAGS,
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::FLAGS,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::FLAGS,
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::FLAGS,
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::FLAGS,
+            Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::FLAGS,
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::FLAGS,
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::FLAGS,
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::FLAGS,
+            Self::VueNoUseComputedPropertyLikeMethod(_) => {
+                VueNoUseComputedPropertyLikeMethod::FLAGS
+            }
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::FLAGS,
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::FLAGS,
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::FLAGS,
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::FLAGS,
+            Self::VueNoUselessTemplateAttributes(_) => VueNoUselessTemplateAttributes::FLAGS,
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::FLAGS,
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::FLAGS,
+            Self::VueNoVForTemplateKeyOnChild(_) => VueNoVForTemplateKeyOnChild::FLAGS,
+            Self::VueNoVHtml(_) => VueNoVHtml::FLAGS,
+            Self::VueNoVText(_) => VueNoVText::FLAGS,
+            Self::VueNoVTextVHtmlOnComponent(_) => VueNoVTextVHtmlOnComponent::FLAGS,
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::FLAGS,
+            Self::VueObjectShorthand(_) => VueObjectShorthand::FLAGS,
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::FLAGS,
+            Self::VueOrderInComponents(_) => VueOrderInComponents::FLAGS,
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::FLAGS,
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::FLAGS,
+            Self::VuePreferSingleEventPayload(_) => VuePreferSingleEventPayload::FLAGS,
+            Self::VuePreferTemplate(_) => VuePreferTemplate::FLAGS,
+            Self::VuePreferTrueAttributeShorthand(_) => VuePreferTrueAttributeShorthand::FLAGS,
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::FLAGS,
+            Self::VuePreferVModel(_) => VuePreferVModel::FLAGS,
             Self::VuePropNameCasing(_) => VuePropNameCasing::FLAGS,
+            Self::VueQuoteProps(_) => VueQuoteProps::FLAGS,
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::FLAGS,
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::FLAGS,
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::FLAGS,
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::FLAGS,
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::FLAGS,
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::FLAGS,
+            Self::VueRequireMacroVariableName(_) => VueRequireMacroVariableName::FLAGS,
+            Self::VueRequirePropComment(_) => VueRequirePropComment::FLAGS,
             Self::VueRequirePropTypeConstructor(_) => VueRequirePropTypeConstructor::FLAGS,
             Self::VueRequirePropTypes(_) => VueRequirePropTypes::FLAGS,
             Self::VueRequireRenderReturn(_) => VueRequireRenderReturn::FLAGS,
             Self::VueRequireSlotsAsFunctions(_) => VueRequireSlotsAsFunctions::FLAGS,
+            Self::VueRequireToggleInsideTransition(_) => VueRequireToggleInsideTransition::FLAGS,
+            Self::VueRequireTypedObjectProp(_) => VueRequireTypedObjectProp::FLAGS,
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::FLAGS,
             Self::VueRequireVForKey(_) => VueRequireVForKey::FLAGS,
+            Self::VueRequireValidDefaultProp(_) => VueRequireValidDefaultProp::FLAGS,
             Self::VueReturnInComputedProperty(_) => VueReturnInComputedProperty::FLAGS,
             Self::VueReturnInEmitsValidator(_) => VueReturnInEmitsValidator::FLAGS,
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::FLAGS,
+            Self::VueSortKeys(_) => VueSortKeys::FLAGS,
+            Self::VueThisInTemplate(_) => VueThisInTemplate::FLAGS,
+            Self::VueUseVOnExact(_) => VueUseVOnExact::FLAGS,
+            Self::VueVBindStyle(_) => VueVBindStyle::FLAGS,
+            Self::VueVIfElseKey(_) => VueVIfElseKey::FLAGS,
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::FLAGS,
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::FLAGS,
+            Self::VueVOnStyle(_) => VueVOnStyle::FLAGS,
+            Self::VueVSlotStyle(_) => VueVSlotStyle::FLAGS,
+            Self::VueValidAttributeName(_) => VueValidAttributeName::FLAGS,
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::FLAGS,
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FLAGS,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::FLAGS,
+            Self::VueValidVBind(_) => VueValidVBind::FLAGS,
+            Self::VueValidVCloak(_) => VueValidVCloak::FLAGS,
+            Self::VueValidVElse(_) => VueValidVElse::FLAGS,
+            Self::VueValidVElseIf(_) => VueValidVElseIf::FLAGS,
+            Self::VueValidVFor(_) => VueValidVFor::FLAGS,
+            Self::VueValidVHtml(_) => VueValidVHtml::FLAGS,
+            Self::VueValidVIf(_) => VueValidVIf::FLAGS,
+            Self::VueValidVIs(_) => VueValidVIs::FLAGS,
+            Self::VueValidVMemo(_) => VueValidVMemo::FLAGS,
+            Self::VueValidVModel(_) => VueValidVModel::FLAGS,
+            Self::VueValidVOn(_) => VueValidVOn::FLAGS,
+            Self::VueValidVOnce(_) => VueValidVOnce::FLAGS,
+            Self::VueValidVPre(_) => VueValidVPre::FLAGS,
+            Self::VueValidVShow(_) => VueValidVShow::FLAGS,
+            Self::VueValidVSlot(_) => VueValidVSlot::FLAGS,
+            Self::VueValidVText(_) => VueValidVText::FLAGS,
         }
     }
     pub fn is_tsgolint_rule(&self) -> bool {
@@ -17451,15 +19767,41 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NodeNoProcessEnv::VERSION,
             Self::NodeNoSync(_) => NodeNoSync::VERSION,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::VERSION,
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::VERSION,
+            Self::VueBlockLang(_) => VueBlockLang::VERSION,
+            Self::VueCamelcase(_) => VueCamelcase::VERSION,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::VERSION,
+            Self::VueComponentNameInTemplateCasing(_) => VueComponentNameInTemplateCasing::VERSION,
+            Self::VueComponentOptionsNameCasing(_) => VueComponentOptionsNameCasing::VERSION,
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::VERSION,
             Self::VueDefineEmitsDeclaration(_) => VueDefineEmitsDeclaration::VERSION,
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::VERSION,
             Self::VueDefinePropsDeclaration(_) => VueDefinePropsDeclaration::VERSION,
             Self::VueDefinePropsDestructuring(_) => VueDefinePropsDestructuring::VERSION,
+            Self::VueDotNotation(_) => VueDotNotation::VERSION,
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::VERSION,
+            Self::VueEqeqeq(_) => VueEqeqeq::VERSION,
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::VERSION,
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::VERSION,
+            Self::VueHtmlQuotes(_) => VueHtmlQuotes::VERSION,
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::VERSION,
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::VERSION,
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::VERSION,
             Self::VueMaxProps(_) => VueMaxProps::VERSION,
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::VERSION,
+            Self::VueMultiWordComponentNames(_) => VueMultiWordComponentNames::VERSION,
+            Self::VueMustacheInterpolationSpacing(_) => VueMustacheInterpolationSpacing::VERSION,
             Self::VueNextTickStyle(_) => VueNextTickStyle::VERSION,
             Self::VueNoArrowFunctionsInWatch(_) => VueNoArrowFunctionsInWatch::VERSION,
             Self::VueNoAsyncInComputedProperties(_) => VueNoAsyncInComputedProperties::VERSION,
+            Self::VueNoBareStringsInTemplate(_) => VueNoBareStringsInTemplate::VERSION,
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::VERSION,
+            Self::VueNoChildContent(_) => VueNoChildContent::VERSION,
             Self::VueNoComputedPropertiesInData(_) => VueNoComputedPropertiesInData::VERSION,
+            Self::VueNoConsole(_) => VueNoConsole::VERSION,
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::VERSION,
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::VERSION,
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::VERSION,
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::VERSION
             }
@@ -17467,43 +19809,174 @@ impl RuleEnum {
             Self::VueNoDeprecatedDestroyedLifecycle(_) => {
                 VueNoDeprecatedDestroyedLifecycle::VERSION
             }
+            Self::VueNoDeprecatedDollarListenersApi(_) => {
+                VueNoDeprecatedDollarListenersApi::VERSION
+            }
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::VERSION
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::VERSION,
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::VERSION,
+            Self::VueNoDeprecatedFunctionalTemplate(_) => {
+                VueNoDeprecatedFunctionalTemplate::VERSION
+            }
+            Self::VueNoDeprecatedHtmlElementIs(_) => VueNoDeprecatedHtmlElementIs::VERSION,
+            Self::VueNoDeprecatedInlineTemplate(_) => VueNoDeprecatedInlineTemplate::VERSION,
             Self::VueNoDeprecatedModelDefinition(_) => VueNoDeprecatedModelDefinition::VERSION,
             Self::VueNoDeprecatedPropsDefaultThis(_) => VueNoDeprecatedPropsDefaultThis::VERSION,
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => VueNoDeprecatedRouterLinkTagProp::VERSION,
+            Self::VueNoDeprecatedScopeAttribute(_) => VueNoDeprecatedScopeAttribute::VERSION,
+            Self::VueNoDeprecatedSlotAttribute(_) => VueNoDeprecatedSlotAttribute::VERSION,
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => {
+                VueNoDeprecatedSlotScopeAttribute::VERSION
+            }
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::VERSION,
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::VERSION,
+            Self::VueNoDeprecatedVOnNativeModifier(_) => VueNoDeprecatedVOnNativeModifier::VERSION,
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => {
+                VueNoDeprecatedVOnNumberModifiers::VERSION
+            }
             Self::VueNoDeprecatedVueConfigKeycodes(_) => VueNoDeprecatedVueConfigKeycodes::VERSION,
             Self::VueNoDupeKeys(_) => VueNoDupeKeys::VERSION,
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::VERSION,
+            Self::VueNoDuplicateAttrInheritance(_) => VueNoDuplicateAttrInheritance::VERSION,
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::VERSION,
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::VERSION,
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::VERSION,
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::VERSION,
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::VERSION,
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::VERSION,
             Self::VueNoImportCompilerMacros(_) => VueNoImportCompilerMacros::VERSION,
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::VERSION,
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::VERSION,
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::VERSION,
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::VERSION,
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::VERSION,
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::VERSION,
+            Self::VueNoMultipleObjectsInClass(_) => VueNoMultipleObjectsInClass::VERSION,
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::VERSION,
+            Self::VueNoMultipleTemplateRoot(_) => VueNoMultipleTemplateRoot::VERSION,
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::VERSION,
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::VERSION,
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::VERSION,
+            Self::VueNoPotentialComponentOptionTypo(_) => {
+                VueNoPotentialComponentOptionTypo::VERSION
+            }
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::VERSION,
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::VERSION,
             Self::VueNoRequiredPropWithDefault(_) => VueNoRequiredPropWithDefault::VERSION,
             Self::VueNoReservedComponentNames(_) => VueNoReservedComponentNames::VERSION,
             Self::VueNoReservedKeys(_) => VueNoReservedKeys::VERSION,
             Self::VueNoReservedProps(_) => VueNoReservedProps::VERSION,
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::VERSION,
+            Self::VueNoRestrictedCallAfterAwait(_) => VueNoRestrictedCallAfterAwait::VERSION,
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::VERSION,
+            Self::VueNoRestrictedComponentNames(_) => VueNoRestrictedComponentNames::VERSION,
+            Self::VueNoRestrictedComponentOptions(_) => VueNoRestrictedComponentOptions::VERSION,
+            Self::VueNoRestrictedCustomEvent(_) => VueNoRestrictedCustomEvent::VERSION,
+            Self::VueNoRestrictedHtmlElements(_) => VueNoRestrictedHtmlElements::VERSION,
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::VERSION,
+            Self::VueNoRestrictedStaticAttribute(_) => VueNoRestrictedStaticAttribute::VERSION,
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::VERSION,
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::VERSION,
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::VERSION,
+            Self::VueNoRootVIf(_) => VueNoRootVIf::VERSION,
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::VERSION,
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::VERSION,
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::VERSION
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::VERSION,
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::VERSION,
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::VERSION,
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::VERSION,
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::VERSION,
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::VERSION,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::VERSION,
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::VERSION,
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::VERSION,
+            Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::VERSION,
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::VERSION,
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::VERSION,
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::VERSION,
+            Self::VueNoUseComputedPropertyLikeMethod(_) => {
+                VueNoUseComputedPropertyLikeMethod::VERSION
+            }
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::VERSION,
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::VERSION,
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::VERSION,
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::VERSION,
+            Self::VueNoUselessTemplateAttributes(_) => VueNoUselessTemplateAttributes::VERSION,
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::VERSION,
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::VERSION,
+            Self::VueNoVForTemplateKeyOnChild(_) => VueNoVForTemplateKeyOnChild::VERSION,
+            Self::VueNoVHtml(_) => VueNoVHtml::VERSION,
+            Self::VueNoVText(_) => VueNoVText::VERSION,
+            Self::VueNoVTextVHtmlOnComponent(_) => VueNoVTextVHtmlOnComponent::VERSION,
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::VERSION,
+            Self::VueObjectShorthand(_) => VueObjectShorthand::VERSION,
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::VERSION,
+            Self::VueOrderInComponents(_) => VueOrderInComponents::VERSION,
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::VERSION,
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::VERSION,
+            Self::VuePreferSingleEventPayload(_) => VuePreferSingleEventPayload::VERSION,
+            Self::VuePreferTemplate(_) => VuePreferTemplate::VERSION,
+            Self::VuePreferTrueAttributeShorthand(_) => VuePreferTrueAttributeShorthand::VERSION,
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::VERSION,
+            Self::VuePreferVModel(_) => VuePreferVModel::VERSION,
             Self::VuePropNameCasing(_) => VuePropNameCasing::VERSION,
+            Self::VueQuoteProps(_) => VueQuoteProps::VERSION,
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::VERSION,
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::VERSION,
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::VERSION,
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::VERSION,
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::VERSION,
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::VERSION,
+            Self::VueRequireMacroVariableName(_) => VueRequireMacroVariableName::VERSION,
+            Self::VueRequirePropComment(_) => VueRequirePropComment::VERSION,
             Self::VueRequirePropTypeConstructor(_) => VueRequirePropTypeConstructor::VERSION,
             Self::VueRequirePropTypes(_) => VueRequirePropTypes::VERSION,
             Self::VueRequireRenderReturn(_) => VueRequireRenderReturn::VERSION,
             Self::VueRequireSlotsAsFunctions(_) => VueRequireSlotsAsFunctions::VERSION,
+            Self::VueRequireToggleInsideTransition(_) => VueRequireToggleInsideTransition::VERSION,
+            Self::VueRequireTypedObjectProp(_) => VueRequireTypedObjectProp::VERSION,
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::VERSION,
             Self::VueRequireVForKey(_) => VueRequireVForKey::VERSION,
+            Self::VueRequireValidDefaultProp(_) => VueRequireValidDefaultProp::VERSION,
             Self::VueReturnInComputedProperty(_) => VueReturnInComputedProperty::VERSION,
             Self::VueReturnInEmitsValidator(_) => VueReturnInEmitsValidator::VERSION,
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::VERSION,
+            Self::VueSortKeys(_) => VueSortKeys::VERSION,
+            Self::VueThisInTemplate(_) => VueThisInTemplate::VERSION,
+            Self::VueUseVOnExact(_) => VueUseVOnExact::VERSION,
+            Self::VueVBindStyle(_) => VueVBindStyle::VERSION,
+            Self::VueVIfElseKey(_) => VueVIfElseKey::VERSION,
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::VERSION,
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::VERSION,
+            Self::VueVOnStyle(_) => VueVOnStyle::VERSION,
+            Self::VueVSlotStyle(_) => VueVSlotStyle::VERSION,
+            Self::VueValidAttributeName(_) => VueValidAttributeName::VERSION,
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::VERSION,
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::VERSION,
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::VERSION,
+            Self::VueValidVBind(_) => VueValidVBind::VERSION,
+            Self::VueValidVCloak(_) => VueValidVCloak::VERSION,
+            Self::VueValidVElse(_) => VueValidVElse::VERSION,
+            Self::VueValidVElseIf(_) => VueValidVElseIf::VERSION,
+            Self::VueValidVFor(_) => VueValidVFor::VERSION,
+            Self::VueValidVHtml(_) => VueValidVHtml::VERSION,
+            Self::VueValidVIf(_) => VueValidVIf::VERSION,
+            Self::VueValidVIs(_) => VueValidVIs::VERSION,
+            Self::VueValidVMemo(_) => VueValidVMemo::VERSION,
+            Self::VueValidVModel(_) => VueValidVModel::VERSION,
+            Self::VueValidVOn(_) => VueValidVOn::VERSION,
+            Self::VueValidVOnce(_) => VueValidVOnce::VERSION,
+            Self::VueValidVPre(_) => VueValidVPre::VERSION,
+            Self::VueValidVShow(_) => VueValidVShow::VERSION,
+            Self::VueValidVSlot(_) => VueValidVSlot::VERSION,
+            Self::VueValidVText(_) => VueValidVText::VERSION,
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18475,57 +20948,202 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(_) => NodeNoProcessEnv::INFO,
             Self::NodeNoSync(_) => NodeNoSync::INFO,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::INFO,
+            Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::INFO,
+            Self::VueBlockLang(_) => VueBlockLang::INFO,
+            Self::VueCamelcase(_) => VueCamelcase::INFO,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::INFO,
+            Self::VueComponentNameInTemplateCasing(_) => VueComponentNameInTemplateCasing::INFO,
+            Self::VueComponentOptionsNameCasing(_) => VueComponentOptionsNameCasing::INFO,
+            Self::VueCustomEventNameCasing(_) => VueCustomEventNameCasing::INFO,
             Self::VueDefineEmitsDeclaration(_) => VueDefineEmitsDeclaration::INFO,
+            Self::VueDefineMacrosOrder(_) => VueDefineMacrosOrder::INFO,
             Self::VueDefinePropsDeclaration(_) => VueDefinePropsDeclaration::INFO,
             Self::VueDefinePropsDestructuring(_) => VueDefinePropsDestructuring::INFO,
+            Self::VueDotNotation(_) => VueDotNotation::INFO,
+            Self::VueEnforceStyleAttribute(_) => VueEnforceStyleAttribute::INFO,
+            Self::VueEqeqeq(_) => VueEqeqeq::INFO,
+            Self::VueHtmlButtonHasType(_) => VueHtmlButtonHasType::INFO,
+            Self::VueHtmlEndTags(_) => VueHtmlEndTags::INFO,
+            Self::VueHtmlQuotes(_) => VueHtmlQuotes::INFO,
+            Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::INFO,
+            Self::VueJsxUsesVars(_) => VueJsxUsesVars::INFO,
+            Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::INFO,
             Self::VueMaxProps(_) => VueMaxProps::INFO,
+            Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::INFO,
+            Self::VueMultiWordComponentNames(_) => VueMultiWordComponentNames::INFO,
+            Self::VueMustacheInterpolationSpacing(_) => VueMustacheInterpolationSpacing::INFO,
             Self::VueNextTickStyle(_) => VueNextTickStyle::INFO,
             Self::VueNoArrowFunctionsInWatch(_) => VueNoArrowFunctionsInWatch::INFO,
             Self::VueNoAsyncInComputedProperties(_) => VueNoAsyncInComputedProperties::INFO,
+            Self::VueNoBareStringsInTemplate(_) => VueNoBareStringsInTemplate::INFO,
+            Self::VueNoBooleanDefault(_) => VueNoBooleanDefault::INFO,
+            Self::VueNoChildContent(_) => VueNoChildContent::INFO,
             Self::VueNoComputedPropertiesInData(_) => VueNoComputedPropertiesInData::INFO,
+            Self::VueNoConsole(_) => VueNoConsole::INFO,
+            Self::VueNoConstantCondition(_) => VueNoConstantCondition::INFO,
+            Self::VueNoContentOutsideBlock(_) => VueNoContentOutsideBlock::INFO,
+            Self::VueNoDefineModelDefault(_) => VueNoDefineModelDefault::INFO,
             Self::VueNoDeprecatedDataObjectDeclaration(_) => {
                 VueNoDeprecatedDataObjectDeclaration::INFO
             }
             Self::VueNoDeprecatedDeleteSet(_) => VueNoDeprecatedDeleteSet::INFO,
             Self::VueNoDeprecatedDestroyedLifecycle(_) => VueNoDeprecatedDestroyedLifecycle::INFO,
+            Self::VueNoDeprecatedDollarListenersApi(_) => VueNoDeprecatedDollarListenersApi::INFO,
+            Self::VueNoDeprecatedDollarScopedslotsApi(_) => {
+                VueNoDeprecatedDollarScopedslotsApi::INFO
+            }
             Self::VueNoDeprecatedEventsApi(_) => VueNoDeprecatedEventsApi::INFO,
+            Self::VueNoDeprecatedFilter(_) => VueNoDeprecatedFilter::INFO,
+            Self::VueNoDeprecatedFunctionalTemplate(_) => VueNoDeprecatedFunctionalTemplate::INFO,
+            Self::VueNoDeprecatedHtmlElementIs(_) => VueNoDeprecatedHtmlElementIs::INFO,
+            Self::VueNoDeprecatedInlineTemplate(_) => VueNoDeprecatedInlineTemplate::INFO,
             Self::VueNoDeprecatedModelDefinition(_) => VueNoDeprecatedModelDefinition::INFO,
             Self::VueNoDeprecatedPropsDefaultThis(_) => VueNoDeprecatedPropsDefaultThis::INFO,
+            Self::VueNoDeprecatedRouterLinkTagProp(_) => VueNoDeprecatedRouterLinkTagProp::INFO,
+            Self::VueNoDeprecatedScopeAttribute(_) => VueNoDeprecatedScopeAttribute::INFO,
+            Self::VueNoDeprecatedSlotAttribute(_) => VueNoDeprecatedSlotAttribute::INFO,
+            Self::VueNoDeprecatedSlotScopeAttribute(_) => VueNoDeprecatedSlotScopeAttribute::INFO,
+            Self::VueNoDeprecatedVBindSync(_) => VueNoDeprecatedVBindSync::INFO,
+            Self::VueNoDeprecatedVIs(_) => VueNoDeprecatedVIs::INFO,
+            Self::VueNoDeprecatedVOnNativeModifier(_) => VueNoDeprecatedVOnNativeModifier::INFO,
+            Self::VueNoDeprecatedVOnNumberModifiers(_) => VueNoDeprecatedVOnNumberModifiers::INFO,
             Self::VueNoDeprecatedVueConfigKeycodes(_) => VueNoDeprecatedVueConfigKeycodes::INFO,
             Self::VueNoDupeKeys(_) => VueNoDupeKeys::INFO,
+            Self::VueNoDupeVElseIf(_) => VueNoDupeVElseIf::INFO,
+            Self::VueNoDuplicateAttrInheritance(_) => VueNoDuplicateAttrInheritance::INFO,
+            Self::VueNoDuplicateAttributes(_) => VueNoDuplicateAttributes::INFO,
+            Self::VueNoEmptyComponentBlock(_) => VueNoEmptyComponentBlock::INFO,
+            Self::VueNoEmptyPattern(_) => VueNoEmptyPattern::INFO,
             Self::VueNoExportInScriptSetup(_) => VueNoExportInScriptSetup::INFO,
             Self::VueNoExposeAfterAwait(_) => VueNoExposeAfterAwait::INFO,
+            Self::VueNoImplicitCoercion(_) => VueNoImplicitCoercion::INFO,
             Self::VueNoImportCompilerMacros(_) => VueNoImportCompilerMacros::INFO,
+            Self::VueNoIrregularWhitespace(_) => VueNoIrregularWhitespace::INFO,
             Self::VueNoLifecycleAfterAwait(_) => VueNoLifecycleAfterAwait::INFO,
+            Self::VueNoLiteralsInTemplate(_) => VueNoLiteralsInTemplate::INFO,
+            Self::VueNoLoneTemplate(_) => VueNoLoneTemplate::INFO,
+            Self::VueNoLossOfPrecision(_) => VueNoLossOfPrecision::INFO,
+            Self::VueNoMultiSpaces(_) => VueNoMultiSpaces::INFO,
+            Self::VueNoMultipleObjectsInClass(_) => VueNoMultipleObjectsInClass::INFO,
             Self::VueNoMultipleSlotArgs(_) => VueNoMultipleSlotArgs::INFO,
+            Self::VueNoMultipleTemplateRoot(_) => VueNoMultipleTemplateRoot::INFO,
+            Self::VueNoMutatingProps(_) => VueNoMutatingProps::INFO,
+            Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::INFO,
+            Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::INFO,
+            Self::VueNoPotentialComponentOptionTypo(_) => VueNoPotentialComponentOptionTypo::INFO,
+            Self::VueNoPropsShadow(_) => VueNoPropsShadow::INFO,
+            Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::INFO,
             Self::VueNoRequiredPropWithDefault(_) => VueNoRequiredPropWithDefault::INFO,
             Self::VueNoReservedComponentNames(_) => VueNoReservedComponentNames::INFO,
             Self::VueNoReservedKeys(_) => VueNoReservedKeys::INFO,
             Self::VueNoReservedProps(_) => VueNoReservedProps::INFO,
+            Self::VueNoRestrictedBlock(_) => VueNoRestrictedBlock::INFO,
+            Self::VueNoRestrictedCallAfterAwait(_) => VueNoRestrictedCallAfterAwait::INFO,
+            Self::VueNoRestrictedClass(_) => VueNoRestrictedClass::INFO,
+            Self::VueNoRestrictedComponentNames(_) => VueNoRestrictedComponentNames::INFO,
+            Self::VueNoRestrictedComponentOptions(_) => VueNoRestrictedComponentOptions::INFO,
+            Self::VueNoRestrictedCustomEvent(_) => VueNoRestrictedCustomEvent::INFO,
+            Self::VueNoRestrictedHtmlElements(_) => VueNoRestrictedHtmlElements::INFO,
+            Self::VueNoRestrictedProps(_) => VueNoRestrictedProps::INFO,
+            Self::VueNoRestrictedStaticAttribute(_) => VueNoRestrictedStaticAttribute::INFO,
+            Self::VueNoRestrictedSyntax(_) => VueNoRestrictedSyntax::INFO,
+            Self::VueNoRestrictedVBind(_) => VueNoRestrictedVBind::INFO,
+            Self::VueNoRestrictedVOn(_) => VueNoRestrictedVOn::INFO,
+            Self::VueNoRootVIf(_) => VueNoRootVIf::INFO,
+            Self::VueNoShadowNativeEvents(_) => VueNoShadowNativeEvents::INFO,
             Self::VueNoSharedComponentData(_) => VueNoSharedComponentData::INFO,
             Self::VueNoSideEffectsInComputedProperties(_) => {
                 VueNoSideEffectsInComputedProperties::INFO
             }
+            Self::VueNoSparseArrays(_) => VueNoSparseArrays::INFO,
+            Self::VueNoStaticInlineStyles(_) => VueNoStaticInlineStyles::INFO,
+            Self::VueNoTemplateKey(_) => VueNoTemplateKey::INFO,
+            Self::VueNoTemplateShadow(_) => VueNoTemplateShadow::INFO,
+            Self::VueNoTemplateTargetBlank(_) => VueNoTemplateTargetBlank::INFO,
+            Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::INFO,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::INFO,
+            Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::INFO,
+            Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::INFO,
+            Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::INFO,
+            Self::VueNoUnusedProperties(_) => VueNoUnusedProperties::INFO,
+            Self::VueNoUnusedRefs(_) => VueNoUnusedRefs::INFO,
+            Self::VueNoUnusedVars(_) => VueNoUnusedVars::INFO,
+            Self::VueNoUseComputedPropertyLikeMethod(_) => VueNoUseComputedPropertyLikeMethod::INFO,
+            Self::VueNoUseVElseWithVFor(_) => VueNoUseVElseWithVFor::INFO,
+            Self::VueNoUseVIfWithVFor(_) => VueNoUseVIfWithVFor::INFO,
+            Self::VueNoUselessConcat(_) => VueNoUselessConcat::INFO,
+            Self::VueNoUselessMustaches(_) => VueNoUselessMustaches::INFO,
+            Self::VueNoUselessTemplateAttributes(_) => VueNoUselessTemplateAttributes::INFO,
+            Self::VueNoUselessVBind(_) => VueNoUselessVBind::INFO,
+            Self::VueNoVForTemplateKey(_) => VueNoVForTemplateKey::INFO,
+            Self::VueNoVForTemplateKeyOnChild(_) => VueNoVForTemplateKeyOnChild::INFO,
+            Self::VueNoVHtml(_) => VueNoVHtml::INFO,
+            Self::VueNoVText(_) => VueNoVText::INFO,
+            Self::VueNoVTextVHtmlOnComponent(_) => VueNoVTextVHtmlOnComponent::INFO,
             Self::VueNoWatchAfterAwait(_) => VueNoWatchAfterAwait::INFO,
+            Self::VueObjectShorthand(_) => VueObjectShorthand::INFO,
+            Self::VueOneComponentPerFile(_) => VueOneComponentPerFile::INFO,
+            Self::VueOrderInComponents(_) => VueOrderInComponents::INFO,
+            Self::VuePreferDefineOptions(_) => VuePreferDefineOptions::INFO,
             Self::VuePreferImportFromVue(_) => VuePreferImportFromVue::INFO,
+            Self::VuePreferSingleEventPayload(_) => VuePreferSingleEventPayload::INFO,
+            Self::VuePreferTemplate(_) => VuePreferTemplate::INFO,
+            Self::VuePreferTrueAttributeShorthand(_) => VuePreferTrueAttributeShorthand::INFO,
+            Self::VuePreferUseTemplateRef(_) => VuePreferUseTemplateRef::INFO,
+            Self::VuePreferVModel(_) => VuePreferVModel::INFO,
             Self::VuePropNameCasing(_) => VuePropNameCasing::INFO,
+            Self::VueQuoteProps(_) => VueQuoteProps::INFO,
+            Self::VueRequireComponentIs(_) => VueRequireComponentIs::INFO,
             Self::VueRequireDefaultExport(_) => VueRequireDefaultExport::INFO,
             Self::VueRequireDefaultProp(_) => VueRequireDefaultProp::INFO,
             Self::VueRequireDirectExport(_) => VueRequireDirectExport::INFO,
+            Self::VueRequireExplicitEmits(_) => VueRequireExplicitEmits::INFO,
+            Self::VueRequireExplicitSlots(_) => VueRequireExplicitSlots::INFO,
+            Self::VueRequireMacroVariableName(_) => VueRequireMacroVariableName::INFO,
+            Self::VueRequirePropComment(_) => VueRequirePropComment::INFO,
             Self::VueRequirePropTypeConstructor(_) => VueRequirePropTypeConstructor::INFO,
             Self::VueRequirePropTypes(_) => VueRequirePropTypes::INFO,
             Self::VueRequireRenderReturn(_) => VueRequireRenderReturn::INFO,
             Self::VueRequireSlotsAsFunctions(_) => VueRequireSlotsAsFunctions::INFO,
+            Self::VueRequireToggleInsideTransition(_) => VueRequireToggleInsideTransition::INFO,
+            Self::VueRequireTypedObjectProp(_) => VueRequireTypedObjectProp::INFO,
             Self::VueRequireTypedRef(_) => VueRequireTypedRef::INFO,
             Self::VueRequireVForKey(_) => VueRequireVForKey::INFO,
+            Self::VueRequireValidDefaultProp(_) => VueRequireValidDefaultProp::INFO,
             Self::VueReturnInComputedProperty(_) => VueReturnInComputedProperty::INFO,
             Self::VueReturnInEmitsValidator(_) => VueReturnInEmitsValidator::INFO,
+            Self::VueSlotNameCasing(_) => VueSlotNameCasing::INFO,
+            Self::VueSortKeys(_) => VueSortKeys::INFO,
+            Self::VueThisInTemplate(_) => VueThisInTemplate::INFO,
+            Self::VueUseVOnExact(_) => VueUseVOnExact::INFO,
+            Self::VueVBindStyle(_) => VueVBindStyle::INFO,
+            Self::VueVIfElseKey(_) => VueVIfElseKey::INFO,
+            Self::VueVOnEventHyphenation(_) => VueVOnEventHyphenation::INFO,
+            Self::VueVOnHandlerStyle(_) => VueVOnHandlerStyle::INFO,
+            Self::VueVOnStyle(_) => VueVOnStyle::INFO,
+            Self::VueVSlotStyle(_) => VueVSlotStyle::INFO,
+            Self::VueValidAttributeName(_) => VueValidAttributeName::INFO,
             Self::VueValidDefineEmits(_) => VueValidDefineEmits::INFO,
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::INFO,
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
+            Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::INFO,
+            Self::VueValidVBind(_) => VueValidVBind::INFO,
+            Self::VueValidVCloak(_) => VueValidVCloak::INFO,
+            Self::VueValidVElse(_) => VueValidVElse::INFO,
+            Self::VueValidVElseIf(_) => VueValidVElseIf::INFO,
+            Self::VueValidVFor(_) => VueValidVFor::INFO,
+            Self::VueValidVHtml(_) => VueValidVHtml::INFO,
+            Self::VueValidVIf(_) => VueValidVIf::INFO,
+            Self::VueValidVIs(_) => VueValidVIs::INFO,
+            Self::VueValidVMemo(_) => VueValidVMemo::INFO,
+            Self::VueValidVModel(_) => VueValidVModel::INFO,
+            Self::VueValidVOn(_) => VueValidVOn::INFO,
+            Self::VueValidVOnce(_) => VueValidVOnce::INFO,
+            Self::VueValidVPre(_) => VueValidVPre::INFO,
+            Self::VueValidVShow(_) => VueValidVShow::INFO,
+            Self::VueValidVSlot(_) => VueValidVSlot::INFO,
+            Self::VueValidVText(_) => VueValidVText::INFO,
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19378,53 +21996,196 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(rule) => rule.types_info(),
             Self::NodeNoSync(rule) => rule.types_info(),
             Self::NodeNoTopLevelAwait(rule) => rule.types_info(),
+            Self::VueAttributeHyphenation(rule) => rule.types_info(),
+            Self::VueBlockLang(rule) => rule.types_info(),
+            Self::VueCamelcase(rule) => rule.types_info(),
             Self::VueComponentDefinitionNameCasing(rule) => rule.types_info(),
+            Self::VueComponentNameInTemplateCasing(rule) => rule.types_info(),
+            Self::VueComponentOptionsNameCasing(rule) => rule.types_info(),
+            Self::VueCustomEventNameCasing(rule) => rule.types_info(),
             Self::VueDefineEmitsDeclaration(rule) => rule.types_info(),
+            Self::VueDefineMacrosOrder(rule) => rule.types_info(),
             Self::VueDefinePropsDeclaration(rule) => rule.types_info(),
             Self::VueDefinePropsDestructuring(rule) => rule.types_info(),
+            Self::VueDotNotation(rule) => rule.types_info(),
+            Self::VueEnforceStyleAttribute(rule) => rule.types_info(),
+            Self::VueEqeqeq(rule) => rule.types_info(),
+            Self::VueHtmlButtonHasType(rule) => rule.types_info(),
+            Self::VueHtmlEndTags(rule) => rule.types_info(),
+            Self::VueHtmlQuotes(rule) => rule.types_info(),
+            Self::VueHtmlSelfClosing(rule) => rule.types_info(),
+            Self::VueJsxUsesVars(rule) => rule.types_info(),
+            Self::VueMaxLinesPerBlock(rule) => rule.types_info(),
             Self::VueMaxProps(rule) => rule.types_info(),
+            Self::VueMaxTemplateDepth(rule) => rule.types_info(),
+            Self::VueMultiWordComponentNames(rule) => rule.types_info(),
+            Self::VueMustacheInterpolationSpacing(rule) => rule.types_info(),
             Self::VueNextTickStyle(rule) => rule.types_info(),
             Self::VueNoArrowFunctionsInWatch(rule) => rule.types_info(),
             Self::VueNoAsyncInComputedProperties(rule) => rule.types_info(),
+            Self::VueNoBareStringsInTemplate(rule) => rule.types_info(),
+            Self::VueNoBooleanDefault(rule) => rule.types_info(),
+            Self::VueNoChildContent(rule) => rule.types_info(),
             Self::VueNoComputedPropertiesInData(rule) => rule.types_info(),
+            Self::VueNoConsole(rule) => rule.types_info(),
+            Self::VueNoConstantCondition(rule) => rule.types_info(),
+            Self::VueNoContentOutsideBlock(rule) => rule.types_info(),
+            Self::VueNoDefineModelDefault(rule) => rule.types_info(),
             Self::VueNoDeprecatedDataObjectDeclaration(rule) => rule.types_info(),
             Self::VueNoDeprecatedDeleteSet(rule) => rule.types_info(),
             Self::VueNoDeprecatedDestroyedLifecycle(rule) => rule.types_info(),
+            Self::VueNoDeprecatedDollarListenersApi(rule) => rule.types_info(),
+            Self::VueNoDeprecatedDollarScopedslotsApi(rule) => rule.types_info(),
             Self::VueNoDeprecatedEventsApi(rule) => rule.types_info(),
+            Self::VueNoDeprecatedFilter(rule) => rule.types_info(),
+            Self::VueNoDeprecatedFunctionalTemplate(rule) => rule.types_info(),
+            Self::VueNoDeprecatedHtmlElementIs(rule) => rule.types_info(),
+            Self::VueNoDeprecatedInlineTemplate(rule) => rule.types_info(),
             Self::VueNoDeprecatedModelDefinition(rule) => rule.types_info(),
             Self::VueNoDeprecatedPropsDefaultThis(rule) => rule.types_info(),
+            Self::VueNoDeprecatedRouterLinkTagProp(rule) => rule.types_info(),
+            Self::VueNoDeprecatedScopeAttribute(rule) => rule.types_info(),
+            Self::VueNoDeprecatedSlotAttribute(rule) => rule.types_info(),
+            Self::VueNoDeprecatedSlotScopeAttribute(rule) => rule.types_info(),
+            Self::VueNoDeprecatedVBindSync(rule) => rule.types_info(),
+            Self::VueNoDeprecatedVIs(rule) => rule.types_info(),
+            Self::VueNoDeprecatedVOnNativeModifier(rule) => rule.types_info(),
+            Self::VueNoDeprecatedVOnNumberModifiers(rule) => rule.types_info(),
             Self::VueNoDeprecatedVueConfigKeycodes(rule) => rule.types_info(),
             Self::VueNoDupeKeys(rule) => rule.types_info(),
+            Self::VueNoDupeVElseIf(rule) => rule.types_info(),
+            Self::VueNoDuplicateAttrInheritance(rule) => rule.types_info(),
+            Self::VueNoDuplicateAttributes(rule) => rule.types_info(),
+            Self::VueNoEmptyComponentBlock(rule) => rule.types_info(),
+            Self::VueNoEmptyPattern(rule) => rule.types_info(),
             Self::VueNoExportInScriptSetup(rule) => rule.types_info(),
             Self::VueNoExposeAfterAwait(rule) => rule.types_info(),
+            Self::VueNoImplicitCoercion(rule) => rule.types_info(),
             Self::VueNoImportCompilerMacros(rule) => rule.types_info(),
+            Self::VueNoIrregularWhitespace(rule) => rule.types_info(),
             Self::VueNoLifecycleAfterAwait(rule) => rule.types_info(),
+            Self::VueNoLiteralsInTemplate(rule) => rule.types_info(),
+            Self::VueNoLoneTemplate(rule) => rule.types_info(),
+            Self::VueNoLossOfPrecision(rule) => rule.types_info(),
+            Self::VueNoMultiSpaces(rule) => rule.types_info(),
+            Self::VueNoMultipleObjectsInClass(rule) => rule.types_info(),
             Self::VueNoMultipleSlotArgs(rule) => rule.types_info(),
+            Self::VueNoMultipleTemplateRoot(rule) => rule.types_info(),
+            Self::VueNoMutatingProps(rule) => rule.types_info(),
+            Self::VueNoNegatedCondition(rule) => rule.types_info(),
+            Self::VueNoNegatedVIfCondition(rule) => rule.types_info(),
+            Self::VueNoPotentialComponentOptionTypo(rule) => rule.types_info(),
+            Self::VueNoPropsShadow(rule) => rule.types_info(),
+            Self::VueNoRefAsOperand(rule) => rule.types_info(),
             Self::VueNoRequiredPropWithDefault(rule) => rule.types_info(),
             Self::VueNoReservedComponentNames(rule) => rule.types_info(),
             Self::VueNoReservedKeys(rule) => rule.types_info(),
             Self::VueNoReservedProps(rule) => rule.types_info(),
+            Self::VueNoRestrictedBlock(rule) => rule.types_info(),
+            Self::VueNoRestrictedCallAfterAwait(rule) => rule.types_info(),
+            Self::VueNoRestrictedClass(rule) => rule.types_info(),
+            Self::VueNoRestrictedComponentNames(rule) => rule.types_info(),
+            Self::VueNoRestrictedComponentOptions(rule) => rule.types_info(),
+            Self::VueNoRestrictedCustomEvent(rule) => rule.types_info(),
+            Self::VueNoRestrictedHtmlElements(rule) => rule.types_info(),
+            Self::VueNoRestrictedProps(rule) => rule.types_info(),
+            Self::VueNoRestrictedStaticAttribute(rule) => rule.types_info(),
+            Self::VueNoRestrictedSyntax(rule) => rule.types_info(),
+            Self::VueNoRestrictedVBind(rule) => rule.types_info(),
+            Self::VueNoRestrictedVOn(rule) => rule.types_info(),
+            Self::VueNoRootVIf(rule) => rule.types_info(),
+            Self::VueNoShadowNativeEvents(rule) => rule.types_info(),
             Self::VueNoSharedComponentData(rule) => rule.types_info(),
             Self::VueNoSideEffectsInComputedProperties(rule) => rule.types_info(),
+            Self::VueNoSparseArrays(rule) => rule.types_info(),
+            Self::VueNoStaticInlineStyles(rule) => rule.types_info(),
+            Self::VueNoTemplateKey(rule) => rule.types_info(),
+            Self::VueNoTemplateShadow(rule) => rule.types_info(),
+            Self::VueNoTemplateTargetBlank(rule) => rule.types_info(),
+            Self::VueNoTextareaMustache(rule) => rule.types_info(),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.types_info(),
+            Self::VueNoUnsupportedFeatures(rule) => rule.types_info(),
+            Self::VueNoUnusedComponents(rule) => rule.types_info(),
+            Self::VueNoUnusedEmitDeclarations(rule) => rule.types_info(),
+            Self::VueNoUnusedProperties(rule) => rule.types_info(),
+            Self::VueNoUnusedRefs(rule) => rule.types_info(),
+            Self::VueNoUnusedVars(rule) => rule.types_info(),
+            Self::VueNoUseComputedPropertyLikeMethod(rule) => rule.types_info(),
+            Self::VueNoUseVElseWithVFor(rule) => rule.types_info(),
+            Self::VueNoUseVIfWithVFor(rule) => rule.types_info(),
+            Self::VueNoUselessConcat(rule) => rule.types_info(),
+            Self::VueNoUselessMustaches(rule) => rule.types_info(),
+            Self::VueNoUselessTemplateAttributes(rule) => rule.types_info(),
+            Self::VueNoUselessVBind(rule) => rule.types_info(),
+            Self::VueNoVForTemplateKey(rule) => rule.types_info(),
+            Self::VueNoVForTemplateKeyOnChild(rule) => rule.types_info(),
+            Self::VueNoVHtml(rule) => rule.types_info(),
+            Self::VueNoVText(rule) => rule.types_info(),
+            Self::VueNoVTextVHtmlOnComponent(rule) => rule.types_info(),
             Self::VueNoWatchAfterAwait(rule) => rule.types_info(),
+            Self::VueObjectShorthand(rule) => rule.types_info(),
+            Self::VueOneComponentPerFile(rule) => rule.types_info(),
+            Self::VueOrderInComponents(rule) => rule.types_info(),
+            Self::VuePreferDefineOptions(rule) => rule.types_info(),
             Self::VuePreferImportFromVue(rule) => rule.types_info(),
+            Self::VuePreferSingleEventPayload(rule) => rule.types_info(),
+            Self::VuePreferTemplate(rule) => rule.types_info(),
+            Self::VuePreferTrueAttributeShorthand(rule) => rule.types_info(),
+            Self::VuePreferUseTemplateRef(rule) => rule.types_info(),
+            Self::VuePreferVModel(rule) => rule.types_info(),
             Self::VuePropNameCasing(rule) => rule.types_info(),
+            Self::VueQuoteProps(rule) => rule.types_info(),
+            Self::VueRequireComponentIs(rule) => rule.types_info(),
             Self::VueRequireDefaultExport(rule) => rule.types_info(),
             Self::VueRequireDefaultProp(rule) => rule.types_info(),
             Self::VueRequireDirectExport(rule) => rule.types_info(),
+            Self::VueRequireExplicitEmits(rule) => rule.types_info(),
+            Self::VueRequireExplicitSlots(rule) => rule.types_info(),
+            Self::VueRequireMacroVariableName(rule) => rule.types_info(),
+            Self::VueRequirePropComment(rule) => rule.types_info(),
             Self::VueRequirePropTypeConstructor(rule) => rule.types_info(),
             Self::VueRequirePropTypes(rule) => rule.types_info(),
             Self::VueRequireRenderReturn(rule) => rule.types_info(),
             Self::VueRequireSlotsAsFunctions(rule) => rule.types_info(),
+            Self::VueRequireToggleInsideTransition(rule) => rule.types_info(),
+            Self::VueRequireTypedObjectProp(rule) => rule.types_info(),
             Self::VueRequireTypedRef(rule) => rule.types_info(),
             Self::VueRequireVForKey(rule) => rule.types_info(),
+            Self::VueRequireValidDefaultProp(rule) => rule.types_info(),
             Self::VueReturnInComputedProperty(rule) => rule.types_info(),
             Self::VueReturnInEmitsValidator(rule) => rule.types_info(),
+            Self::VueSlotNameCasing(rule) => rule.types_info(),
+            Self::VueSortKeys(rule) => rule.types_info(),
+            Self::VueThisInTemplate(rule) => rule.types_info(),
+            Self::VueUseVOnExact(rule) => rule.types_info(),
+            Self::VueVBindStyle(rule) => rule.types_info(),
+            Self::VueVIfElseKey(rule) => rule.types_info(),
+            Self::VueVOnEventHyphenation(rule) => rule.types_info(),
+            Self::VueVOnHandlerStyle(rule) => rule.types_info(),
+            Self::VueVOnStyle(rule) => rule.types_info(),
+            Self::VueVSlotStyle(rule) => rule.types_info(),
+            Self::VueValidAttributeName(rule) => rule.types_info(),
             Self::VueValidDefineEmits(rule) => rule.types_info(),
             Self::VueValidDefineOptions(rule) => rule.types_info(),
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
+            Self::VueValidTemplateRoot(rule) => rule.types_info(),
+            Self::VueValidVBind(rule) => rule.types_info(),
+            Self::VueValidVCloak(rule) => rule.types_info(),
+            Self::VueValidVElse(rule) => rule.types_info(),
+            Self::VueValidVElseIf(rule) => rule.types_info(),
+            Self::VueValidVFor(rule) => rule.types_info(),
+            Self::VueValidVHtml(rule) => rule.types_info(),
+            Self::VueValidVIf(rule) => rule.types_info(),
+            Self::VueValidVIs(rule) => rule.types_info(),
+            Self::VueValidVMemo(rule) => rule.types_info(),
+            Self::VueValidVModel(rule) => rule.types_info(),
+            Self::VueValidVOn(rule) => rule.types_info(),
+            Self::VueValidVOnce(rule) => rule.types_info(),
+            Self::VueValidVPre(rule) => rule.types_info(),
+            Self::VueValidVShow(rule) => rule.types_info(),
+            Self::VueValidVSlot(rule) => rule.types_info(),
+            Self::VueValidVText(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20272,53 +23033,196 @@ impl RuleEnum {
             Self::NodeNoProcessEnv(rule) => rule.run_info(),
             Self::NodeNoSync(rule) => rule.run_info(),
             Self::NodeNoTopLevelAwait(rule) => rule.run_info(),
+            Self::VueAttributeHyphenation(rule) => rule.run_info(),
+            Self::VueBlockLang(rule) => rule.run_info(),
+            Self::VueCamelcase(rule) => rule.run_info(),
             Self::VueComponentDefinitionNameCasing(rule) => rule.run_info(),
+            Self::VueComponentNameInTemplateCasing(rule) => rule.run_info(),
+            Self::VueComponentOptionsNameCasing(rule) => rule.run_info(),
+            Self::VueCustomEventNameCasing(rule) => rule.run_info(),
             Self::VueDefineEmitsDeclaration(rule) => rule.run_info(),
+            Self::VueDefineMacrosOrder(rule) => rule.run_info(),
             Self::VueDefinePropsDeclaration(rule) => rule.run_info(),
             Self::VueDefinePropsDestructuring(rule) => rule.run_info(),
+            Self::VueDotNotation(rule) => rule.run_info(),
+            Self::VueEnforceStyleAttribute(rule) => rule.run_info(),
+            Self::VueEqeqeq(rule) => rule.run_info(),
+            Self::VueHtmlButtonHasType(rule) => rule.run_info(),
+            Self::VueHtmlEndTags(rule) => rule.run_info(),
+            Self::VueHtmlQuotes(rule) => rule.run_info(),
+            Self::VueHtmlSelfClosing(rule) => rule.run_info(),
+            Self::VueJsxUsesVars(rule) => rule.run_info(),
+            Self::VueMaxLinesPerBlock(rule) => rule.run_info(),
             Self::VueMaxProps(rule) => rule.run_info(),
+            Self::VueMaxTemplateDepth(rule) => rule.run_info(),
+            Self::VueMultiWordComponentNames(rule) => rule.run_info(),
+            Self::VueMustacheInterpolationSpacing(rule) => rule.run_info(),
             Self::VueNextTickStyle(rule) => rule.run_info(),
             Self::VueNoArrowFunctionsInWatch(rule) => rule.run_info(),
             Self::VueNoAsyncInComputedProperties(rule) => rule.run_info(),
+            Self::VueNoBareStringsInTemplate(rule) => rule.run_info(),
+            Self::VueNoBooleanDefault(rule) => rule.run_info(),
+            Self::VueNoChildContent(rule) => rule.run_info(),
             Self::VueNoComputedPropertiesInData(rule) => rule.run_info(),
+            Self::VueNoConsole(rule) => rule.run_info(),
+            Self::VueNoConstantCondition(rule) => rule.run_info(),
+            Self::VueNoContentOutsideBlock(rule) => rule.run_info(),
+            Self::VueNoDefineModelDefault(rule) => rule.run_info(),
             Self::VueNoDeprecatedDataObjectDeclaration(rule) => rule.run_info(),
             Self::VueNoDeprecatedDeleteSet(rule) => rule.run_info(),
             Self::VueNoDeprecatedDestroyedLifecycle(rule) => rule.run_info(),
+            Self::VueNoDeprecatedDollarListenersApi(rule) => rule.run_info(),
+            Self::VueNoDeprecatedDollarScopedslotsApi(rule) => rule.run_info(),
             Self::VueNoDeprecatedEventsApi(rule) => rule.run_info(),
+            Self::VueNoDeprecatedFilter(rule) => rule.run_info(),
+            Self::VueNoDeprecatedFunctionalTemplate(rule) => rule.run_info(),
+            Self::VueNoDeprecatedHtmlElementIs(rule) => rule.run_info(),
+            Self::VueNoDeprecatedInlineTemplate(rule) => rule.run_info(),
             Self::VueNoDeprecatedModelDefinition(rule) => rule.run_info(),
             Self::VueNoDeprecatedPropsDefaultThis(rule) => rule.run_info(),
+            Self::VueNoDeprecatedRouterLinkTagProp(rule) => rule.run_info(),
+            Self::VueNoDeprecatedScopeAttribute(rule) => rule.run_info(),
+            Self::VueNoDeprecatedSlotAttribute(rule) => rule.run_info(),
+            Self::VueNoDeprecatedSlotScopeAttribute(rule) => rule.run_info(),
+            Self::VueNoDeprecatedVBindSync(rule) => rule.run_info(),
+            Self::VueNoDeprecatedVIs(rule) => rule.run_info(),
+            Self::VueNoDeprecatedVOnNativeModifier(rule) => rule.run_info(),
+            Self::VueNoDeprecatedVOnNumberModifiers(rule) => rule.run_info(),
             Self::VueNoDeprecatedVueConfigKeycodes(rule) => rule.run_info(),
             Self::VueNoDupeKeys(rule) => rule.run_info(),
+            Self::VueNoDupeVElseIf(rule) => rule.run_info(),
+            Self::VueNoDuplicateAttrInheritance(rule) => rule.run_info(),
+            Self::VueNoDuplicateAttributes(rule) => rule.run_info(),
+            Self::VueNoEmptyComponentBlock(rule) => rule.run_info(),
+            Self::VueNoEmptyPattern(rule) => rule.run_info(),
             Self::VueNoExportInScriptSetup(rule) => rule.run_info(),
             Self::VueNoExposeAfterAwait(rule) => rule.run_info(),
+            Self::VueNoImplicitCoercion(rule) => rule.run_info(),
             Self::VueNoImportCompilerMacros(rule) => rule.run_info(),
+            Self::VueNoIrregularWhitespace(rule) => rule.run_info(),
             Self::VueNoLifecycleAfterAwait(rule) => rule.run_info(),
+            Self::VueNoLiteralsInTemplate(rule) => rule.run_info(),
+            Self::VueNoLoneTemplate(rule) => rule.run_info(),
+            Self::VueNoLossOfPrecision(rule) => rule.run_info(),
+            Self::VueNoMultiSpaces(rule) => rule.run_info(),
+            Self::VueNoMultipleObjectsInClass(rule) => rule.run_info(),
             Self::VueNoMultipleSlotArgs(rule) => rule.run_info(),
+            Self::VueNoMultipleTemplateRoot(rule) => rule.run_info(),
+            Self::VueNoMutatingProps(rule) => rule.run_info(),
+            Self::VueNoNegatedCondition(rule) => rule.run_info(),
+            Self::VueNoNegatedVIfCondition(rule) => rule.run_info(),
+            Self::VueNoPotentialComponentOptionTypo(rule) => rule.run_info(),
+            Self::VueNoPropsShadow(rule) => rule.run_info(),
+            Self::VueNoRefAsOperand(rule) => rule.run_info(),
             Self::VueNoRequiredPropWithDefault(rule) => rule.run_info(),
             Self::VueNoReservedComponentNames(rule) => rule.run_info(),
             Self::VueNoReservedKeys(rule) => rule.run_info(),
             Self::VueNoReservedProps(rule) => rule.run_info(),
+            Self::VueNoRestrictedBlock(rule) => rule.run_info(),
+            Self::VueNoRestrictedCallAfterAwait(rule) => rule.run_info(),
+            Self::VueNoRestrictedClass(rule) => rule.run_info(),
+            Self::VueNoRestrictedComponentNames(rule) => rule.run_info(),
+            Self::VueNoRestrictedComponentOptions(rule) => rule.run_info(),
+            Self::VueNoRestrictedCustomEvent(rule) => rule.run_info(),
+            Self::VueNoRestrictedHtmlElements(rule) => rule.run_info(),
+            Self::VueNoRestrictedProps(rule) => rule.run_info(),
+            Self::VueNoRestrictedStaticAttribute(rule) => rule.run_info(),
+            Self::VueNoRestrictedSyntax(rule) => rule.run_info(),
+            Self::VueNoRestrictedVBind(rule) => rule.run_info(),
+            Self::VueNoRestrictedVOn(rule) => rule.run_info(),
+            Self::VueNoRootVIf(rule) => rule.run_info(),
+            Self::VueNoShadowNativeEvents(rule) => rule.run_info(),
             Self::VueNoSharedComponentData(rule) => rule.run_info(),
             Self::VueNoSideEffectsInComputedProperties(rule) => rule.run_info(),
+            Self::VueNoSparseArrays(rule) => rule.run_info(),
+            Self::VueNoStaticInlineStyles(rule) => rule.run_info(),
+            Self::VueNoTemplateKey(rule) => rule.run_info(),
+            Self::VueNoTemplateShadow(rule) => rule.run_info(),
+            Self::VueNoTemplateTargetBlank(rule) => rule.run_info(),
+            Self::VueNoTextareaMustache(rule) => rule.run_info(),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.run_info(),
+            Self::VueNoUnsupportedFeatures(rule) => rule.run_info(),
+            Self::VueNoUnusedComponents(rule) => rule.run_info(),
+            Self::VueNoUnusedEmitDeclarations(rule) => rule.run_info(),
+            Self::VueNoUnusedProperties(rule) => rule.run_info(),
+            Self::VueNoUnusedRefs(rule) => rule.run_info(),
+            Self::VueNoUnusedVars(rule) => rule.run_info(),
+            Self::VueNoUseComputedPropertyLikeMethod(rule) => rule.run_info(),
+            Self::VueNoUseVElseWithVFor(rule) => rule.run_info(),
+            Self::VueNoUseVIfWithVFor(rule) => rule.run_info(),
+            Self::VueNoUselessConcat(rule) => rule.run_info(),
+            Self::VueNoUselessMustaches(rule) => rule.run_info(),
+            Self::VueNoUselessTemplateAttributes(rule) => rule.run_info(),
+            Self::VueNoUselessVBind(rule) => rule.run_info(),
+            Self::VueNoVForTemplateKey(rule) => rule.run_info(),
+            Self::VueNoVForTemplateKeyOnChild(rule) => rule.run_info(),
+            Self::VueNoVHtml(rule) => rule.run_info(),
+            Self::VueNoVText(rule) => rule.run_info(),
+            Self::VueNoVTextVHtmlOnComponent(rule) => rule.run_info(),
             Self::VueNoWatchAfterAwait(rule) => rule.run_info(),
+            Self::VueObjectShorthand(rule) => rule.run_info(),
+            Self::VueOneComponentPerFile(rule) => rule.run_info(),
+            Self::VueOrderInComponents(rule) => rule.run_info(),
+            Self::VuePreferDefineOptions(rule) => rule.run_info(),
             Self::VuePreferImportFromVue(rule) => rule.run_info(),
+            Self::VuePreferSingleEventPayload(rule) => rule.run_info(),
+            Self::VuePreferTemplate(rule) => rule.run_info(),
+            Self::VuePreferTrueAttributeShorthand(rule) => rule.run_info(),
+            Self::VuePreferUseTemplateRef(rule) => rule.run_info(),
+            Self::VuePreferVModel(rule) => rule.run_info(),
             Self::VuePropNameCasing(rule) => rule.run_info(),
+            Self::VueQuoteProps(rule) => rule.run_info(),
+            Self::VueRequireComponentIs(rule) => rule.run_info(),
             Self::VueRequireDefaultExport(rule) => rule.run_info(),
             Self::VueRequireDefaultProp(rule) => rule.run_info(),
             Self::VueRequireDirectExport(rule) => rule.run_info(),
+            Self::VueRequireExplicitEmits(rule) => rule.run_info(),
+            Self::VueRequireExplicitSlots(rule) => rule.run_info(),
+            Self::VueRequireMacroVariableName(rule) => rule.run_info(),
+            Self::VueRequirePropComment(rule) => rule.run_info(),
             Self::VueRequirePropTypeConstructor(rule) => rule.run_info(),
             Self::VueRequirePropTypes(rule) => rule.run_info(),
             Self::VueRequireRenderReturn(rule) => rule.run_info(),
             Self::VueRequireSlotsAsFunctions(rule) => rule.run_info(),
+            Self::VueRequireToggleInsideTransition(rule) => rule.run_info(),
+            Self::VueRequireTypedObjectProp(rule) => rule.run_info(),
             Self::VueRequireTypedRef(rule) => rule.run_info(),
             Self::VueRequireVForKey(rule) => rule.run_info(),
+            Self::VueRequireValidDefaultProp(rule) => rule.run_info(),
             Self::VueReturnInComputedProperty(rule) => rule.run_info(),
             Self::VueReturnInEmitsValidator(rule) => rule.run_info(),
+            Self::VueSlotNameCasing(rule) => rule.run_info(),
+            Self::VueSortKeys(rule) => rule.run_info(),
+            Self::VueThisInTemplate(rule) => rule.run_info(),
+            Self::VueUseVOnExact(rule) => rule.run_info(),
+            Self::VueVBindStyle(rule) => rule.run_info(),
+            Self::VueVIfElseKey(rule) => rule.run_info(),
+            Self::VueVOnEventHyphenation(rule) => rule.run_info(),
+            Self::VueVOnHandlerStyle(rule) => rule.run_info(),
+            Self::VueVOnStyle(rule) => rule.run_info(),
+            Self::VueVSlotStyle(rule) => rule.run_info(),
+            Self::VueValidAttributeName(rule) => rule.run_info(),
             Self::VueValidDefineEmits(rule) => rule.run_info(),
             Self::VueValidDefineOptions(rule) => rule.run_info(),
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
+            Self::VueValidTemplateRoot(rule) => rule.run_info(),
+            Self::VueValidVBind(rule) => rule.run_info(),
+            Self::VueValidVCloak(rule) => rule.run_info(),
+            Self::VueValidVElse(rule) => rule.run_info(),
+            Self::VueValidVElseIf(rule) => rule.run_info(),
+            Self::VueValidVFor(rule) => rule.run_info(),
+            Self::VueValidVHtml(rule) => rule.run_info(),
+            Self::VueValidVIf(rule) => rule.run_info(),
+            Self::VueValidVIs(rule) => rule.run_info(),
+            Self::VueValidVMemo(rule) => rule.run_info(),
+            Self::VueValidVModel(rule) => rule.run_info(),
+            Self::VueValidVOn(rule) => rule.run_info(),
+            Self::VueValidVOnce(rule) => rule.run_info(),
+            Self::VueValidVPre(rule) => rule.run_info(),
+            Self::VueValidVShow(rule) => rule.run_info(),
+            Self::VueValidVSlot(rule) => rule.run_info(),
+            Self::VueValidVText(rule) => rule.run_info(),
         }
     }
 }
@@ -21306,56 +24210,201 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::NodeNoProcessEnv(NodeNoProcessEnv::default()),
         RuleEnum::NodeNoSync(NodeNoSync::default()),
         RuleEnum::NodeNoTopLevelAwait(NodeNoTopLevelAwait::default()),
+        RuleEnum::VueAttributeHyphenation(VueAttributeHyphenation::default()),
+        RuleEnum::VueBlockLang(VueBlockLang::default()),
+        RuleEnum::VueCamelcase(VueCamelcase::default()),
         RuleEnum::VueComponentDefinitionNameCasing(VueComponentDefinitionNameCasing::default()),
+        RuleEnum::VueComponentNameInTemplateCasing(VueComponentNameInTemplateCasing::default()),
+        RuleEnum::VueComponentOptionsNameCasing(VueComponentOptionsNameCasing::default()),
+        RuleEnum::VueCustomEventNameCasing(VueCustomEventNameCasing::default()),
         RuleEnum::VueDefineEmitsDeclaration(VueDefineEmitsDeclaration::default()),
+        RuleEnum::VueDefineMacrosOrder(VueDefineMacrosOrder::default()),
         RuleEnum::VueDefinePropsDeclaration(VueDefinePropsDeclaration::default()),
         RuleEnum::VueDefinePropsDestructuring(VueDefinePropsDestructuring::default()),
+        RuleEnum::VueDotNotation(VueDotNotation::default()),
+        RuleEnum::VueEnforceStyleAttribute(VueEnforceStyleAttribute::default()),
+        RuleEnum::VueEqeqeq(VueEqeqeq::default()),
+        RuleEnum::VueHtmlButtonHasType(VueHtmlButtonHasType::default()),
+        RuleEnum::VueHtmlEndTags(VueHtmlEndTags::default()),
+        RuleEnum::VueHtmlQuotes(VueHtmlQuotes::default()),
+        RuleEnum::VueHtmlSelfClosing(VueHtmlSelfClosing::default()),
+        RuleEnum::VueJsxUsesVars(VueJsxUsesVars::default()),
+        RuleEnum::VueMaxLinesPerBlock(VueMaxLinesPerBlock::default()),
         RuleEnum::VueMaxProps(VueMaxProps::default()),
+        RuleEnum::VueMaxTemplateDepth(VueMaxTemplateDepth::default()),
+        RuleEnum::VueMultiWordComponentNames(VueMultiWordComponentNames::default()),
+        RuleEnum::VueMustacheInterpolationSpacing(VueMustacheInterpolationSpacing::default()),
         RuleEnum::VueNextTickStyle(VueNextTickStyle::default()),
         RuleEnum::VueNoArrowFunctionsInWatch(VueNoArrowFunctionsInWatch::default()),
         RuleEnum::VueNoAsyncInComputedProperties(VueNoAsyncInComputedProperties::default()),
+        RuleEnum::VueNoBareStringsInTemplate(VueNoBareStringsInTemplate::default()),
+        RuleEnum::VueNoBooleanDefault(VueNoBooleanDefault::default()),
+        RuleEnum::VueNoChildContent(VueNoChildContent::default()),
         RuleEnum::VueNoComputedPropertiesInData(VueNoComputedPropertiesInData::default()),
+        RuleEnum::VueNoConsole(VueNoConsole::default()),
+        RuleEnum::VueNoConstantCondition(VueNoConstantCondition::default()),
+        RuleEnum::VueNoContentOutsideBlock(VueNoContentOutsideBlock::default()),
+        RuleEnum::VueNoDefineModelDefault(VueNoDefineModelDefault::default()),
         RuleEnum::VueNoDeprecatedDataObjectDeclaration(
             VueNoDeprecatedDataObjectDeclaration::default(),
         ),
         RuleEnum::VueNoDeprecatedDeleteSet(VueNoDeprecatedDeleteSet::default()),
         RuleEnum::VueNoDeprecatedDestroyedLifecycle(VueNoDeprecatedDestroyedLifecycle::default()),
+        RuleEnum::VueNoDeprecatedDollarListenersApi(VueNoDeprecatedDollarListenersApi::default()),
+        RuleEnum::VueNoDeprecatedDollarScopedslotsApi(
+            VueNoDeprecatedDollarScopedslotsApi::default(),
+        ),
         RuleEnum::VueNoDeprecatedEventsApi(VueNoDeprecatedEventsApi::default()),
+        RuleEnum::VueNoDeprecatedFilter(VueNoDeprecatedFilter::default()),
+        RuleEnum::VueNoDeprecatedFunctionalTemplate(VueNoDeprecatedFunctionalTemplate::default()),
+        RuleEnum::VueNoDeprecatedHtmlElementIs(VueNoDeprecatedHtmlElementIs::default()),
+        RuleEnum::VueNoDeprecatedInlineTemplate(VueNoDeprecatedInlineTemplate::default()),
         RuleEnum::VueNoDeprecatedModelDefinition(VueNoDeprecatedModelDefinition::default()),
         RuleEnum::VueNoDeprecatedPropsDefaultThis(VueNoDeprecatedPropsDefaultThis::default()),
+        RuleEnum::VueNoDeprecatedRouterLinkTagProp(VueNoDeprecatedRouterLinkTagProp::default()),
+        RuleEnum::VueNoDeprecatedScopeAttribute(VueNoDeprecatedScopeAttribute::default()),
+        RuleEnum::VueNoDeprecatedSlotAttribute(VueNoDeprecatedSlotAttribute::default()),
+        RuleEnum::VueNoDeprecatedSlotScopeAttribute(VueNoDeprecatedSlotScopeAttribute::default()),
+        RuleEnum::VueNoDeprecatedVBindSync(VueNoDeprecatedVBindSync::default()),
+        RuleEnum::VueNoDeprecatedVIs(VueNoDeprecatedVIs::default()),
+        RuleEnum::VueNoDeprecatedVOnNativeModifier(VueNoDeprecatedVOnNativeModifier::default()),
+        RuleEnum::VueNoDeprecatedVOnNumberModifiers(VueNoDeprecatedVOnNumberModifiers::default()),
         RuleEnum::VueNoDeprecatedVueConfigKeycodes(VueNoDeprecatedVueConfigKeycodes::default()),
         RuleEnum::VueNoDupeKeys(VueNoDupeKeys::default()),
+        RuleEnum::VueNoDupeVElseIf(VueNoDupeVElseIf::default()),
+        RuleEnum::VueNoDuplicateAttrInheritance(VueNoDuplicateAttrInheritance::default()),
+        RuleEnum::VueNoDuplicateAttributes(VueNoDuplicateAttributes::default()),
+        RuleEnum::VueNoEmptyComponentBlock(VueNoEmptyComponentBlock::default()),
+        RuleEnum::VueNoEmptyPattern(VueNoEmptyPattern::default()),
         RuleEnum::VueNoExportInScriptSetup(VueNoExportInScriptSetup::default()),
         RuleEnum::VueNoExposeAfterAwait(VueNoExposeAfterAwait::default()),
+        RuleEnum::VueNoImplicitCoercion(VueNoImplicitCoercion::default()),
         RuleEnum::VueNoImportCompilerMacros(VueNoImportCompilerMacros::default()),
+        RuleEnum::VueNoIrregularWhitespace(VueNoIrregularWhitespace::default()),
         RuleEnum::VueNoLifecycleAfterAwait(VueNoLifecycleAfterAwait::default()),
+        RuleEnum::VueNoLiteralsInTemplate(VueNoLiteralsInTemplate::default()),
+        RuleEnum::VueNoLoneTemplate(VueNoLoneTemplate::default()),
+        RuleEnum::VueNoLossOfPrecision(VueNoLossOfPrecision::default()),
+        RuleEnum::VueNoMultiSpaces(VueNoMultiSpaces::default()),
+        RuleEnum::VueNoMultipleObjectsInClass(VueNoMultipleObjectsInClass::default()),
         RuleEnum::VueNoMultipleSlotArgs(VueNoMultipleSlotArgs::default()),
+        RuleEnum::VueNoMultipleTemplateRoot(VueNoMultipleTemplateRoot::default()),
+        RuleEnum::VueNoMutatingProps(VueNoMutatingProps::default()),
+        RuleEnum::VueNoNegatedCondition(VueNoNegatedCondition::default()),
+        RuleEnum::VueNoNegatedVIfCondition(VueNoNegatedVIfCondition::default()),
+        RuleEnum::VueNoPotentialComponentOptionTypo(VueNoPotentialComponentOptionTypo::default()),
+        RuleEnum::VueNoPropsShadow(VueNoPropsShadow::default()),
+        RuleEnum::VueNoRefAsOperand(VueNoRefAsOperand::default()),
         RuleEnum::VueNoRequiredPropWithDefault(VueNoRequiredPropWithDefault::default()),
         RuleEnum::VueNoReservedComponentNames(VueNoReservedComponentNames::default()),
         RuleEnum::VueNoReservedKeys(VueNoReservedKeys::default()),
         RuleEnum::VueNoReservedProps(VueNoReservedProps::default()),
+        RuleEnum::VueNoRestrictedBlock(VueNoRestrictedBlock::default()),
+        RuleEnum::VueNoRestrictedCallAfterAwait(VueNoRestrictedCallAfterAwait::default()),
+        RuleEnum::VueNoRestrictedClass(VueNoRestrictedClass::default()),
+        RuleEnum::VueNoRestrictedComponentNames(VueNoRestrictedComponentNames::default()),
+        RuleEnum::VueNoRestrictedComponentOptions(VueNoRestrictedComponentOptions::default()),
+        RuleEnum::VueNoRestrictedCustomEvent(VueNoRestrictedCustomEvent::default()),
+        RuleEnum::VueNoRestrictedHtmlElements(VueNoRestrictedHtmlElements::default()),
+        RuleEnum::VueNoRestrictedProps(VueNoRestrictedProps::default()),
+        RuleEnum::VueNoRestrictedStaticAttribute(VueNoRestrictedStaticAttribute::default()),
+        RuleEnum::VueNoRestrictedSyntax(VueNoRestrictedSyntax::default()),
+        RuleEnum::VueNoRestrictedVBind(VueNoRestrictedVBind::default()),
+        RuleEnum::VueNoRestrictedVOn(VueNoRestrictedVOn::default()),
+        RuleEnum::VueNoRootVIf(VueNoRootVIf::default()),
+        RuleEnum::VueNoShadowNativeEvents(VueNoShadowNativeEvents::default()),
         RuleEnum::VueNoSharedComponentData(VueNoSharedComponentData::default()),
         RuleEnum::VueNoSideEffectsInComputedProperties(
             VueNoSideEffectsInComputedProperties::default(),
         ),
+        RuleEnum::VueNoSparseArrays(VueNoSparseArrays::default()),
+        RuleEnum::VueNoStaticInlineStyles(VueNoStaticInlineStyles::default()),
+        RuleEnum::VueNoTemplateKey(VueNoTemplateKey::default()),
+        RuleEnum::VueNoTemplateShadow(VueNoTemplateShadow::default()),
+        RuleEnum::VueNoTemplateTargetBlank(VueNoTemplateTargetBlank::default()),
+        RuleEnum::VueNoTextareaMustache(VueNoTextareaMustache::default()),
         RuleEnum::VueNoThisInBeforeRouteEnter(VueNoThisInBeforeRouteEnter::default()),
+        RuleEnum::VueNoUnsupportedFeatures(VueNoUnsupportedFeatures::default()),
+        RuleEnum::VueNoUnusedComponents(VueNoUnusedComponents::default()),
+        RuleEnum::VueNoUnusedEmitDeclarations(VueNoUnusedEmitDeclarations::default()),
+        RuleEnum::VueNoUnusedProperties(VueNoUnusedProperties::default()),
+        RuleEnum::VueNoUnusedRefs(VueNoUnusedRefs::default()),
+        RuleEnum::VueNoUnusedVars(VueNoUnusedVars::default()),
+        RuleEnum::VueNoUseComputedPropertyLikeMethod(VueNoUseComputedPropertyLikeMethod::default()),
+        RuleEnum::VueNoUseVElseWithVFor(VueNoUseVElseWithVFor::default()),
+        RuleEnum::VueNoUseVIfWithVFor(VueNoUseVIfWithVFor::default()),
+        RuleEnum::VueNoUselessConcat(VueNoUselessConcat::default()),
+        RuleEnum::VueNoUselessMustaches(VueNoUselessMustaches::default()),
+        RuleEnum::VueNoUselessTemplateAttributes(VueNoUselessTemplateAttributes::default()),
+        RuleEnum::VueNoUselessVBind(VueNoUselessVBind::default()),
+        RuleEnum::VueNoVForTemplateKey(VueNoVForTemplateKey::default()),
+        RuleEnum::VueNoVForTemplateKeyOnChild(VueNoVForTemplateKeyOnChild::default()),
+        RuleEnum::VueNoVHtml(VueNoVHtml::default()),
+        RuleEnum::VueNoVText(VueNoVText::default()),
+        RuleEnum::VueNoVTextVHtmlOnComponent(VueNoVTextVHtmlOnComponent::default()),
         RuleEnum::VueNoWatchAfterAwait(VueNoWatchAfterAwait::default()),
+        RuleEnum::VueObjectShorthand(VueObjectShorthand::default()),
+        RuleEnum::VueOneComponentPerFile(VueOneComponentPerFile::default()),
+        RuleEnum::VueOrderInComponents(VueOrderInComponents::default()),
+        RuleEnum::VuePreferDefineOptions(VuePreferDefineOptions::default()),
         RuleEnum::VuePreferImportFromVue(VuePreferImportFromVue::default()),
+        RuleEnum::VuePreferSingleEventPayload(VuePreferSingleEventPayload::default()),
+        RuleEnum::VuePreferTemplate(VuePreferTemplate::default()),
+        RuleEnum::VuePreferTrueAttributeShorthand(VuePreferTrueAttributeShorthand::default()),
+        RuleEnum::VuePreferUseTemplateRef(VuePreferUseTemplateRef::default()),
+        RuleEnum::VuePreferVModel(VuePreferVModel::default()),
         RuleEnum::VuePropNameCasing(VuePropNameCasing::default()),
+        RuleEnum::VueQuoteProps(VueQuoteProps::default()),
+        RuleEnum::VueRequireComponentIs(VueRequireComponentIs::default()),
         RuleEnum::VueRequireDefaultExport(VueRequireDefaultExport::default()),
         RuleEnum::VueRequireDefaultProp(VueRequireDefaultProp::default()),
         RuleEnum::VueRequireDirectExport(VueRequireDirectExport::default()),
+        RuleEnum::VueRequireExplicitEmits(VueRequireExplicitEmits::default()),
+        RuleEnum::VueRequireExplicitSlots(VueRequireExplicitSlots::default()),
+        RuleEnum::VueRequireMacroVariableName(VueRequireMacroVariableName::default()),
+        RuleEnum::VueRequirePropComment(VueRequirePropComment::default()),
         RuleEnum::VueRequirePropTypeConstructor(VueRequirePropTypeConstructor::default()),
         RuleEnum::VueRequirePropTypes(VueRequirePropTypes::default()),
         RuleEnum::VueRequireRenderReturn(VueRequireRenderReturn::default()),
         RuleEnum::VueRequireSlotsAsFunctions(VueRequireSlotsAsFunctions::default()),
+        RuleEnum::VueRequireToggleInsideTransition(VueRequireToggleInsideTransition::default()),
+        RuleEnum::VueRequireTypedObjectProp(VueRequireTypedObjectProp::default()),
         RuleEnum::VueRequireTypedRef(VueRequireTypedRef::default()),
         RuleEnum::VueRequireVForKey(VueRequireVForKey::default()),
+        RuleEnum::VueRequireValidDefaultProp(VueRequireValidDefaultProp::default()),
         RuleEnum::VueReturnInComputedProperty(VueReturnInComputedProperty::default()),
         RuleEnum::VueReturnInEmitsValidator(VueReturnInEmitsValidator::default()),
+        RuleEnum::VueSlotNameCasing(VueSlotNameCasing::default()),
+        RuleEnum::VueSortKeys(VueSortKeys::default()),
+        RuleEnum::VueThisInTemplate(VueThisInTemplate::default()),
+        RuleEnum::VueUseVOnExact(VueUseVOnExact::default()),
+        RuleEnum::VueVBindStyle(VueVBindStyle::default()),
+        RuleEnum::VueVIfElseKey(VueVIfElseKey::default()),
+        RuleEnum::VueVOnEventHyphenation(VueVOnEventHyphenation::default()),
+        RuleEnum::VueVOnHandlerStyle(VueVOnHandlerStyle::default()),
+        RuleEnum::VueVOnStyle(VueVOnStyle::default()),
+        RuleEnum::VueVSlotStyle(VueVSlotStyle::default()),
+        RuleEnum::VueValidAttributeName(VueValidAttributeName::default()),
         RuleEnum::VueValidDefineEmits(VueValidDefineEmits::default()),
         RuleEnum::VueValidDefineOptions(VueValidDefineOptions::default()),
         RuleEnum::VueValidDefineProps(VueValidDefineProps::default()),
         RuleEnum::VueValidNextTick(VueValidNextTick::default()),
+        RuleEnum::VueValidTemplateRoot(VueValidTemplateRoot::default()),
+        RuleEnum::VueValidVBind(VueValidVBind::default()),
+        RuleEnum::VueValidVCloak(VueValidVCloak::default()),
+        RuleEnum::VueValidVElse(VueValidVElse::default()),
+        RuleEnum::VueValidVElseIf(VueValidVElseIf::default()),
+        RuleEnum::VueValidVFor(VueValidVFor::default()),
+        RuleEnum::VueValidVHtml(VueValidVHtml::default()),
+        RuleEnum::VueValidVIf(VueValidVIf::default()),
+        RuleEnum::VueValidVIs(VueValidVIs::default()),
+        RuleEnum::VueValidVMemo(VueValidVMemo::default()),
+        RuleEnum::VueValidVModel(VueValidVModel::default()),
+        RuleEnum::VueValidVOn(VueValidVOn::default()),
+        RuleEnum::VueValidVOnce(VueValidVOnce::default()),
+        RuleEnum::VueValidVPre(VueValidVPre::default()),
+        RuleEnum::VueValidVShow(VueValidVShow::default()),
+        RuleEnum::VueValidVSlot(VueValidVSlot::default()),
+        RuleEnum::VueValidVText(VueValidVText::default()),
     ]
 });

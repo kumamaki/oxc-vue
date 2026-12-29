@@ -9,6 +9,15 @@ pub struct Finding {
     pub message: String,
     pub start: u32,
     pub end: u32,
+    /// Replacements which together fix the report. Empty if Vize has no fix for it.
+    pub edits: Vec<Edit>,
+}
+
+#[derive(Debug)]
+pub struct Edit {
+    pub start: u32,
+    pub end: u32,
+    pub text: String,
 }
 
 pub struct VueLinter {
@@ -36,6 +45,16 @@ impl VueLinter {
                 message: diagnostic.message.to_string(),
                 start: diagnostic.start,
                 end: diagnostic.end,
+                edits: diagnostic.fix.map_or_else(Vec::new, |fix| {
+                    fix.edits
+                        .into_iter()
+                        .map(|edit| Edit {
+                            start: edit.start,
+                            end: edit.end,
+                            text: edit.new_text.to_string(),
+                        })
+                        .collect()
+                }),
             })
             .collect()
     }

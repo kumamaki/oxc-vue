@@ -8,8 +8,8 @@
   ],
   "categories": { "correctness": "off" },
   "rules": {
-    // No native rule has this name. The error suggests `vuejs/no-v-html`.
-    "vue/no-v-html": "error",
+    // No native rule has this name. The error suggests `vuejs/my-team-rule`.
+    "vue/my-team-rule": "error",
     // No plugin is named `foo`. The error suggests `foojs/rule`.
     "foo/rule": "error",
     // No hint, because the JS plugin has no rule with this name

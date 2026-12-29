@@ -3,7 +3,7 @@ import type { Plugin } from "#oxlint/plugins";
 const plugin: Plugin = {
   meta: { name: "eslint-plugin-vue" },
   rules: {
-    "no-v-html": {
+    "my-team-rule": {
       create() {
         return {};
       },

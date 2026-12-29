@@ -76,6 +76,7 @@ pub mod table;
 mod generated {
     mod rule_runner_impls;
     pub mod rules_enum;
+    pub mod vue_template_rules;
 }
 
 #[cfg(test)]
@@ -595,7 +596,7 @@ impl Linter {
         }
         if let Some(source_text) = source_text {
             ctx_host.add_language_file_diagnostics(
-                vue_template::lint(path, source_text, &rules),
+                vue_template::lint(path, source_text, &rules, self.options.fix),
                 markup_directives.as_ref(),
             );
         }
@@ -693,7 +694,7 @@ impl Linter {
             &config,
             rule_timing_store,
         );
-        let vue_reports = vue_template::lint(path, source_text, &rules);
+        let vue_reports = vue_template::lint(path, source_text, &rules, self.options.fix);
         if language_file.is_none() && error.is_none() && vue_reports.is_empty() {
             return None;
         }
