@@ -1,6 +1,7 @@
 // Declares in `oxc_linter` every `eslint-plugin-vue` rule which Vize implements and OXC does not.
 // Usage, from the repository root: node crates/oxc_vue/generate_rules.mjs <directory with eslint-plugin-vue installed>
 // then `cargo lintgen`.
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -116,4 +117,5 @@ writeFileSync(
   ),
 );
 
+execFileSync("cargo", ["fmt", "-p", "oxc_linter"], { stdio: "inherit" });
 console.log(`${table.length} rules`);
