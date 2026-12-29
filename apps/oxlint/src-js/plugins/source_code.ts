@@ -216,8 +216,9 @@ export function fileIsTs(): boolean {
 // 2. Property accesses don't need to go up prototype chain, as they would for instances of a class.
 // 3. No need for private properties, which are somewhat expensive to access - use top-level variables instead.
 //
-// Freeze the object to prevent user mutating it.
-export const SOURCE_CODE = Object.freeze({
+// Members are on a frozen prototype, which prevents user mutating them. As own properties of a frozen
+// object, a `Proxy` could not return bound methods, which plugins using `eslint-compat-utils` do.
+const SOURCE_CODE_MEMBERS = Object.freeze({
   /**
    * Source text.
    */
@@ -390,5 +391,9 @@ export const SOURCE_CODE = Object.freeze({
   // Directive methods
   getDisableDirectives: directiveMethods.getDisableDirectives,
 });
+
+export const SOURCE_CODE: typeof SOURCE_CODE_MEMBERS = Object.freeze(
+  Object.create(SOURCE_CODE_MEMBERS),
+);
 
 export type SourceCode = typeof SOURCE_CODE;

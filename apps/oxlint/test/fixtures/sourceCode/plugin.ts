@@ -14,6 +14,15 @@ const SPAN: Node = {
   },
 };
 
+// `eslint-compat-utils` wraps `context.sourceCode` like this, to bind its methods
+const bindMethods = <T extends object>(target: T): T =>
+  new Proxy(target, {
+    get(object, key) {
+      const value = Reflect.get(object, key);
+      return typeof value === "function" ? value.bind(object) : value;
+    },
+  });
+
 const createRule: Rule = {
   create(context) {
     const { sourceCode } = context;
@@ -24,6 +33,7 @@ const createRule: Rule = {
 
     assert(context.getSourceCode() === sourceCode);
     assert(sourceCode.getLines() === lines);
+    assert(bindMethods(sourceCode).getLines() === lines);
 
     let locs = "";
     for (let offset = 0; offset <= text.length; offset++) {

@@ -41,6 +41,7 @@ const fileInfo: Rule = {
           message: [
             `ast: ${sourceCode.ast === node}`,
             `text: ${sourceCode.text.length === node.range[1]}`,
+            `bound: ${bindMethods(sourceCode).getText() === sourceCode.text}`,
             `services: ${JSON.stringify(sourceCode.parserServices)}`,
             `parserOptions: ${JSON.stringify(languageOptions.parserOptions)}`,
             `sourceType: ${languageOptions.sourceType}`,
@@ -51,6 +52,15 @@ const fileInfo: Rule = {
     };
   },
 };
+
+// `eslint-compat-utils` wraps `context.sourceCode` like this, to bind its methods
+const bindMethods = <T extends object>(target: T): T =>
+  new Proxy(target, {
+    get(object, key) {
+      const value = Reflect.get(object, key);
+      return typeof value === "function" ? value.bind(object) : value;
+    },
+  });
 
 const filenames = new WeakMap<object, string>();
 

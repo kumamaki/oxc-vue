@@ -671,7 +671,8 @@ function isGlobalReference(node: LanguageNode): boolean {
 
 // `SourceCode` object for files that a language plugin parsed.
 // Only one file is linted at a time, so this single object is reused.
-export const LANGUAGE_SOURCE_CODE = Object.freeze({
+// Members are on a prototype for the same reason as `SOURCE_CODE`'s.
+const LANGUAGE_SOURCE_CODE_MEMBERS = Object.freeze({
   get text(): string {
     return getText();
   },
@@ -773,5 +774,9 @@ export const LANGUAGE_SOURCE_CODE = Object.freeze({
   isSpaceBetween,
   isSpaceBetweenTokens: isSpaceBetween,
 });
+
+export const LANGUAGE_SOURCE_CODE: typeof LANGUAGE_SOURCE_CODE_MEMBERS = Object.freeze(
+  Object.create(LANGUAGE_SOURCE_CODE_MEMBERS),
+);
 
 export type LanguageSourceCode = typeof LANGUAGE_SOURCE_CODE;

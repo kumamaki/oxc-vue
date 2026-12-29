@@ -3,8 +3,9 @@
 
 # stdout
 ```
-  ! markup-rules(file-info): ast: true; text: true; services: {"kind":"markup","options":{"flag":true}}; parserOptions: {"flag":true}; sourceType: module; events: enter Program, enter Element p
-  | (parent Program), exit Element p, enter Element bad (parent Program), exit Element bad, enter Element bad (parent Program), exit Element bad, enter Element bad (parent Program), exit Element bad
+  ! markup-rules(file-info): ast: true; text: true; bound: true; services: {"kind":"markup","options":{"flag":true}}; parserOptions: {"flag":true}; sourceType: module; events: enter Program, enter
+  | Element p (parent Program), exit Element p, enter Element bad (parent Program), exit Element bad, enter Element bad (parent Program), exit Element bad, enter Element bad (parent Program), exit
+  | Element bad
    ,-[files/App.vue:1:1]
  1 | <template>
    : ^
@@ -34,8 +35,8 @@
     `----
   help: Remove the debugger statement
 
-  ! markup-rules(file-info): ast: true; text: true; services: {"kind":"markup","options":{"flag":true}}; parserOptions: {"flag":true}; sourceType: module; events: enter Program, enter Element bad
-  | (parent Program), exit Element bad
+  ! markup-rules(file-info): ast: true; text: true; bound: true; services: {"kind":"markup","options":{"flag":true}}; parserOptions: {"flag":true}; sourceType: module; events: enter Program, enter
+  | Element bad (parent Program), exit Element bad
    ,-[files/Bom.vue:1:4]
  1 | ﻿<template>
    : ^
@@ -61,8 +62,8 @@
    `----
   help: Remove the debugger statement
 
-  ! markup-rules(file-info): ast: true; text: true; services: {"kind":"markup","options":{"flag":true}}; parserOptions: {"flag":true}; sourceType: module; events: enter Program, enter Element bad
-  | (parent Program), exit Element bad
+  ! markup-rules(file-info): ast: true; text: true; bound: true; services: {"kind":"markup","options":{"flag":true}}; parserOptions: {"flag":true}; sourceType: module; events: enter Program, enter
+  | Element bad (parent Program), exit Element bad
    ,-[files/TemplateOnly.vue:1:1]
  1 | <template>
    : ^
@@ -76,8 +77,8 @@
  3 | `-> </template>
    `----
 
-  ! markup-rules(file-info): ast: true; text: true; services: {}; parserOptions: {"sourceType":"script","ecmaFeatures":{"jsx":true,"globalReturn":false,"impliedStrict":false}}; sourceType: script;
-  | events: enter Program
+  ! markup-rules(file-info): ast: true; text: true; bound: true; services: {}; parserOptions: {"sourceType":"script","ecmaFeatures":{"jsx":true,"globalReturn":false,"impliedStrict":false}};
+  | sourceType: script; events: enter Program
    ,-[files/index.js:1:1]
  1 | debugger;
    : ^
