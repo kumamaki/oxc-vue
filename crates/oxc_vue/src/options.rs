@@ -20,6 +20,7 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
     use OptionShape::{ArrayDirect, FirstAndObject, HtmlSelfClosing, QuoteProps, SingleValue};
     match vize_rule {
         "vue/block-lang"
+        | "script/component-options-name-casing"
         | "script/define-macros-order"
         | "vue/enforce-style-attribute"
         | "vue/html-button-has-type"
@@ -31,6 +32,7 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "script/no-boolean-default"
         | "vue/no-child-content"
         | "vue/no-duplicate-attributes"
+        | "vue/no-irregular-whitespace"
         | "vue/no-lone-template"
         | "vue/no-multiple-template-root"
         | "vue/no-mutating-props"
@@ -41,6 +43,7 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/no-v-html"
         | "vue/require-toggle-inside-transition"
         | "vue/slot-name-casing"
+        | "vue/this-in-template"
         | "vue/v-on-style"
         | "vue/v-slot-style"
         | "vue/valid-v-on"
