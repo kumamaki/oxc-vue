@@ -22,6 +22,7 @@ const aliases = {
   "match-component-file-name": "vue/match-component-file-name",
   "no-custom-modifiers-on-v-model": "vue/no-custom-modifiers-on-v-model",
   "no-duplicate-class-names": "html/no-duplicate-class",
+  "no-parsing-error": "vue/no-parsing-error",
   "no-ref-object-reactivity-loss": "vue/no-ref-object-reactivity-loss",
   "no-setup-props-reactivity-loss": "vue/no-setup-props-reactivity-loss",
   "no-undef-components": "vue/require-component-registration",

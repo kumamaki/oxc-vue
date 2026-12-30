@@ -935,6 +935,7 @@ pub use crate::rules::vue::no_multiple_template_root::NoMultipleTemplateRoot as 
 pub use crate::rules::vue::no_mutating_props::NoMutatingProps as VueNoMutatingProps;
 pub use crate::rules::vue::no_negated_condition::NoNegatedCondition as VueNoNegatedCondition;
 pub use crate::rules::vue::no_negated_v_if_condition::NoNegatedVIfCondition as VueNoNegatedVIfCondition;
+pub use crate::rules::vue::no_parsing_error::NoParsingError as VueNoParsingError;
 pub use crate::rules::vue::no_potential_component_option_typo::NoPotentialComponentOptionTypo as VueNoPotentialComponentOptionTypo;
 pub use crate::rules::vue::no_props_shadow::NoPropsShadow as VueNoPropsShadow;
 pub use crate::rules::vue::no_ref_as_operand::NoRefAsOperand as VueNoRefAsOperand;
@@ -968,6 +969,7 @@ pub use crate::rules::vue::no_template_target_blank::NoTemplateTargetBlank as Vu
 pub use crate::rules::vue::no_textarea_mustache::NoTextareaMustache as VueNoTextareaMustache;
 pub use crate::rules::vue::no_this_in_before_route_enter::NoThisInBeforeRouteEnter as VueNoThisInBeforeRouteEnter;
 pub use crate::rules::vue::no_undef_components::NoUndefComponents as VueNoUndefComponents;
+pub use crate::rules::vue::no_undef_properties::NoUndefProperties as VueNoUndefProperties;
 pub use crate::rules::vue::no_unsupported_features::NoUnsupportedFeatures as VueNoUnsupportedFeatures;
 pub use crate::rules::vue::no_unused_components::NoUnusedComponents as VueNoUnusedComponents;
 pub use crate::rules::vue::no_unused_emit_declarations::NoUnusedEmitDeclarations as VueNoUnusedEmitDeclarations;
@@ -1039,6 +1041,7 @@ pub use crate::rules::vue::valid_model_definition::ValidModelDefinition as VueVa
 pub use crate::rules::vue::valid_next_tick::ValidNextTick as VueValidNextTick;
 pub use crate::rules::vue::valid_template_root::ValidTemplateRoot as VueValidTemplateRoot;
 pub use crate::rules::vue::valid_v_bind::ValidVBind as VueValidVBind;
+pub use crate::rules::vue::valid_v_bind_sync::ValidVBindSync as VueValidVBindSync;
 pub use crate::rules::vue::valid_v_cloak::ValidVCloak as VueValidVCloak;
 pub use crate::rules::vue::valid_v_else::ValidVElse as VueValidVElse;
 pub use crate::rules::vue::valid_v_else_if::ValidVElseIf as VueValidVElseIf;
@@ -2000,6 +2003,7 @@ pub enum RuleEnum {
     VueNoMutatingProps(VueNoMutatingProps),
     VueNoNegatedCondition(VueNoNegatedCondition),
     VueNoNegatedVIfCondition(VueNoNegatedVIfCondition),
+    VueNoParsingError(VueNoParsingError),
     VueNoPotentialComponentOptionTypo(VueNoPotentialComponentOptionTypo),
     VueNoPropsShadow(VueNoPropsShadow),
     VueNoRefAsOperand(VueNoRefAsOperand),
@@ -2033,6 +2037,7 @@ pub enum RuleEnum {
     VueNoTextareaMustache(VueNoTextareaMustache),
     VueNoThisInBeforeRouteEnter(VueNoThisInBeforeRouteEnter),
     VueNoUndefComponents(VueNoUndefComponents),
+    VueNoUndefProperties(VueNoUndefProperties),
     VueNoUnsupportedFeatures(VueNoUnsupportedFeatures),
     VueNoUnusedComponents(VueNoUnusedComponents),
     VueNoUnusedEmitDeclarations(VueNoUnusedEmitDeclarations),
@@ -2104,6 +2109,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     VueValidTemplateRoot(VueValidTemplateRoot),
     VueValidVBind(VueValidVBind),
+    VueValidVBindSync(VueValidVBindSync),
     VueValidVCloak(VueValidVCloak),
     VueValidVElse(VueValidVElse),
     VueValidVElseIf(VueValidVElseIf),
@@ -3046,126 +3052,129 @@ const VUE_NO_MULTIPLE_TEMPLATE_ROOT_ID: usize = 922usize;
 const VUE_NO_MUTATING_PROPS_ID: usize = 923usize;
 const VUE_NO_NEGATED_CONDITION_ID: usize = 924usize;
 const VUE_NO_NEGATED_V_IF_CONDITION_ID: usize = 925usize;
-const VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID: usize = 926usize;
-const VUE_NO_PROPS_SHADOW_ID: usize = 927usize;
-const VUE_NO_REF_AS_OPERAND_ID: usize = 928usize;
-const VUE_NO_REF_OBJECT_REACTIVITY_LOSS_ID: usize = 929usize;
-const VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID: usize = 930usize;
-const VUE_NO_RESERVED_COMPONENT_NAMES_ID: usize = 931usize;
-const VUE_NO_RESERVED_KEYS_ID: usize = 932usize;
-const VUE_NO_RESERVED_PROPS_ID: usize = 933usize;
-const VUE_NO_RESTRICTED_BLOCK_ID: usize = 934usize;
-const VUE_NO_RESTRICTED_CALL_AFTER_AWAIT_ID: usize = 935usize;
-const VUE_NO_RESTRICTED_CLASS_ID: usize = 936usize;
-const VUE_NO_RESTRICTED_COMPONENT_NAMES_ID: usize = 937usize;
-const VUE_NO_RESTRICTED_COMPONENT_OPTIONS_ID: usize = 938usize;
-const VUE_NO_RESTRICTED_CUSTOM_EVENT_ID: usize = 939usize;
-const VUE_NO_RESTRICTED_HTML_ELEMENTS_ID: usize = 940usize;
-const VUE_NO_RESTRICTED_PROPS_ID: usize = 941usize;
-const VUE_NO_RESTRICTED_STATIC_ATTRIBUTE_ID: usize = 942usize;
-const VUE_NO_RESTRICTED_SYNTAX_ID: usize = 943usize;
-const VUE_NO_RESTRICTED_V_BIND_ID: usize = 944usize;
-const VUE_NO_RESTRICTED_V_ON_ID: usize = 945usize;
-const VUE_NO_ROOT_V_IF_ID: usize = 946usize;
-const VUE_NO_SETUP_PROPS_REACTIVITY_LOSS_ID: usize = 947usize;
-const VUE_NO_SHADOW_NATIVE_EVENTS_ID: usize = 948usize;
-const VUE_NO_SHARED_COMPONENT_DATA_ID: usize = 949usize;
-const VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID: usize = 950usize;
-const VUE_NO_SPARSE_ARRAYS_ID: usize = 951usize;
-const VUE_NO_STATIC_INLINE_STYLES_ID: usize = 952usize;
-const VUE_NO_TEMPLATE_KEY_ID: usize = 953usize;
-const VUE_NO_TEMPLATE_SHADOW_ID: usize = 954usize;
-const VUE_NO_TEMPLATE_TARGET_BLANK_ID: usize = 955usize;
-const VUE_NO_TEXTAREA_MUSTACHE_ID: usize = 956usize;
-const VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID: usize = 957usize;
-const VUE_NO_UNDEF_COMPONENTS_ID: usize = 958usize;
-const VUE_NO_UNSUPPORTED_FEATURES_ID: usize = 959usize;
-const VUE_NO_UNUSED_COMPONENTS_ID: usize = 960usize;
-const VUE_NO_UNUSED_EMIT_DECLARATIONS_ID: usize = 961usize;
-const VUE_NO_UNUSED_PROPERTIES_ID: usize = 962usize;
-const VUE_NO_UNUSED_REFS_ID: usize = 963usize;
-const VUE_NO_UNUSED_VARS_ID: usize = 964usize;
-const VUE_NO_USE_COMPUTED_PROPERTY_LIKE_METHOD_ID: usize = 965usize;
-const VUE_NO_USE_V_ELSE_WITH_V_FOR_ID: usize = 966usize;
-const VUE_NO_USE_V_IF_WITH_V_FOR_ID: usize = 967usize;
-const VUE_NO_USELESS_CONCAT_ID: usize = 968usize;
-const VUE_NO_USELESS_MUSTACHES_ID: usize = 969usize;
-const VUE_NO_USELESS_TEMPLATE_ATTRIBUTES_ID: usize = 970usize;
-const VUE_NO_USELESS_V_BIND_ID: usize = 971usize;
-const VUE_NO_V_FOR_TEMPLATE_KEY_ID: usize = 972usize;
-const VUE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD_ID: usize = 973usize;
-const VUE_NO_V_HTML_ID: usize = 974usize;
-const VUE_NO_V_TEXT_ID: usize = 975usize;
-const VUE_NO_V_TEXT_V_HTML_ON_COMPONENT_ID: usize = 976usize;
-const VUE_NO_WATCH_AFTER_AWAIT_ID: usize = 977usize;
-const VUE_OBJECT_SHORTHAND_ID: usize = 978usize;
-const VUE_ONE_COMPONENT_PER_FILE_ID: usize = 979usize;
-const VUE_ORDER_IN_COMPONENTS_ID: usize = 980usize;
-const VUE_PREFER_DEFINE_OPTIONS_ID: usize = 981usize;
-const VUE_PREFER_IMPORT_FROM_VUE_ID: usize = 982usize;
-const VUE_PREFER_PROP_TYPE_BOOLEAN_FIRST_ID: usize = 983usize;
-const VUE_PREFER_SEPARATE_STATIC_CLASS_ID: usize = 984usize;
-const VUE_PREFER_SINGLE_EVENT_PAYLOAD_ID: usize = 985usize;
-const VUE_PREFER_TEMPLATE_ID: usize = 986usize;
-const VUE_PREFER_TRUE_ATTRIBUTE_SHORTHAND_ID: usize = 987usize;
-const VUE_PREFER_USE_TEMPLATE_REF_ID: usize = 988usize;
-const VUE_PREFER_V_MODEL_ID: usize = 989usize;
-const VUE_PROP_NAME_CASING_ID: usize = 990usize;
-const VUE_QUOTE_PROPS_ID: usize = 991usize;
-const VUE_REQUIRE_COMPONENT_IS_ID: usize = 992usize;
-const VUE_REQUIRE_DEFAULT_EXPORT_ID: usize = 993usize;
-const VUE_REQUIRE_DEFAULT_PROP_ID: usize = 994usize;
-const VUE_REQUIRE_DIRECT_EXPORT_ID: usize = 995usize;
-const VUE_REQUIRE_EXPLICIT_EMITS_ID: usize = 996usize;
-const VUE_REQUIRE_EXPLICIT_SLOTS_ID: usize = 997usize;
-const VUE_REQUIRE_EXPOSE_ID: usize = 998usize;
-const VUE_REQUIRE_MACRO_VARIABLE_NAME_ID: usize = 999usize;
-const VUE_REQUIRE_PROP_COMMENT_ID: usize = 1000usize;
-const VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID: usize = 1001usize;
-const VUE_REQUIRE_PROP_TYPES_ID: usize = 1002usize;
-const VUE_REQUIRE_RENDER_RETURN_ID: usize = 1003usize;
-const VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID: usize = 1004usize;
-const VUE_REQUIRE_TOGGLE_INSIDE_TRANSITION_ID: usize = 1005usize;
-const VUE_REQUIRE_TYPED_OBJECT_PROP_ID: usize = 1006usize;
-const VUE_REQUIRE_TYPED_REF_ID: usize = 1007usize;
-const VUE_REQUIRE_V_FOR_KEY_ID: usize = 1008usize;
-const VUE_REQUIRE_VALID_DEFAULT_PROP_ID: usize = 1009usize;
-const VUE_RETURN_IN_COMPUTED_PROPERTY_ID: usize = 1010usize;
-const VUE_RETURN_IN_EMITS_VALIDATOR_ID: usize = 1011usize;
-const VUE_SLOT_NAME_CASING_ID: usize = 1012usize;
-const VUE_SORT_KEYS_ID: usize = 1013usize;
-const VUE_THIS_IN_TEMPLATE_ID: usize = 1014usize;
-const VUE_USE_V_ON_EXACT_ID: usize = 1015usize;
-const VUE_V_BIND_STYLE_ID: usize = 1016usize;
-const VUE_V_IF_ELSE_KEY_ID: usize = 1017usize;
-const VUE_V_ON_EVENT_HYPHENATION_ID: usize = 1018usize;
-const VUE_V_ON_HANDLER_STYLE_ID: usize = 1019usize;
-const VUE_V_ON_STYLE_ID: usize = 1020usize;
-const VUE_V_SLOT_STYLE_ID: usize = 1021usize;
-const VUE_VALID_ATTRIBUTE_NAME_ID: usize = 1022usize;
-const VUE_VALID_DEFINE_EMITS_ID: usize = 1023usize;
-const VUE_VALID_DEFINE_OPTIONS_ID: usize = 1024usize;
-const VUE_VALID_DEFINE_PROPS_ID: usize = 1025usize;
-const VUE_VALID_MODEL_DEFINITION_ID: usize = 1026usize;
-const VUE_VALID_NEXT_TICK_ID: usize = 1027usize;
-const VUE_VALID_TEMPLATE_ROOT_ID: usize = 1028usize;
-const VUE_VALID_V_BIND_ID: usize = 1029usize;
-const VUE_VALID_V_CLOAK_ID: usize = 1030usize;
-const VUE_VALID_V_ELSE_ID: usize = 1031usize;
-const VUE_VALID_V_ELSE_IF_ID: usize = 1032usize;
-const VUE_VALID_V_FOR_ID: usize = 1033usize;
-const VUE_VALID_V_HTML_ID: usize = 1034usize;
-const VUE_VALID_V_IF_ID: usize = 1035usize;
-const VUE_VALID_V_IS_ID: usize = 1036usize;
-const VUE_VALID_V_MEMO_ID: usize = 1037usize;
-const VUE_VALID_V_MODEL_ID: usize = 1038usize;
-const VUE_VALID_V_ON_ID: usize = 1039usize;
-const VUE_VALID_V_ONCE_ID: usize = 1040usize;
-const VUE_VALID_V_PRE_ID: usize = 1041usize;
-const VUE_VALID_V_SHOW_ID: usize = 1042usize;
-const VUE_VALID_V_SLOT_ID: usize = 1043usize;
-const VUE_VALID_V_TEXT_ID: usize = 1044usize;
-static RULE_NAMES: [&str; 1045usize] = [
+const VUE_NO_PARSING_ERROR_ID: usize = 926usize;
+const VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID: usize = 927usize;
+const VUE_NO_PROPS_SHADOW_ID: usize = 928usize;
+const VUE_NO_REF_AS_OPERAND_ID: usize = 929usize;
+const VUE_NO_REF_OBJECT_REACTIVITY_LOSS_ID: usize = 930usize;
+const VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID: usize = 931usize;
+const VUE_NO_RESERVED_COMPONENT_NAMES_ID: usize = 932usize;
+const VUE_NO_RESERVED_KEYS_ID: usize = 933usize;
+const VUE_NO_RESERVED_PROPS_ID: usize = 934usize;
+const VUE_NO_RESTRICTED_BLOCK_ID: usize = 935usize;
+const VUE_NO_RESTRICTED_CALL_AFTER_AWAIT_ID: usize = 936usize;
+const VUE_NO_RESTRICTED_CLASS_ID: usize = 937usize;
+const VUE_NO_RESTRICTED_COMPONENT_NAMES_ID: usize = 938usize;
+const VUE_NO_RESTRICTED_COMPONENT_OPTIONS_ID: usize = 939usize;
+const VUE_NO_RESTRICTED_CUSTOM_EVENT_ID: usize = 940usize;
+const VUE_NO_RESTRICTED_HTML_ELEMENTS_ID: usize = 941usize;
+const VUE_NO_RESTRICTED_PROPS_ID: usize = 942usize;
+const VUE_NO_RESTRICTED_STATIC_ATTRIBUTE_ID: usize = 943usize;
+const VUE_NO_RESTRICTED_SYNTAX_ID: usize = 944usize;
+const VUE_NO_RESTRICTED_V_BIND_ID: usize = 945usize;
+const VUE_NO_RESTRICTED_V_ON_ID: usize = 946usize;
+const VUE_NO_ROOT_V_IF_ID: usize = 947usize;
+const VUE_NO_SETUP_PROPS_REACTIVITY_LOSS_ID: usize = 948usize;
+const VUE_NO_SHADOW_NATIVE_EVENTS_ID: usize = 949usize;
+const VUE_NO_SHARED_COMPONENT_DATA_ID: usize = 950usize;
+const VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID: usize = 951usize;
+const VUE_NO_SPARSE_ARRAYS_ID: usize = 952usize;
+const VUE_NO_STATIC_INLINE_STYLES_ID: usize = 953usize;
+const VUE_NO_TEMPLATE_KEY_ID: usize = 954usize;
+const VUE_NO_TEMPLATE_SHADOW_ID: usize = 955usize;
+const VUE_NO_TEMPLATE_TARGET_BLANK_ID: usize = 956usize;
+const VUE_NO_TEXTAREA_MUSTACHE_ID: usize = 957usize;
+const VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID: usize = 958usize;
+const VUE_NO_UNDEF_COMPONENTS_ID: usize = 959usize;
+const VUE_NO_UNDEF_PROPERTIES_ID: usize = 960usize;
+const VUE_NO_UNSUPPORTED_FEATURES_ID: usize = 961usize;
+const VUE_NO_UNUSED_COMPONENTS_ID: usize = 962usize;
+const VUE_NO_UNUSED_EMIT_DECLARATIONS_ID: usize = 963usize;
+const VUE_NO_UNUSED_PROPERTIES_ID: usize = 964usize;
+const VUE_NO_UNUSED_REFS_ID: usize = 965usize;
+const VUE_NO_UNUSED_VARS_ID: usize = 966usize;
+const VUE_NO_USE_COMPUTED_PROPERTY_LIKE_METHOD_ID: usize = 967usize;
+const VUE_NO_USE_V_ELSE_WITH_V_FOR_ID: usize = 968usize;
+const VUE_NO_USE_V_IF_WITH_V_FOR_ID: usize = 969usize;
+const VUE_NO_USELESS_CONCAT_ID: usize = 970usize;
+const VUE_NO_USELESS_MUSTACHES_ID: usize = 971usize;
+const VUE_NO_USELESS_TEMPLATE_ATTRIBUTES_ID: usize = 972usize;
+const VUE_NO_USELESS_V_BIND_ID: usize = 973usize;
+const VUE_NO_V_FOR_TEMPLATE_KEY_ID: usize = 974usize;
+const VUE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD_ID: usize = 975usize;
+const VUE_NO_V_HTML_ID: usize = 976usize;
+const VUE_NO_V_TEXT_ID: usize = 977usize;
+const VUE_NO_V_TEXT_V_HTML_ON_COMPONENT_ID: usize = 978usize;
+const VUE_NO_WATCH_AFTER_AWAIT_ID: usize = 979usize;
+const VUE_OBJECT_SHORTHAND_ID: usize = 980usize;
+const VUE_ONE_COMPONENT_PER_FILE_ID: usize = 981usize;
+const VUE_ORDER_IN_COMPONENTS_ID: usize = 982usize;
+const VUE_PREFER_DEFINE_OPTIONS_ID: usize = 983usize;
+const VUE_PREFER_IMPORT_FROM_VUE_ID: usize = 984usize;
+const VUE_PREFER_PROP_TYPE_BOOLEAN_FIRST_ID: usize = 985usize;
+const VUE_PREFER_SEPARATE_STATIC_CLASS_ID: usize = 986usize;
+const VUE_PREFER_SINGLE_EVENT_PAYLOAD_ID: usize = 987usize;
+const VUE_PREFER_TEMPLATE_ID: usize = 988usize;
+const VUE_PREFER_TRUE_ATTRIBUTE_SHORTHAND_ID: usize = 989usize;
+const VUE_PREFER_USE_TEMPLATE_REF_ID: usize = 990usize;
+const VUE_PREFER_V_MODEL_ID: usize = 991usize;
+const VUE_PROP_NAME_CASING_ID: usize = 992usize;
+const VUE_QUOTE_PROPS_ID: usize = 993usize;
+const VUE_REQUIRE_COMPONENT_IS_ID: usize = 994usize;
+const VUE_REQUIRE_DEFAULT_EXPORT_ID: usize = 995usize;
+const VUE_REQUIRE_DEFAULT_PROP_ID: usize = 996usize;
+const VUE_REQUIRE_DIRECT_EXPORT_ID: usize = 997usize;
+const VUE_REQUIRE_EXPLICIT_EMITS_ID: usize = 998usize;
+const VUE_REQUIRE_EXPLICIT_SLOTS_ID: usize = 999usize;
+const VUE_REQUIRE_EXPOSE_ID: usize = 1000usize;
+const VUE_REQUIRE_MACRO_VARIABLE_NAME_ID: usize = 1001usize;
+const VUE_REQUIRE_PROP_COMMENT_ID: usize = 1002usize;
+const VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID: usize = 1003usize;
+const VUE_REQUIRE_PROP_TYPES_ID: usize = 1004usize;
+const VUE_REQUIRE_RENDER_RETURN_ID: usize = 1005usize;
+const VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID: usize = 1006usize;
+const VUE_REQUIRE_TOGGLE_INSIDE_TRANSITION_ID: usize = 1007usize;
+const VUE_REQUIRE_TYPED_OBJECT_PROP_ID: usize = 1008usize;
+const VUE_REQUIRE_TYPED_REF_ID: usize = 1009usize;
+const VUE_REQUIRE_V_FOR_KEY_ID: usize = 1010usize;
+const VUE_REQUIRE_VALID_DEFAULT_PROP_ID: usize = 1011usize;
+const VUE_RETURN_IN_COMPUTED_PROPERTY_ID: usize = 1012usize;
+const VUE_RETURN_IN_EMITS_VALIDATOR_ID: usize = 1013usize;
+const VUE_SLOT_NAME_CASING_ID: usize = 1014usize;
+const VUE_SORT_KEYS_ID: usize = 1015usize;
+const VUE_THIS_IN_TEMPLATE_ID: usize = 1016usize;
+const VUE_USE_V_ON_EXACT_ID: usize = 1017usize;
+const VUE_V_BIND_STYLE_ID: usize = 1018usize;
+const VUE_V_IF_ELSE_KEY_ID: usize = 1019usize;
+const VUE_V_ON_EVENT_HYPHENATION_ID: usize = 1020usize;
+const VUE_V_ON_HANDLER_STYLE_ID: usize = 1021usize;
+const VUE_V_ON_STYLE_ID: usize = 1022usize;
+const VUE_V_SLOT_STYLE_ID: usize = 1023usize;
+const VUE_VALID_ATTRIBUTE_NAME_ID: usize = 1024usize;
+const VUE_VALID_DEFINE_EMITS_ID: usize = 1025usize;
+const VUE_VALID_DEFINE_OPTIONS_ID: usize = 1026usize;
+const VUE_VALID_DEFINE_PROPS_ID: usize = 1027usize;
+const VUE_VALID_MODEL_DEFINITION_ID: usize = 1028usize;
+const VUE_VALID_NEXT_TICK_ID: usize = 1029usize;
+const VUE_VALID_TEMPLATE_ROOT_ID: usize = 1030usize;
+const VUE_VALID_V_BIND_ID: usize = 1031usize;
+const VUE_VALID_V_BIND_SYNC_ID: usize = 1032usize;
+const VUE_VALID_V_CLOAK_ID: usize = 1033usize;
+const VUE_VALID_V_ELSE_ID: usize = 1034usize;
+const VUE_VALID_V_ELSE_IF_ID: usize = 1035usize;
+const VUE_VALID_V_FOR_ID: usize = 1036usize;
+const VUE_VALID_V_HTML_ID: usize = 1037usize;
+const VUE_VALID_V_IF_ID: usize = 1038usize;
+const VUE_VALID_V_IS_ID: usize = 1039usize;
+const VUE_VALID_V_MEMO_ID: usize = 1040usize;
+const VUE_VALID_V_MODEL_ID: usize = 1041usize;
+const VUE_VALID_V_ON_ID: usize = 1042usize;
+const VUE_VALID_V_ONCE_ID: usize = 1043usize;
+const VUE_VALID_V_PRE_ID: usize = 1044usize;
+const VUE_VALID_V_SHOW_ID: usize = 1045usize;
+const VUE_VALID_V_SLOT_ID: usize = 1046usize;
+const VUE_VALID_V_TEXT_ID: usize = 1047usize;
+static RULE_NAMES: [&str; 1048usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4092,6 +4101,7 @@ static RULE_NAMES: [&str; 1045usize] = [
     VueNoMutatingProps::NAME,
     VueNoNegatedCondition::NAME,
     VueNoNegatedVIfCondition::NAME,
+    VueNoParsingError::NAME,
     VueNoPotentialComponentOptionTypo::NAME,
     VueNoPropsShadow::NAME,
     VueNoRefAsOperand::NAME,
@@ -4125,6 +4135,7 @@ static RULE_NAMES: [&str; 1045usize] = [
     VueNoTextareaMustache::NAME,
     VueNoThisInBeforeRouteEnter::NAME,
     VueNoUndefComponents::NAME,
+    VueNoUndefProperties::NAME,
     VueNoUnsupportedFeatures::NAME,
     VueNoUnusedComponents::NAME,
     VueNoUnusedEmitDeclarations::NAME,
@@ -4196,6 +4207,7 @@ static RULE_NAMES: [&str; 1045usize] = [
     VueValidNextTick::NAME,
     VueValidTemplateRoot::NAME,
     VueValidVBind::NAME,
+    VueValidVBindSync::NAME,
     VueValidVCloak::NAME,
     VueValidVElse::NAME,
     VueValidVElseIf::NAME,
@@ -5285,6 +5297,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VUE_NO_MUTATING_PROPS_ID,
             Self::VueNoNegatedCondition(_) => VUE_NO_NEGATED_CONDITION_ID,
             Self::VueNoNegatedVIfCondition(_) => VUE_NO_NEGATED_V_IF_CONDITION_ID,
+            Self::VueNoParsingError(_) => VUE_NO_PARSING_ERROR_ID,
             Self::VueNoPotentialComponentOptionTypo(_) => VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID,
             Self::VueNoPropsShadow(_) => VUE_NO_PROPS_SHADOW_ID,
             Self::VueNoRefAsOperand(_) => VUE_NO_REF_AS_OPERAND_ID,
@@ -5320,6 +5333,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VUE_NO_TEXTAREA_MUSTACHE_ID,
             Self::VueNoThisInBeforeRouteEnter(_) => VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID,
             Self::VueNoUndefComponents(_) => VUE_NO_UNDEF_COMPONENTS_ID,
+            Self::VueNoUndefProperties(_) => VUE_NO_UNDEF_PROPERTIES_ID,
             Self::VueNoUnsupportedFeatures(_) => VUE_NO_UNSUPPORTED_FEATURES_ID,
             Self::VueNoUnusedComponents(_) => VUE_NO_UNUSED_COMPONENTS_ID,
             Self::VueNoUnusedEmitDeclarations(_) => VUE_NO_UNUSED_EMIT_DECLARATIONS_ID,
@@ -5393,6 +5407,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::VueValidTemplateRoot(_) => VUE_VALID_TEMPLATE_ROOT_ID,
             Self::VueValidVBind(_) => VUE_VALID_V_BIND_ID,
+            Self::VueValidVBindSync(_) => VUE_VALID_V_BIND_SYNC_ID,
             Self::VueValidVCloak(_) => VUE_VALID_V_CLOAK_ID,
             Self::VueValidVElse(_) => VUE_VALID_V_ELSE_ID,
             Self::VueValidVElseIf(_) => VUE_VALID_V_ELSE_IF_ID,
@@ -6539,6 +6554,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VueNoMutatingProps::CATEGORY,
             Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::CATEGORY,
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::CATEGORY,
+            Self::VueNoParsingError(_) => VueNoParsingError::CATEGORY,
             Self::VueNoPotentialComponentOptionTypo(_) => {
                 VueNoPotentialComponentOptionTypo::CATEGORY
             }
@@ -6576,6 +6592,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::CATEGORY,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::CATEGORY,
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::CATEGORY,
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::CATEGORY,
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::CATEGORY,
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::CATEGORY,
             Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::CATEGORY,
@@ -6649,6 +6666,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
             Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::CATEGORY,
             Self::VueValidVBind(_) => VueValidVBind::CATEGORY,
+            Self::VueValidVBindSync(_) => VueValidVBindSync::CATEGORY,
             Self::VueValidVCloak(_) => VueValidVCloak::CATEGORY,
             Self::VueValidVElse(_) => VueValidVElse::CATEGORY,
             Self::VueValidVElseIf(_) => VueValidVElseIf::CATEGORY,
@@ -7717,6 +7735,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VueNoMutatingProps::FIX,
             Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::FIX,
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::FIX,
+            Self::VueNoParsingError(_) => VueNoParsingError::FIX,
             Self::VueNoPotentialComponentOptionTypo(_) => VueNoPotentialComponentOptionTypo::FIX,
             Self::VueNoPropsShadow(_) => VueNoPropsShadow::FIX,
             Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::FIX,
@@ -7752,6 +7771,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::FIX,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::FIX,
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::FIX,
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::FIX,
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::FIX,
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::FIX,
             Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::FIX,
@@ -7823,6 +7843,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::FIX,
             Self::VueValidVBind(_) => VueValidVBind::FIX,
+            Self::VueValidVBindSync(_) => VueValidVBindSync::FIX,
             Self::VueValidVCloak(_) => VueValidVCloak::FIX,
             Self::VueValidVElse(_) => VueValidVElse::FIX,
             Self::VueValidVElseIf(_) => VueValidVElseIf::FIX,
@@ -9209,6 +9230,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VueNoMutatingProps::documentation(),
             Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::documentation(),
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::documentation(),
+            Self::VueNoParsingError(_) => VueNoParsingError::documentation(),
             Self::VueNoPotentialComponentOptionTypo(_) => {
                 VueNoPotentialComponentOptionTypo::documentation()
             }
@@ -9256,6 +9278,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::documentation(),
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::documentation(),
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::documentation(),
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::documentation(),
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::documentation(),
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::documentation(),
             Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::documentation(),
@@ -9339,6 +9362,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
             Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::documentation(),
             Self::VueValidVBind(_) => VueValidVBind::documentation(),
+            Self::VueValidVBindSync(_) => VueValidVBindSync::documentation(),
             Self::VueValidVCloak(_) => VueValidVCloak::documentation(),
             Self::VueValidVElse(_) => VueValidVElse::documentation(),
             Self::VueValidVElseIf(_) => VueValidVElseIf::documentation(),
@@ -12029,6 +12053,8 @@ impl RuleEnum {
                 .or_else(|| VueNoNegatedCondition::schema(generator)),
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::config_schema(generator)
                 .or_else(|| VueNoNegatedVIfCondition::schema(generator)),
+            Self::VueNoParsingError(_) => VueNoParsingError::config_schema(generator)
+                .or_else(|| VueNoParsingError::schema(generator)),
             Self::VueNoPotentialComponentOptionTypo(_) => {
                 VueNoPotentialComponentOptionTypo::config_schema(generator)
                     .or_else(|| VueNoPotentialComponentOptionTypo::schema(generator))
@@ -12122,6 +12148,8 @@ impl RuleEnum {
             }
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::config_schema(generator)
                 .or_else(|| VueNoUndefComponents::schema(generator)),
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::config_schema(generator)
+                .or_else(|| VueNoUndefProperties::schema(generator)),
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::config_schema(generator)
                 .or_else(|| VueNoUnsupportedFeatures::schema(generator)),
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::config_schema(generator)
@@ -12307,6 +12335,8 @@ impl RuleEnum {
             Self::VueValidVBind(_) => {
                 VueValidVBind::config_schema(generator).or_else(|| VueValidVBind::schema(generator))
             }
+            Self::VueValidVBindSync(_) => VueValidVBindSync::config_schema(generator)
+                .or_else(|| VueValidVBindSync::schema(generator)),
             Self::VueValidVCloak(_) => VueValidVCloak::config_schema(generator)
                 .or_else(|| VueValidVCloak::schema(generator)),
             Self::VueValidVElse(_) => {
@@ -13279,6 +13309,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => "vue",
             Self::VueNoNegatedCondition(_) => "vue",
             Self::VueNoNegatedVIfCondition(_) => "vue",
+            Self::VueNoParsingError(_) => "vue",
             Self::VueNoPotentialComponentOptionTypo(_) => "vue",
             Self::VueNoPropsShadow(_) => "vue",
             Self::VueNoRefAsOperand(_) => "vue",
@@ -13312,6 +13343,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => "vue",
             Self::VueNoThisInBeforeRouteEnter(_) => "vue",
             Self::VueNoUndefComponents(_) => "vue",
+            Self::VueNoUndefProperties(_) => "vue",
             Self::VueNoUnsupportedFeatures(_) => "vue",
             Self::VueNoUnusedComponents(_) => "vue",
             Self::VueNoUnusedEmitDeclarations(_) => "vue",
@@ -13383,6 +13415,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => "vue",
             Self::VueValidTemplateRoot(_) => "vue",
             Self::VueValidVBind(_) => "vue",
+            Self::VueValidVBindSync(_) => "vue",
             Self::VueValidVCloak(_) => "vue",
             Self::VueValidVElse(_) => "vue",
             Self::VueValidVElseIf(_) => "vue",
@@ -15486,6 +15519,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(rule) => rule.run(node, ctx),
             Self::VueNoNegatedCondition(rule) => rule.run(node, ctx),
             Self::VueNoNegatedVIfCondition(rule) => rule.run(node, ctx),
+            Self::VueNoParsingError(rule) => rule.run(node, ctx),
             Self::VueNoPotentialComponentOptionTypo(rule) => rule.run(node, ctx),
             Self::VueNoPropsShadow(rule) => rule.run(node, ctx),
             Self::VueNoRefAsOperand(rule) => rule.run(node, ctx),
@@ -15519,6 +15553,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(rule) => rule.run(node, ctx),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.run(node, ctx),
             Self::VueNoUndefComponents(rule) => rule.run(node, ctx),
+            Self::VueNoUndefProperties(rule) => rule.run(node, ctx),
             Self::VueNoUnsupportedFeatures(rule) => rule.run(node, ctx),
             Self::VueNoUnusedComponents(rule) => rule.run(node, ctx),
             Self::VueNoUnusedEmitDeclarations(rule) => rule.run(node, ctx),
@@ -15590,6 +15625,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::VueValidTemplateRoot(rule) => rule.run(node, ctx),
             Self::VueValidVBind(rule) => rule.run(node, ctx),
+            Self::VueValidVBindSync(rule) => rule.run(node, ctx),
             Self::VueValidVCloak(rule) => rule.run(node, ctx),
             Self::VueValidVElse(rule) => rule.run(node, ctx),
             Self::VueValidVElseIf(rule) => rule.run(node, ctx),
@@ -16548,6 +16584,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(rule) => rule.run_once(ctx),
             Self::VueNoNegatedCondition(rule) => rule.run_once(ctx),
             Self::VueNoNegatedVIfCondition(rule) => rule.run_once(ctx),
+            Self::VueNoParsingError(rule) => rule.run_once(ctx),
             Self::VueNoPotentialComponentOptionTypo(rule) => rule.run_once(ctx),
             Self::VueNoPropsShadow(rule) => rule.run_once(ctx),
             Self::VueNoRefAsOperand(rule) => rule.run_once(ctx),
@@ -16581,6 +16618,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(rule) => rule.run_once(ctx),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.run_once(ctx),
             Self::VueNoUndefComponents(rule) => rule.run_once(ctx),
+            Self::VueNoUndefProperties(rule) => rule.run_once(ctx),
             Self::VueNoUnsupportedFeatures(rule) => rule.run_once(ctx),
             Self::VueNoUnusedComponents(rule) => rule.run_once(ctx),
             Self::VueNoUnusedEmitDeclarations(rule) => rule.run_once(ctx),
@@ -16652,6 +16690,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::VueValidTemplateRoot(rule) => rule.run_once(ctx),
             Self::VueValidVBind(rule) => rule.run_once(ctx),
+            Self::VueValidVBindSync(rule) => rule.run_once(ctx),
             Self::VueValidVCloak(rule) => rule.run_once(ctx),
             Self::VueValidVElse(rule) => rule.run_once(ctx),
             Self::VueValidVElseIf(rule) => rule.run_once(ctx),
@@ -17608,6 +17647,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(rule) => rule.should_run(ctx),
             Self::VueNoNegatedCondition(rule) => rule.should_run(ctx),
             Self::VueNoNegatedVIfCondition(rule) => rule.should_run(ctx),
+            Self::VueNoParsingError(rule) => rule.should_run(ctx),
             Self::VueNoPotentialComponentOptionTypo(rule) => rule.should_run(ctx),
             Self::VueNoPropsShadow(rule) => rule.should_run(ctx),
             Self::VueNoRefAsOperand(rule) => rule.should_run(ctx),
@@ -17641,6 +17681,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(rule) => rule.should_run(ctx),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.should_run(ctx),
             Self::VueNoUndefComponents(rule) => rule.should_run(ctx),
+            Self::VueNoUndefProperties(rule) => rule.should_run(ctx),
             Self::VueNoUnsupportedFeatures(rule) => rule.should_run(ctx),
             Self::VueNoUnusedComponents(rule) => rule.should_run(ctx),
             Self::VueNoUnusedEmitDeclarations(rule) => rule.should_run(ctx),
@@ -17712,6 +17753,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::VueValidTemplateRoot(rule) => rule.should_run(ctx),
             Self::VueValidVBind(rule) => rule.should_run(ctx),
+            Self::VueValidVBindSync(rule) => rule.should_run(ctx),
             Self::VueValidVCloak(rule) => rule.should_run(ctx),
             Self::VueValidVElse(rule) => rule.should_run(ctx),
             Self::VueValidVElseIf(rule) => rule.should_run(ctx),
@@ -18804,6 +18846,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VueNoMutatingProps::FLAGS,
             Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::FLAGS,
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::FLAGS,
+            Self::VueNoParsingError(_) => VueNoParsingError::FLAGS,
             Self::VueNoPotentialComponentOptionTypo(_) => VueNoPotentialComponentOptionTypo::FLAGS,
             Self::VueNoPropsShadow(_) => VueNoPropsShadow::FLAGS,
             Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::FLAGS,
@@ -18839,6 +18882,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::FLAGS,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::FLAGS,
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::FLAGS,
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::FLAGS,
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::FLAGS,
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::FLAGS,
             Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::FLAGS,
@@ -18912,6 +18956,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::FLAGS,
             Self::VueValidVBind(_) => VueValidVBind::FLAGS,
+            Self::VueValidVBindSync(_) => VueValidVBindSync::FLAGS,
             Self::VueValidVCloak(_) => VueValidVCloak::FLAGS,
             Self::VueValidVElse(_) => VueValidVElse::FLAGS,
             Self::VueValidVElseIf(_) => VueValidVElseIf::FLAGS,
@@ -20064,6 +20109,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VueNoMutatingProps::VERSION,
             Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::VERSION,
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::VERSION,
+            Self::VueNoParsingError(_) => VueNoParsingError::VERSION,
             Self::VueNoPotentialComponentOptionTypo(_) => {
                 VueNoPotentialComponentOptionTypo::VERSION
             }
@@ -20101,6 +20147,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::VERSION,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::VERSION,
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::VERSION,
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::VERSION,
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::VERSION,
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::VERSION,
             Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::VERSION,
@@ -20174,6 +20221,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
             Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::VERSION,
             Self::VueValidVBind(_) => VueValidVBind::VERSION,
+            Self::VueValidVBindSync(_) => VueValidVBindSync::VERSION,
             Self::VueValidVCloak(_) => VueValidVCloak::VERSION,
             Self::VueValidVElse(_) => VueValidVElse::VERSION,
             Self::VueValidVElseIf(_) => VueValidVElseIf::VERSION,
@@ -21247,6 +21295,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(_) => VueNoMutatingProps::INFO,
             Self::VueNoNegatedCondition(_) => VueNoNegatedCondition::INFO,
             Self::VueNoNegatedVIfCondition(_) => VueNoNegatedVIfCondition::INFO,
+            Self::VueNoParsingError(_) => VueNoParsingError::INFO,
             Self::VueNoPotentialComponentOptionTypo(_) => VueNoPotentialComponentOptionTypo::INFO,
             Self::VueNoPropsShadow(_) => VueNoPropsShadow::INFO,
             Self::VueNoRefAsOperand(_) => VueNoRefAsOperand::INFO,
@@ -21282,6 +21331,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(_) => VueNoTextareaMustache::INFO,
             Self::VueNoThisInBeforeRouteEnter(_) => VueNoThisInBeforeRouteEnter::INFO,
             Self::VueNoUndefComponents(_) => VueNoUndefComponents::INFO,
+            Self::VueNoUndefProperties(_) => VueNoUndefProperties::INFO,
             Self::VueNoUnsupportedFeatures(_) => VueNoUnsupportedFeatures::INFO,
             Self::VueNoUnusedComponents(_) => VueNoUnusedComponents::INFO,
             Self::VueNoUnusedEmitDeclarations(_) => VueNoUnusedEmitDeclarations::INFO,
@@ -21353,6 +21403,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
             Self::VueValidTemplateRoot(_) => VueValidTemplateRoot::INFO,
             Self::VueValidVBind(_) => VueValidVBind::INFO,
+            Self::VueValidVBindSync(_) => VueValidVBindSync::INFO,
             Self::VueValidVCloak(_) => VueValidVCloak::INFO,
             Self::VueValidVElse(_) => VueValidVElse::INFO,
             Self::VueValidVElseIf(_) => VueValidVElseIf::INFO,
@@ -22303,6 +22354,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(rule) => rule.types_info(),
             Self::VueNoNegatedCondition(rule) => rule.types_info(),
             Self::VueNoNegatedVIfCondition(rule) => rule.types_info(),
+            Self::VueNoParsingError(rule) => rule.types_info(),
             Self::VueNoPotentialComponentOptionTypo(rule) => rule.types_info(),
             Self::VueNoPropsShadow(rule) => rule.types_info(),
             Self::VueNoRefAsOperand(rule) => rule.types_info(),
@@ -22336,6 +22388,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(rule) => rule.types_info(),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.types_info(),
             Self::VueNoUndefComponents(rule) => rule.types_info(),
+            Self::VueNoUndefProperties(rule) => rule.types_info(),
             Self::VueNoUnsupportedFeatures(rule) => rule.types_info(),
             Self::VueNoUnusedComponents(rule) => rule.types_info(),
             Self::VueNoUnusedEmitDeclarations(rule) => rule.types_info(),
@@ -22407,6 +22460,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::VueValidTemplateRoot(rule) => rule.types_info(),
             Self::VueValidVBind(rule) => rule.types_info(),
+            Self::VueValidVBindSync(rule) => rule.types_info(),
             Self::VueValidVCloak(rule) => rule.types_info(),
             Self::VueValidVElse(rule) => rule.types_info(),
             Self::VueValidVElseIf(rule) => rule.types_info(),
@@ -23352,6 +23406,7 @@ impl RuleEnum {
             Self::VueNoMutatingProps(rule) => rule.run_info(),
             Self::VueNoNegatedCondition(rule) => rule.run_info(),
             Self::VueNoNegatedVIfCondition(rule) => rule.run_info(),
+            Self::VueNoParsingError(rule) => rule.run_info(),
             Self::VueNoPotentialComponentOptionTypo(rule) => rule.run_info(),
             Self::VueNoPropsShadow(rule) => rule.run_info(),
             Self::VueNoRefAsOperand(rule) => rule.run_info(),
@@ -23385,6 +23440,7 @@ impl RuleEnum {
             Self::VueNoTextareaMustache(rule) => rule.run_info(),
             Self::VueNoThisInBeforeRouteEnter(rule) => rule.run_info(),
             Self::VueNoUndefComponents(rule) => rule.run_info(),
+            Self::VueNoUndefProperties(rule) => rule.run_info(),
             Self::VueNoUnsupportedFeatures(rule) => rule.run_info(),
             Self::VueNoUnusedComponents(rule) => rule.run_info(),
             Self::VueNoUnusedEmitDeclarations(rule) => rule.run_info(),
@@ -23456,6 +23512,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::VueValidTemplateRoot(rule) => rule.run_info(),
             Self::VueValidVBind(rule) => rule.run_info(),
+            Self::VueValidVBindSync(rule) => rule.run_info(),
             Self::VueValidVCloak(rule) => rule.run_info(),
             Self::VueValidVElse(rule) => rule.run_info(),
             Self::VueValidVElseIf(rule) => rule.run_info(),
@@ -24545,6 +24602,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::VueNoMutatingProps(VueNoMutatingProps::default()),
         RuleEnum::VueNoNegatedCondition(VueNoNegatedCondition::default()),
         RuleEnum::VueNoNegatedVIfCondition(VueNoNegatedVIfCondition::default()),
+        RuleEnum::VueNoParsingError(VueNoParsingError::default()),
         RuleEnum::VueNoPotentialComponentOptionTypo(VueNoPotentialComponentOptionTypo::default()),
         RuleEnum::VueNoPropsShadow(VueNoPropsShadow::default()),
         RuleEnum::VueNoRefAsOperand(VueNoRefAsOperand::default()),
@@ -24580,6 +24638,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::VueNoTextareaMustache(VueNoTextareaMustache::default()),
         RuleEnum::VueNoThisInBeforeRouteEnter(VueNoThisInBeforeRouteEnter::default()),
         RuleEnum::VueNoUndefComponents(VueNoUndefComponents::default()),
+        RuleEnum::VueNoUndefProperties(VueNoUndefProperties::default()),
         RuleEnum::VueNoUnsupportedFeatures(VueNoUnsupportedFeatures::default()),
         RuleEnum::VueNoUnusedComponents(VueNoUnusedComponents::default()),
         RuleEnum::VueNoUnusedEmitDeclarations(VueNoUnusedEmitDeclarations::default()),
@@ -24651,6 +24710,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::VueValidNextTick(VueValidNextTick::default()),
         RuleEnum::VueValidTemplateRoot(VueValidTemplateRoot::default()),
         RuleEnum::VueValidVBind(VueValidVBind::default()),
+        RuleEnum::VueValidVBindSync(VueValidVBindSync::default()),
         RuleEnum::VueValidVCloak(VueValidVCloak::default()),
         RuleEnum::VueValidVElse(VueValidVElse::default()),
         RuleEnum::VueValidVElseIf(VueValidVElseIf::default()),

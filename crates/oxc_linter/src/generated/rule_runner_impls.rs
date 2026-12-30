@@ -5981,6 +5981,11 @@ impl RuleRunner for crate::rules::vue::no_negated_v_if_condition::NoNegatedVIfCo
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
 
+impl RuleRunner for crate::rules::vue::no_parsing_error::NoParsingError {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
 impl RuleRunner
     for crate::rules::vue::no_potential_component_option_typo::NoPotentialComponentOptionTypo
 {
@@ -6162,6 +6167,11 @@ impl RuleRunner for crate::rules::vue::no_this_in_before_route_enter::NoThisInBe
 }
 
 impl RuleRunner for crate::rules::vue::no_undef_components::NoUndefComponents {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
+impl RuleRunner for crate::rules::vue::no_undef_properties::NoUndefProperties {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
@@ -6543,6 +6553,11 @@ impl RuleRunner for crate::rules::vue::valid_template_root::ValidTemplateRoot {
 }
 
 impl RuleRunner for crate::rules::vue::valid_v_bind::ValidVBind {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
+impl RuleRunner for crate::rules::vue::valid_v_bind_sync::ValidVBindSync {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }

@@ -1037,6 +1037,7 @@ pub(crate) mod vue {
     pub mod no_mutating_props;
     pub mod no_negated_condition;
     pub mod no_negated_v_if_condition;
+    pub mod no_parsing_error;
     pub mod no_potential_component_option_typo;
     pub mod no_props_shadow;
     pub mod no_ref_as_operand;
@@ -1070,6 +1071,7 @@ pub(crate) mod vue {
     pub mod no_textarea_mustache;
     pub mod no_this_in_before_route_enter;
     pub mod no_undef_components;
+    pub mod no_undef_properties;
     pub mod no_unsupported_features;
     pub mod no_unused_components;
     pub mod no_unused_emit_declarations;
@@ -1141,6 +1143,7 @@ pub(crate) mod vue {
     pub mod valid_next_tick;
     pub mod valid_template_root;
     pub mod valid_v_bind;
+    pub mod valid_v_bind_sync;
     pub mod valid_v_cloak;
     pub mod valid_v_else;
     pub mod valid_v_else_if;
