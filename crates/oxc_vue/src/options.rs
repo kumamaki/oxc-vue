@@ -39,6 +39,7 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/no-static-inline-styles"
         | "vue/no-unsupported-features"
         | "vue/no-unused-components"
+        | "vue/no-unused-properties"
         | "vue/no-unused-vars"
         | "vue/no-v-html"
         | "vue/require-toggle-inside-transition"
