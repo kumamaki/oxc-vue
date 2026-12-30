@@ -411,6 +411,17 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
 
     fn enter_function_body(&mut self, body: &mut FunctionBody<'a>, ctx: &mut TraverseCtx<'a>) {
         let mut frame = BodyFrame::new(ctx.current_scope_id());
+        // A single-use initializer can disappear before declarations are joined.
+        if let Some(Statement::VariableDeclaration(decl)) = body.statements.first()
+            && decl.kind.is_var()
+        {
+            frame.can_share_var = decl.declarations.iter().any(|d| {
+                d.id.get_binding_identifier().is_some_and(|id| {
+                    ctx.state.symbols.usage(id.symbol_id()).has_multiple_reads()
+                        && d.init.as_ref().is_some_and(|init| !init.is_literal())
+                })
+            });
+        }
         if !ctx.current_scope_flags().is_strict_mode() {
             frame.annex_b_functions =
                 inline_function::collect_nested_annex_b_functions(&body.statements);
@@ -490,7 +501,10 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
         stmts: &mut ArenaVec<'a, Statement<'a>>,
         ctx: &mut TraverseCtx<'a>,
     ) {
-        InlineFunction::collect::<true>(stmts, ctx);
+        let helpers = InlineFunction::collect(stmts, ctx);
+        if !helpers.is_empty() {
+            InlineFunction::inline_statement_helpers(stmts, helpers, ctx);
+        }
     }
 
     fn exit_statements(
@@ -498,6 +512,9 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
         stmts: &mut ArenaVec<'a, Statement<'a>>,
         ctx: &mut TraverseCtx<'a>,
     ) {
+        if ctx.parent().is_function_body() && ctx.state.body_frames.last().needs_inline_temps {
+            InlineFunction::inline_with_temporaries(stmts, ctx);
+        }
         if ctx.parent().is_function_body()
             && let Some(vars) = ctx.state.body_frames.last_mut().iife_vars.take()
         {

@@ -1904,6 +1904,11 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
         substituter.visit_expr(target_expr) == ControlFlow::Break(true)
     }
 
+    fn replacement_may_change(&self) -> bool {
+        !self.replacement.is_literal_value(true, self.ctx)
+            && PeepholeOptimizations::member_part_blocks_reorder(self.replacement, self.ctx)
+    }
+
     /// Returns `ControlFlow::Break(true)` when the expression is successfully replaced.
     /// Returns `ControlFlow::Break(false)` when the expression is not replaced, and cannot try the subsequent expressions.
     /// Returns `ControlFlow::Continue(())` when the expression is not replaced, and can try the subsequent expressions.
@@ -1956,12 +1961,16 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
                 self.ctx.state.move_comments(source_id, import_expr.source.node_id());
                 result?;
 
-                // The "import()" expression has side effects but the side effects are
-                // always asynchronous so there is no way for the side effects to modify
-                // the replacement value. So it's ok to reorder the replacement value
-                // past the "import()" expression assuming everything else checks out.
+                // Loading is asynchronous, but specifier conversion and option
+                // evaluation (including attribute getters) happen synchronously.
+                let may_run_user_code = import_expr.options.is_some()
+                    || matches!(
+                        import_expr.source.value_type(self.ctx),
+                        ValueType::Object | ValueType::Undetermined
+                    );
                 if !self.replacement_has_side_effect
                     && !import_expr.source.may_have_side_effects(self.ctx)
+                    && (!may_run_user_code || !self.replacement_may_change())
                 {
                     return ControlFlow::Continue(());
                 }
@@ -2001,18 +2010,20 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
                     // ```
                     return ControlFlow::Break(false);
                 }
-                if assign_expr.operator != AssignmentOperator::Assign
-                    && self.replacement_has_side_effect
-                {
-                    // If this is a read-modify-write assignment and the replacement has side
-                    // effects, don't reorder it past the assignment target. The assignment
-                    // target is being read so it may be changed by the side effect. For
-                    // example, "fn()" may change "foo" here:
-                    // ```js
-                    // let a = fn();
-                    // foo += a;
-                    // ```
-                    return ControlFlow::Break(false);
+                if assign_expr.operator != AssignmentOperator::Assign {
+                    // A replacement can change the target before its read. Conversely,
+                    // GetValue can invoke a getter that changes a saved RHS value.
+                    let read_may_have_effects = match &assign_expr.left {
+                        AssignmentTarget::AssignmentTargetIdentifier(id) => {
+                            id.may_have_side_effects(self.ctx)
+                        }
+                        _ => true,
+                    };
+                    if self.replacement_has_side_effect
+                        || (read_may_have_effects && self.replacement_may_change())
+                    {
+                        return ControlFlow::Break(false);
+                    }
                 }
                 if self.replacement_has_side_effect {
                     // If the assignment target may depend on side effects of the replacement,

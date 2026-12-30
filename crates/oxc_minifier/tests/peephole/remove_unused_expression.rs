@@ -33,6 +33,13 @@ fn preserve_throwing_from_code_point_calls() {
     test("String.fromCodePoint(undefined)", "String.fromCodePoint(void 0)");
     test_same("String.fromCodePoint(65, '0x110000')");
     test_same("String.fromCodePoint('abc')");
+    test_same("String.fromCodePoint(...'1a')");
+    test("String.fromCodePoint(...'42')", "");
+    test_same("String.fromCodePoint(typeof missing)");
+    test_same("String.fromCodePoint(65, function() {})");
+    test_same("String.fromCodePoint(() => 1)");
+    test("String.fromCharCode(() => 1)", "");
+    test("String.fromCharCode(typeof x)", "");
     test("String.fromCodePoint('65', '-0', null)", "");
     test("String.fromCharCode('3.14', undefined)", "");
 }
@@ -125,7 +132,7 @@ fn test_remove_unused_this() {
     );
 
     // Non-derived constructors always have `this` initialized — safe to drop.
-    test("export class Foo { constructor() { this; } }", "export class Foo { constructor() {} }");
+    test("export class Foo { constructor() { this; } }", "export class Foo {}");
     // Derived constructor, but `this` is after `super()` — safe to drop.
     test(
         "export class Foo extends Bar { constructor() { super(); this; } }",
@@ -163,7 +170,7 @@ fn test_remove_unused_this() {
     // belongs to the inner constructor, not the outer one.
     test(
         "export class A extends B { constructor() { class C { constructor() { this; } } super(); } }",
-        "export class A extends B { constructor() { class C { constructor() {} } super(); } }",
+        "export class A extends B { constructor() { class C {} super(); } }",
     );
 
     // A nested class's computed key uses the outer constructor's `this`, so a
@@ -544,6 +551,9 @@ fn test_object_literal() {
     // Object-spread may trigger getters.
     test_same("({...a})");
     test_same("({...foo()})");
+    test_same("export function f(p) { ({ ...{ ...p, set x(v) {} } }); }");
+    test_same("({...{...{get [Symbol.iterator](){throw 1}}, set x(v) {}}})");
+    test_same("export function f(p) { ({ ...{ ...p, x() { return super.x } } }); }");
     // Spreading object literals is safe if contents are safe.
     test("({...{}})", "");
     test("({...{a: 1}})", "");
@@ -623,6 +633,12 @@ fn test_remove_unused_uninitialized_module_var_expression() {
 
 #[test]
 fn test_fold_call_expression() {
+    test_same("parseInt('1', 1n)");
+    test_same("Number.parseInt('1', 1n)");
+    test_same("parseInt(...'', '1', 1n)");
+    test("Number.parseInt(10n, 10, 1n)", "");
+    test_same("URL.canParse(...'')");
+    test("URL.canParse(...'', 'x')", "");
     test(
         "export function f(foo) { Uint8Array.of(foo); BigInt64Array.of(foo); }",
         "export function f(foo) {}",
