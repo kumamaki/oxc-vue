@@ -33,11 +33,13 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/no-bare-strings-in-template"
         | "script/no-boolean-default"
         | "vue/no-child-content"
+        | "vue/no-deprecated-slot-attribute"
         | "vue/no-duplicate-attributes"
         | "vue/no-irregular-whitespace"
         | "vue/no-lone-template"
         | "vue/no-multiple-template-root"
         | "vue/no-mutating-props"
+        | "script/no-potential-component-option-typo"
         | "vue/no-static-inline-styles"
         | "vue/no-unsupported-features"
         | "vue/no-unused-components"
@@ -56,6 +58,7 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/valid-v-slot" => Some(SingleValue),
         "vue/attribute-hyphenation"
         | "vue/html-quotes"
+        | "vue/prefer-true-attribute-shorthand"
         | "vue/v-on-event-hyphenation"
         | "vue/v-on-handler-style" => Some(FirstAndObject { key: "style", object_only: false }),
         "vue/component-name-in-template-casing" | "script/custom-event-name-casing" => {

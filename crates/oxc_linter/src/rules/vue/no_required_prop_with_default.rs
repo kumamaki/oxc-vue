@@ -1,4 +1,6 @@
 use rustc_hash::FxHashSet;
+use schemars::JsonSchema;
+use serde::Deserialize;
 
 use oxc_ast::{
     AstKind, StaticPropertyName,
@@ -18,7 +20,7 @@ use crate::{
     context::LintContext,
     fixer::{RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
-    rule::Rule,
+    rule::{DefaultRuleConfig, Rule},
     utils::for_each_define_props_type_signature,
 };
 
@@ -32,8 +34,12 @@ fn no_required_prop_with_default_diagnostic(
         .with_label(span)
 }
 
-#[derive(Debug, Default, Clone)]
-pub struct NoRequiredPropWithDefault;
+#[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct NoRequiredPropWithDefault {
+    /// If `true`, enables autofixing required props with defaults to be optional.
+    autofix: bool,
+}
 
 declare_oxc_lint!(
     /// ### What it does
@@ -81,26 +87,31 @@ declare_oxc_lint!(
     vue,
     suspicious,
     recommended,
-    suggestion,
+    conditional_fix_suggestion,
+    config = NoRequiredPropWithDefault,
     version = "1.17.0",
     short_description = "Enforce props with default values to be optional.",
 );
 
 impl Rule for NoRequiredPropWithDefault {
+    fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::error::Error> {
+        DefaultRuleConfig::<Self>::from_value(value).map(DefaultRuleConfig::into_inner)
+    }
+
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         match node.kind() {
             AstKind::CallExpression(call_expr) => {
                 if ctx.file_extension().is_some_and(|ext| ext == "vue") {
-                    Self::run_on_vue(node.id(), call_expr, ctx);
+                    self.run_on_vue(node.id(), call_expr, ctx);
                 } else {
-                    Self::check_define_component(call_expr, ctx);
+                    self.check_define_component(call_expr, ctx);
                 }
             }
             AstKind::ExportDefaultDeclaration(export_default_decl)
                 if ctx.file_extension().is_some_and(|ext| ext == "vue")
                     && ctx.frameworks_options() != FrameworkOptions::VueSetup =>
             {
-                Self::run_on_composition(export_default_decl, ctx);
+                self.run_on_composition(export_default_decl, ctx);
             }
             _ => {}
         }
@@ -108,15 +119,15 @@ impl Rule for NoRequiredPropWithDefault {
 }
 
 impl NoRequiredPropWithDefault {
-    fn run_on_vue<'a>(node_id: NodeId, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
+    fn run_on_vue<'a>(&self, node_id: NodeId, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
         if ctx.frameworks_options() == FrameworkOptions::VueSetup {
-            Self::run_on_setup(node_id, call_expr, ctx);
+            self.run_on_setup(node_id, call_expr, ctx);
         } else {
-            Self::check_define_component(call_expr, ctx);
+            self.check_define_component(call_expr, ctx);
         }
     }
 
-    fn check_define_component<'a>(call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
+    fn check_define_component<'a>(&self, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
         // only check `defineComponent` method
         // e.g. `let component = defineComponent({ props: { name: { required: true, default: 'a' } } })`
         let Some(ident) = call_expr.callee.get_identifier_reference() else {
@@ -127,11 +138,11 @@ impl NoRequiredPropWithDefault {
             let Some(Expression::ObjectExpression(obj)) = arg.as_expression() else {
                 return;
             };
-            handle_object_expression(ctx, obj);
+            handle_object_expression(ctx, obj, self.autofix);
         }
     }
 
-    fn run_on_setup<'a>(node_id: NodeId, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
+    fn run_on_setup<'a>(&self, node_id: NodeId, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
         let Some(ident) = call_expr.callee.get_identifier_reference() else {
             return;
         };
@@ -147,7 +158,7 @@ impl NoRequiredPropWithDefault {
                     // 2. const { name = 'a' } =  defineProps({ name: { required: true } })
                     let key_hash =
                         collect_hash_from_variable_declarator(ctx, node_id).unwrap_or_default();
-                    handle_prop_object(ctx, obj, Some(&key_hash));
+                    handle_prop_object(ctx, obj, Some(&key_hash), self.autofix);
                 }
                 if call_expr.arguments.is_empty() {
                     // if `defineProps` is used without arguments, we need to check the type arguments
@@ -159,7 +170,7 @@ impl NoRequiredPropWithDefault {
                         return;
                     };
                     if let Some(key_hash) = collect_hash_from_variable_declarator(ctx, node_id) {
-                        handle_type_argument(ctx, first_type_argument, &key_hash);
+                        handle_type_argument(ctx, first_type_argument, &key_hash, self.autofix);
                     }
                 }
             }
@@ -170,24 +181,23 @@ impl NoRequiredPropWithDefault {
                 if let (Some(first_arg_expr), Some(second_arg_expr)) =
                     (first_arg.as_expression(), second_arg.as_expression())
                 {
-                    let Expression::ObjectExpression(second_obj_expr) =
-                        second_arg_expr.get_inner_expression()
-                    else {
+                    let Some(second_obj_expr) = resolve_defaults_object(ctx, second_arg_expr) else {
                         return;
                     };
                     let Some(key_hash) = collect_hash_from_object_expr(second_obj_expr) else {
                         return;
                     };
-                    process_define_props_call(ctx, first_arg_expr, &key_hash);
+                    process_define_props_call(ctx, first_arg_expr, &key_hash, self.autofix);
                 }
             }
             _ => {
-                Self::check_define_component(call_expr, ctx);
+                self.check_define_component(call_expr, ctx);
             }
         }
     }
 
     fn run_on_composition<'a>(
+        &self,
         export_default_decl: &ExportDefaultDeclaration<'a>,
         ctx: &LintContext<'a>,
     ) {
@@ -196,7 +206,31 @@ impl NoRequiredPropWithDefault {
         else {
             return;
         };
-        handle_object_expression(ctx, obj_expr);
+        handle_object_expression(ctx, obj_expr, self.autofix);
+    }
+}
+
+fn resolve_defaults_object<'a, 'b>(
+    ctx: &LintContext<'a>,
+    expression: &'b Expression<'a>,
+) -> Option<&'b ObjectExpression<'a>>
+where
+    'a: 'b,
+{
+    match expression.get_inner_expression() {
+        Expression::ObjectExpression(obj) => Some(obj),
+        Expression::Identifier(ident) => {
+            let symbol_id = ctx.scoping().get_reference(ident.reference_id()).symbol_id()?;
+            let AstKind::VariableDeclarator(decl) = ctx.symbol_declaration(symbol_id).kind() else {
+                return None;
+            };
+            let Expression::ObjectExpression(obj) = decl.init.as_ref()?.get_inner_expression()
+            else {
+                return None;
+            };
+            Some(obj)
+        }
+        _ => None,
     }
 }
 
@@ -253,6 +287,7 @@ fn process_define_props_call<'a>(
     ctx: &LintContext<'a>,
     first_arg_expr: &Expression<'a>,
     key_hash: &FxHashSet<StaticPropertyName<'a>>,
+    autofix: bool,
 ) {
     let Expression::CallExpression(first_call_expr) = first_arg_expr.get_inner_expression() else {
         return;
@@ -270,7 +305,7 @@ fn process_define_props_call<'a>(
         return;
     };
 
-    handle_type_argument(ctx, first_type_argument, key_hash);
+    handle_type_argument(ctx, first_type_argument, key_hash, autofix);
 }
 
 /// Creates a fix that inserts `?` after the property key to make it optional.
@@ -283,6 +318,7 @@ fn handle_type_argument<'a>(
     ctx: &LintContext<'a>,
     ts_type: &TSType<'a>,
     key_hash: &FxHashSet<StaticPropertyName<'a>>,
+    autofix: bool,
 ) {
     for_each_define_props_type_signature(ts_type, ctx, &mut |item| {
         let (key_name, optional, key) = match item {
@@ -306,6 +342,8 @@ fn handle_type_argument<'a>(
             let fix_span = Span::new(key.span().start, key.span().end + 1);
             if ctx.has_comments_between(fix_span) {
                 ctx.diagnostic(diagnostic);
+            } else if autofix {
+                ctx.diagnostic_with_fix(diagnostic, |fixer| create_optional_fix(fixer, key));
             } else {
                 ctx.diagnostic_with_suggestion(diagnostic, |fixer| create_optional_fix(fixer, key));
             }
@@ -313,20 +351,21 @@ fn handle_type_argument<'a>(
     });
 }
 
-fn handle_object_expression<'a>(ctx: &LintContext<'a>, obj: &ObjectExpression<'a>) {
+fn handle_object_expression<'a>(ctx: &LintContext<'a>, obj: &ObjectExpression<'a>, autofix: bool) {
     let Some(ObjectPropertyKind::ObjectProperty(prop_obj)) = obj.find_property("props") else {
         return;
     };
     let Expression::ObjectExpression(prop_obj_expr) = prop_obj.value.get_inner_expression() else {
         return;
     };
-    handle_prop_object(ctx, prop_obj_expr, None);
+    handle_prop_object(ctx, prop_obj_expr, None, autofix);
 }
 
 fn handle_prop_object<'a>(
     ctx: &LintContext<'a>,
     obj: &ObjectExpression<'a>,
     key_hash: Option<&FxHashSet<StaticPropertyName<'a>>>,
+    autofix: bool,
 ) {
     obj.properties.iter().for_each(|v| {
         let Some(inner_key) = v.key().and_then(oxc_ast::ast::PropertyKey::static_name) else {
@@ -374,6 +413,10 @@ fn handle_prop_object<'a>(
                         // Check for comments around the value before applying fix
                         if ctx.has_comments_between(span) {
                             ctx.diagnostic(diagnostic);
+                        } else if autofix {
+                            ctx.diagnostic_with_fix(diagnostic, |fixer| {
+                                fixer.replace(span, "false")
+                            });
                         } else {
                             ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
                                 fixer.replace(span, "false")
@@ -1484,6 +1527,30 @@ fn test() {
             </script>
             "#,
             None,
+            Some(PathBuf::from("test.vue")),
+        ),
+        (
+            r#"
+            <script setup lang="ts">
+              interface TestPropType {
+                name: string
+                age?: number
+              }
+              const defaults = { name: "World" };
+              const props = withDefaults(defineProps<TestPropType>(), defaults);
+            </script>
+            "#,
+            r#"
+            <script setup lang="ts">
+              interface TestPropType {
+                name?: string
+                age?: number
+              }
+              const defaults = { name: "World" };
+              const props = withDefaults(defineProps<TestPropType>(), defaults);
+            </script>
+            "#,
+            Some(serde_json::json!([{ "autofix": true }])),
             Some(PathBuf::from("test.vue")),
         ),
     ];
