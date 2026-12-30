@@ -44,7 +44,9 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/no-unused-properties"
         | "vue/no-unused-vars"
         | "vue/no-v-html"
+        | "vue/require-component-registration"
         | "vue/require-toggle-inside-transition"
+        | "vue/sfc-element-order"
         | "vue/slot-name-casing"
         | "vue/this-in-template"
         | "vue/v-on-style"
@@ -237,6 +239,20 @@ mod tests {
             validate_options(
                 "vue/match-component-file-name",
                 &[json!({ "extensions": ["vue", "jsx"], "shouldMatchCase": true })],
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_options(
+                "vue/sfc-element-order",
+                &[json!({ "order": ["script", "template", "style"] })],
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_options(
+                "vue/require-component-registration",
+                &[json!({ "ignorePatterns": ["^C[A-Z]"] })],
             )
             .is_ok()
         );

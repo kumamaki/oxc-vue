@@ -957,6 +957,7 @@ pub(crate) mod vue {
     pub mod attribute_hyphenation;
     pub mod attributes_order;
     pub mod block_lang;
+    pub mod block_order;
     pub mod camelcase;
     pub mod component_definition_name_casing;
     pub mod component_name_in_template_casing;
@@ -990,6 +991,7 @@ pub(crate) mod vue {
     pub mod no_console;
     pub mod no_constant_condition;
     pub mod no_content_outside_block;
+    pub mod no_custom_modifiers_on_v_model;
     pub mod no_define_model_default;
     pub mod no_deprecated_data_object_declaration;
     pub mod no_deprecated_delete_set;
@@ -1016,6 +1018,7 @@ pub(crate) mod vue {
     pub mod no_dupe_v_else_if;
     pub mod no_duplicate_attr_inheritance;
     pub mod no_duplicate_attributes;
+    pub mod no_duplicate_class_names;
     pub mod no_empty_component_block;
     pub mod no_empty_pattern;
     pub mod no_export_in_script_setup;
@@ -1037,6 +1040,7 @@ pub(crate) mod vue {
     pub mod no_potential_component_option_typo;
     pub mod no_props_shadow;
     pub mod no_ref_as_operand;
+    pub mod no_ref_object_reactivity_loss;
     pub mod no_required_prop_with_default;
     pub mod no_reserved_component_names;
     pub mod no_reserved_keys;
@@ -1054,6 +1058,7 @@ pub(crate) mod vue {
     pub mod no_restricted_v_bind;
     pub mod no_restricted_v_on;
     pub mod no_root_v_if;
+    pub mod no_setup_props_reactivity_loss;
     pub mod no_shadow_native_events;
     pub mod no_shared_component_data;
     pub mod no_side_effects_in_computed_properties;
@@ -1064,6 +1069,7 @@ pub(crate) mod vue {
     pub mod no_template_target_blank;
     pub mod no_textarea_mustache;
     pub mod no_this_in_before_route_enter;
+    pub mod no_undef_components;
     pub mod no_unsupported_features;
     pub mod no_unused_components;
     pub mod no_unused_emit_declarations;
@@ -1088,6 +1094,8 @@ pub(crate) mod vue {
     pub mod order_in_components;
     pub mod prefer_define_options;
     pub mod prefer_import_from_vue;
+    pub mod prefer_prop_type_boolean_first;
+    pub mod prefer_separate_static_class;
     pub mod prefer_single_event_payload;
     pub mod prefer_template;
     pub mod prefer_true_attribute_shorthand;
@@ -1101,6 +1109,7 @@ pub(crate) mod vue {
     pub mod require_direct_export;
     pub mod require_explicit_emits;
     pub mod require_explicit_slots;
+    pub mod require_expose;
     pub mod require_macro_variable_name;
     pub mod require_prop_comment;
     pub mod require_prop_type_constructor;
@@ -1128,6 +1137,7 @@ pub(crate) mod vue {
     pub mod valid_define_emits;
     pub mod valid_define_options;
     pub mod valid_define_props;
+    pub mod valid_model_definition;
     pub mod valid_next_tick;
     pub mod valid_template_root;
     pub mod valid_v_bind;

@@ -18,7 +18,17 @@ const groups = ["vue", "script", "html", "ecosystem"];
 // or declares the rule ID via a constant rather than an inline literal.
 const aliases = {
   "attributes-order": "vue/attribute-order",
+  "block-order": "vue/sfc-element-order",
   "match-component-file-name": "vue/match-component-file-name",
+  "no-custom-modifiers-on-v-model": "vue/no-custom-modifiers-on-v-model",
+  "no-duplicate-class-names": "html/no-duplicate-class",
+  "no-ref-object-reactivity-loss": "vue/no-ref-object-reactivity-loss",
+  "no-setup-props-reactivity-loss": "vue/no-setup-props-reactivity-loss",
+  "no-undef-components": "vue/require-component-registration",
+  "prefer-prop-type-boolean-first": "vue/prefer-prop-type-boolean-first",
+  "prefer-separate-static-class": "vapor/prefer-static-class",
+  "require-expose": "vue/require-expose",
+  "valid-model-definition": "vue/valid-model-definition",
 };
 
 const vizeNames = new Set(
