@@ -14681,6 +14681,15 @@ impl RuleEnum {
             Self::VueNoReservedProps(_) => {
                 Ok(Self::VueNoReservedProps(VueNoReservedProps::from_configuration(value)?))
             }
+            Self::VueNoRestrictedComponentNames(_) => Ok(Self::VueNoRestrictedComponentNames(
+                VueNoRestrictedComponentNames::from_configuration(value)?,
+            )),
+            Self::VueNoRestrictedComponentOptions(_) => Ok(Self::VueNoRestrictedComponentOptions(
+                VueNoRestrictedComponentOptions::from_configuration(value)?,
+            )),
+            Self::VueNoRestrictedProps(_) => {
+                Ok(Self::VueNoRestrictedProps(VueNoRestrictedProps::from_configuration(value)?))
+            }
             Self::VuePropNameCasing(_) => {
                 Ok(Self::VuePropNameCasing(VuePropNameCasing::from_configuration(value)?))
             }
