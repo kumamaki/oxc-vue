@@ -1,7 +1,11 @@
 //! Native `oxc_vue` template & SFC rules.
 
+pub mod attributes_order;
 pub mod class_and_directive_rules;
 pub mod deprecated_template_rules;
+pub mod directive_style_rules;
+pub mod html_style_rules;
+pub mod multi_word_component_names;
 pub mod no_deprecated_html_elements;
 pub mod no_dollar_el;
 pub mod no_dupe_v_else_if;
@@ -10,8 +14,14 @@ pub mod no_v_model_argument;
 pub mod prefer_define_options;
 pub mod require_name_property;
 pub mod restricted_component_names;
+pub mod script_component_rules;
+pub mod script_reactivity_and_calls;
+pub mod sfc_block_rules;
 pub mod static_class_names_order;
 pub mod template_essential_rules;
+pub mod template_expr_rules;
+pub mod template_restriction_rules;
+pub mod template_scope_and_handlers;
 pub mod v_for_delimiter_style;
 pub mod v_for_rules;
 pub mod v_if_else_key;
@@ -30,6 +40,7 @@ use serde_json::Value;
 use crate::{
     Finding, html_errors::NoParsingErrorOptions, sfc::SfcDocument, suppressions::SuppressionMap,
 };
+use attributes_order::AttributesOrderOptions;
 use class_and_directive_rules::{
     ClassAndDirectiveConfig, NoTemplateTargetBlankOptions, NoVHtmlOptions,
     RULE_NO_CUSTOM_MODIFIERS_ON_V_MODEL, RULE_NO_DUPLICATE_CLASS_NAMES,
@@ -46,9 +57,43 @@ use deprecated_template_rules::{
     RULE_NO_DEPRECATED_V_IS, RULE_NO_DEPRECATED_V_ON_NATIVE_MODIFIER,
     RULE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS,
 };
+use directive_style_rules::{
+    AttributeHyphenationOptions, DirectiveStyleConfig, PreferTrueAttributeShorthandOptions,
+    RULE_ATTRIBUTE_HYPHENATION, RULE_PREFER_TRUE_ATTRIBUTE_SHORTHAND, RULE_PREFER_V_MODEL,
+    RULE_SLOT_NAME_CASING, RULE_THIS_IN_TEMPLATE, RULE_V_BIND_STYLE, RULE_V_ON_EVENT_HYPHENATION,
+    RULE_V_ON_STYLE, RULE_V_SLOT_STYLE, SlotNameCasingOption, ThisInTemplateMode,
+    VBindStyleOptions, VOnEventHyphenationOptions, VOnStyleOptions, VSlotStyleOptions,
+};
+use html_style_rules::{
+    HtmlButtonHasTypeOptions, HtmlQuotesOptions, HtmlSelfClosingOptions, HtmlStyleConfig,
+    MustacheSpacingStyle, NoLiteralsInTemplateOptions, NoMultiSpacesOptions,
+    RULE_HTML_BUTTON_HAS_TYPE, RULE_HTML_END_TAGS, RULE_HTML_QUOTES, RULE_HTML_SELF_CLOSING,
+    RULE_MUSTACHE_INTERPOLATION_SPACING, RULE_NO_LITERALS_IN_TEMPLATE, RULE_NO_MULTI_SPACES,
+    RULE_NO_NEGATED_V_IF_CONDITION, RULE_NO_USELESS_MUSTACHES,
+    RULE_NO_USELESS_TEMPLATE_ATTRIBUTES, RULE_NO_USELESS_V_BIND, UselessStringOptions,
+};
+use multi_word_component_names::MultiWordComponentNamesOptions;
 use no_deprecated_html_elements::NoDeprecatedHtmlElementsOptions;
 use require_name_property::RequireNamePropertyOptions;
 use restricted_component_names::RestrictedComponentNamesOptions;
+use script_component_rules::{
+    ComponentApiStyleOptions, DefineMacrosOrderOptions, MatchComponentFileNameOptions,
+    OrderInComponentsOptions, RULE_COMPONENT_API_STYLE, RULE_DEFINE_MACROS_ORDER,
+    RULE_JSX_USES_VARS, RULE_MATCH_COMPONENT_FILE_NAME, RULE_ORDER_IN_COMPONENTS,
+    RULE_REQUIRE_EXPOSE, RULE_SORT_KEYS, ScriptComponentConfig, SortKeysOptions,
+};
+use script_reactivity_and_calls::{
+    NoRestrictedCallAfterAwaitOptions, NoRestrictedCustomEventOptions, RULE_NO_REF_AS_OPERAND,
+    RULE_NO_REF_OBJECT_REACTIVITY_LOSS, RULE_NO_RESTRICTED_CALL_AFTER_AWAIT,
+    RULE_NO_RESTRICTED_CUSTOM_EVENT, RULE_NO_SETUP_PROPS_REACTIVITY_LOSS, ScriptReactivityConfig,
+};
+use sfc_block_rules::{
+    BlockLangOptions, BlockOrderOptions, EnforceStyleAttributeOptions, MaxLinesPerBlockOptions,
+    MaxTemplateDepthOptions, NoRestrictedBlockOptions, RULE_BLOCK_LANG, RULE_BLOCK_ORDER,
+    RULE_ENFORCE_STYLE_ATTRIBUTE, RULE_MAX_LINES_PER_BLOCK, RULE_MAX_TEMPLATE_DEPTH,
+    RULE_NO_CONTENT_OUTSIDE_BLOCK, RULE_NO_EMPTY_COMPONENT_BLOCK, RULE_NO_RESTRICTED_BLOCK,
+    SfcBlockConfig,
+};
 use template_essential_rules::{
     NoChildContentOptions, NoDuplicateAttributesOptions, NoLoneTemplateOptions,
     NoMultipleTemplateRootOptions, NoVTextVHtmlOnComponentOptions, RULE_NO_CHILD_CONTENT,
@@ -56,6 +101,29 @@ use template_essential_rules::{
     RULE_NO_TEMPLATE_KEY, RULE_NO_TEXTAREA_MUSTACHE, RULE_NO_V_TEXT_V_HTML_ON_COMPONENT,
     RULE_REQUIRE_COMPONENT_IS, RULE_REQUIRE_TOGGLE_INSIDE_TRANSITION,
     RequireToggleInsideTransitionOptions, TemplateEssentialConfig,
+};
+use template_expr_rules::{
+    CamelcaseOptions, DotNotationOptions, EqeqeqOptions, NoConsoleOptions,
+    NoConstantConditionOptions, NoEmptyPatternOptions, NoImplicitCoercionOptions,
+    NoRestrictedSyntaxOptions, ObjectShorthandOptions, QuotePropsOptions, RULE_CAMELCASE,
+    RULE_DOT_NOTATION, RULE_EQEQEQ, RULE_NO_CONSOLE, RULE_NO_CONSTANT_CONDITION,
+    RULE_NO_EMPTY_PATTERN, RULE_NO_IMPLICIT_COERCION, RULE_NO_LOSS_OF_PRECISION,
+    RULE_NO_NEGATED_CONDITION, RULE_NO_RESTRICTED_SYNTAX, RULE_NO_SPARSE_ARRAYS,
+    RULE_NO_USELESS_CONCAT, RULE_OBJECT_SHORTHAND, RULE_PREFER_TEMPLATE, RULE_QUOTE_PROPS,
+    TemplateExprConfig,
+};
+use template_restriction_rules::{
+    ComponentNameInTemplateCasingOptions, NoBareStringsOptions, NoIrregularWhitespaceOptions,
+    NoRestrictedClassOptions, NoRestrictedHtmlElementsOptions, NoRestrictedStaticAttributeOptions,
+    NoRestrictedVBindOptions, NoRestrictedVOnOptions, NoStaticInlineStylesOptions,
+    RULE_COMPONENT_NAME_IN_TEMPLATE_CASING, RULE_NO_BARE_STRINGS_IN_TEMPLATE,
+    RULE_NO_IRREGULAR_WHITESPACE, RULE_NO_RESTRICTED_CLASS, RULE_NO_RESTRICTED_HTML_ELEMENTS,
+    RULE_NO_RESTRICTED_STATIC_ATTRIBUTE, RULE_NO_RESTRICTED_V_BIND, RULE_NO_RESTRICTED_V_ON,
+    RULE_NO_STATIC_INLINE_STYLES, TemplateRestrictionConfig,
+};
+use template_scope_and_handlers::{
+    NoTemplateShadowOptions, RULE_NO_TEMPLATE_SHADOW, RULE_V_ON_HANDLER_STYLE,
+    VOnHandlerStyleOptions,
 };
 use v_for_delimiter_style::VForDelimiterStyle;
 use v_for_rules::{
@@ -141,6 +209,74 @@ pub fn is_native_rule(rule: &str) -> bool {
             | RULE_PREFER_SEPARATE_STATIC_CLASS
             | RULE_NO_ROOT_V_IF
             | RULE_USE_V_ON_EXACT
+            | RULE_BLOCK_LANG
+            | RULE_BLOCK_ORDER
+            | RULE_ENFORCE_STYLE_ATTRIBUTE
+            | RULE_MAX_LINES_PER_BLOCK
+            | RULE_MAX_TEMPLATE_DEPTH
+            | RULE_NO_CONTENT_OUTSIDE_BLOCK
+            | RULE_NO_EMPTY_COMPONENT_BLOCK
+            | RULE_NO_RESTRICTED_BLOCK
+            | multi_word_component_names::RULE_NAME
+            | RULE_HTML_BUTTON_HAS_TYPE
+            | RULE_HTML_END_TAGS
+            | RULE_HTML_QUOTES
+            | RULE_HTML_SELF_CLOSING
+            | RULE_NO_NEGATED_V_IF_CONDITION
+            | RULE_NO_USELESS_MUSTACHES
+            | RULE_NO_USELESS_TEMPLATE_ATTRIBUTES
+            | RULE_NO_USELESS_V_BIND
+            | RULE_NO_LITERALS_IN_TEMPLATE
+            | RULE_NO_MULTI_SPACES
+            | RULE_MUSTACHE_INTERPOLATION_SPACING
+            | RULE_ATTRIBUTE_HYPHENATION
+            | RULE_V_BIND_STYLE
+            | RULE_V_ON_STYLE
+            | RULE_V_SLOT_STYLE
+            | RULE_V_ON_EVENT_HYPHENATION
+            | RULE_SLOT_NAME_CASING
+            | RULE_THIS_IN_TEMPLATE
+            | RULE_PREFER_TRUE_ATTRIBUTE_SHORTHAND
+            | RULE_PREFER_V_MODEL
+            | RULE_NO_RESTRICTED_CLASS
+            | RULE_NO_RESTRICTED_HTML_ELEMENTS
+            | RULE_NO_RESTRICTED_STATIC_ATTRIBUTE
+            | RULE_NO_RESTRICTED_V_BIND
+            | RULE_NO_RESTRICTED_V_ON
+            | RULE_NO_STATIC_INLINE_STYLES
+            | RULE_NO_BARE_STRINGS_IN_TEMPLATE
+            | RULE_NO_IRREGULAR_WHITESPACE
+            | RULE_COMPONENT_NAME_IN_TEMPLATE_CASING
+            | attributes_order::RULE_NAME
+            | RULE_NO_TEMPLATE_SHADOW
+            | RULE_V_ON_HANDLER_STYLE
+            | RULE_CAMELCASE
+            | RULE_DOT_NOTATION
+            | RULE_EQEQEQ
+            | RULE_NO_CONSOLE
+            | RULE_NO_CONSTANT_CONDITION
+            | RULE_NO_EMPTY_PATTERN
+            | RULE_NO_IMPLICIT_COERCION
+            | RULE_NO_LOSS_OF_PRECISION
+            | RULE_NO_NEGATED_CONDITION
+            | RULE_NO_RESTRICTED_SYNTAX
+            | RULE_NO_SPARSE_ARRAYS
+            | RULE_NO_USELESS_CONCAT
+            | RULE_OBJECT_SHORTHAND
+            | RULE_PREFER_TEMPLATE
+            | RULE_QUOTE_PROPS
+            | RULE_COMPONENT_API_STYLE
+            | RULE_DEFINE_MACROS_ORDER
+            | RULE_ORDER_IN_COMPONENTS
+            | RULE_MATCH_COMPONENT_FILE_NAME
+            | RULE_REQUIRE_EXPOSE
+            | RULE_SORT_KEYS
+            | RULE_JSX_USES_VARS
+            | RULE_NO_REF_AS_OPERAND
+            | RULE_NO_REF_OBJECT_REACTIVITY_LOSS
+            | RULE_NO_RESTRICTED_CALL_AFTER_AWAIT
+            | RULE_NO_RESTRICTED_CUSTOM_EVENT
+            | RULE_NO_SETUP_PROPS_REACTIVITY_LOSS
     )
 }
 
@@ -167,6 +303,58 @@ pub fn supports_native_options(rule: &str) -> bool {
             | RULE_NO_DEPRECATED_SLOT_ATTRIBUTE
             | RULE_NO_V_HTML
             | RULE_NO_TEMPLATE_TARGET_BLANK
+            | RULE_BLOCK_LANG
+            | RULE_BLOCK_ORDER
+            | RULE_ENFORCE_STYLE_ATTRIBUTE
+            | RULE_MAX_LINES_PER_BLOCK
+            | RULE_MAX_TEMPLATE_DEPTH
+            | RULE_NO_RESTRICTED_BLOCK
+            | multi_word_component_names::RULE_NAME
+            | RULE_HTML_BUTTON_HAS_TYPE
+            | RULE_HTML_QUOTES
+            | RULE_HTML_SELF_CLOSING
+            | RULE_NO_USELESS_MUSTACHES
+            | RULE_NO_USELESS_V_BIND
+            | RULE_NO_LITERALS_IN_TEMPLATE
+            | RULE_NO_MULTI_SPACES
+            | RULE_MUSTACHE_INTERPOLATION_SPACING
+            | RULE_ATTRIBUTE_HYPHENATION
+            | RULE_V_BIND_STYLE
+            | RULE_V_ON_STYLE
+            | RULE_V_SLOT_STYLE
+            | RULE_V_ON_EVENT_HYPHENATION
+            | RULE_SLOT_NAME_CASING
+            | RULE_THIS_IN_TEMPLATE
+            | RULE_PREFER_TRUE_ATTRIBUTE_SHORTHAND
+            | RULE_NO_RESTRICTED_CLASS
+            | RULE_NO_RESTRICTED_HTML_ELEMENTS
+            | RULE_NO_RESTRICTED_STATIC_ATTRIBUTE
+            | RULE_NO_RESTRICTED_V_BIND
+            | RULE_NO_RESTRICTED_V_ON
+            | RULE_NO_STATIC_INLINE_STYLES
+            | RULE_NO_BARE_STRINGS_IN_TEMPLATE
+            | RULE_NO_IRREGULAR_WHITESPACE
+            | RULE_COMPONENT_NAME_IN_TEMPLATE_CASING
+            | attributes_order::RULE_NAME
+            | RULE_NO_TEMPLATE_SHADOW
+            | RULE_V_ON_HANDLER_STYLE
+            | RULE_CAMELCASE
+            | RULE_DOT_NOTATION
+            | RULE_EQEQEQ
+            | RULE_NO_CONSOLE
+            | RULE_NO_CONSTANT_CONDITION
+            | RULE_NO_EMPTY_PATTERN
+            | RULE_NO_IMPLICIT_COERCION
+            | RULE_NO_RESTRICTED_SYNTAX
+            | RULE_OBJECT_SHORTHAND
+            | RULE_QUOTE_PROPS
+            | RULE_COMPONENT_API_STYLE
+            | RULE_DEFINE_MACROS_ORDER
+            | RULE_ORDER_IN_COMPONENTS
+            | RULE_MATCH_COMPONENT_FILE_NAME
+            | RULE_SORT_KEYS
+            | RULE_NO_RESTRICTED_CALL_AFTER_AWAIT
+            | RULE_NO_RESTRICTED_CUSTOM_EVENT
     )
 }
 
@@ -211,6 +399,75 @@ pub fn validate_native_options(rule: &str, raw: &[Value]) -> Result<(), String> 
         }
         RULE_NO_V_HTML => NoVHtmlOptions::from_raw(raw).map(|_| ()),
         RULE_NO_TEMPLATE_TARGET_BLANK => NoTemplateTargetBlankOptions::from_raw(raw).map(|_| ()),
+        RULE_BLOCK_LANG => BlockLangOptions::from_raw(raw).map(|_| ()),
+        RULE_BLOCK_ORDER => BlockOrderOptions::from_raw(raw).map(|_| ()),
+        RULE_ENFORCE_STYLE_ATTRIBUTE => EnforceStyleAttributeOptions::from_raw(raw).map(|_| ()),
+        RULE_MAX_LINES_PER_BLOCK => MaxLinesPerBlockOptions::from_raw(raw).map(|_| ()),
+        RULE_MAX_TEMPLATE_DEPTH => MaxTemplateDepthOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_RESTRICTED_BLOCK => NoRestrictedBlockOptions::from_raw(raw).map(|_| ()),
+        multi_word_component_names::RULE_NAME => {
+            MultiWordComponentNamesOptions::from_raw(raw).map(|_| ())
+        }
+        RULE_HTML_BUTTON_HAS_TYPE => HtmlButtonHasTypeOptions::from_raw(raw).map(|_| ()),
+        RULE_HTML_QUOTES => HtmlQuotesOptions::from_raw(raw).map(|_| ()),
+        RULE_HTML_SELF_CLOSING => HtmlSelfClosingOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_USELESS_MUSTACHES | RULE_NO_USELESS_V_BIND => {
+            UselessStringOptions::from_raw(raw).map(|_| ())
+        }
+        RULE_NO_LITERALS_IN_TEMPLATE => NoLiteralsInTemplateOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_MULTI_SPACES => NoMultiSpacesOptions::from_raw(raw).map(|_| ()),
+        RULE_MUSTACHE_INTERPOLATION_SPACING => MustacheSpacingStyle::from_raw(raw).map(|_| ()),
+        RULE_ATTRIBUTE_HYPHENATION => AttributeHyphenationOptions::from_raw(raw).map(|_| ()),
+        RULE_V_BIND_STYLE => VBindStyleOptions::from_raw(raw).map(|_| ()),
+        RULE_V_ON_STYLE => VOnStyleOptions::from_raw(raw).map(|_| ()),
+        RULE_V_SLOT_STYLE => VSlotStyleOptions::from_raw(raw).map(|_| ()),
+        RULE_V_ON_EVENT_HYPHENATION => VOnEventHyphenationOptions::from_raw(raw).map(|_| ()),
+        RULE_SLOT_NAME_CASING => SlotNameCasingOption::from_raw(raw).map(|_| ()),
+        RULE_THIS_IN_TEMPLATE => ThisInTemplateMode::from_raw(raw).map(|_| ()),
+        RULE_PREFER_TRUE_ATTRIBUTE_SHORTHAND => {
+            PreferTrueAttributeShorthandOptions::from_raw(raw).map(|_| ())
+        }
+        RULE_NO_RESTRICTED_CLASS => NoRestrictedClassOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_RESTRICTED_HTML_ELEMENTS => {
+            NoRestrictedHtmlElementsOptions::from_raw(raw).map(|_| ())
+        }
+        RULE_NO_RESTRICTED_STATIC_ATTRIBUTE => {
+            NoRestrictedStaticAttributeOptions::from_raw(raw).map(|_| ())
+        }
+        RULE_NO_RESTRICTED_V_BIND => NoRestrictedVBindOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_RESTRICTED_V_ON => NoRestrictedVOnOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_STATIC_INLINE_STYLES => NoStaticInlineStylesOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_BARE_STRINGS_IN_TEMPLATE => NoBareStringsOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_IRREGULAR_WHITESPACE => NoIrregularWhitespaceOptions::from_raw(raw).map(|_| ()),
+        RULE_COMPONENT_NAME_IN_TEMPLATE_CASING => {
+            ComponentNameInTemplateCasingOptions::from_raw(raw).map(|_| ())
+        }
+        attributes_order::RULE_NAME => AttributesOrderOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_TEMPLATE_SHADOW => NoTemplateShadowOptions::from_raw(raw).map(|_| ()),
+        RULE_V_ON_HANDLER_STYLE => VOnHandlerStyleOptions::from_raw(raw).map(|_| ()),
+        RULE_CAMELCASE => CamelcaseOptions::from_raw(raw).map(|_| ()),
+        RULE_DOT_NOTATION => DotNotationOptions::from_raw(raw).map(|_| ()),
+        RULE_EQEQEQ => EqeqeqOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_CONSOLE => NoConsoleOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_CONSTANT_CONDITION => NoConstantConditionOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_EMPTY_PATTERN => NoEmptyPatternOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_IMPLICIT_COERCION => NoImplicitCoercionOptions::from_raw(raw).map(|_| ()),
+        RULE_NO_RESTRICTED_SYNTAX => NoRestrictedSyntaxOptions::from_raw(raw).map(|_| ()),
+        RULE_OBJECT_SHORTHAND => ObjectShorthandOptions::from_raw(raw).map(|_| ()),
+        RULE_QUOTE_PROPS => QuotePropsOptions::from_raw(raw).map(|_| ()),
+        RULE_COMPONENT_API_STYLE => ComponentApiStyleOptions::from_eslint(raw).map(|_| ()),
+        RULE_DEFINE_MACROS_ORDER => DefineMacrosOrderOptions::from_eslint(raw).map(|_| ()),
+        RULE_ORDER_IN_COMPONENTS => OrderInComponentsOptions::from_eslint(raw).map(|_| ()),
+        RULE_MATCH_COMPONENT_FILE_NAME => {
+            MatchComponentFileNameOptions::from_eslint(raw).map(|_| ())
+        }
+        RULE_SORT_KEYS => SortKeysOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_RESTRICTED_CALL_AFTER_AWAIT => {
+            NoRestrictedCallAfterAwaitOptions::from_eslint(raw).map(|_| ())
+        }
+        RULE_NO_RESTRICTED_CUSTOM_EVENT => {
+            NoRestrictedCustomEventOptions::from_eslint(raw).map(|_| ())
+        }
         _ => Err("This rule does not accept configuration options.".to_string()),
     }
 }
@@ -219,18 +476,29 @@ pub fn validate_native_options(rule: &str, raw: &[Value]) -> Result<(), String> 
 #[derive(Debug, Default)]
 #[expect(clippy::struct_excessive_bools, reason = "one enable bit per native rule without options")]
 pub struct NativeRuleSet {
+    pub attributes_order: Option<AttributesOrderOptions>,
     pub class_and_directive: ClassAndDirectiveConfig,
     pub deprecated_template: DeprecatedTemplateConfig,
+    pub directive_style: DirectiveStyleConfig,
+    pub html_style: HtmlStyleConfig,
+    pub multi_word_component_names: Option<MultiWordComponentNamesOptions>,
     pub no_deprecated_html_elements: Option<NoDeprecatedHtmlElementsOptions>,
     pub no_dollar_el: bool,
     pub no_dupe_v_else_if: bool,
     pub no_parsing_error: Option<NoParsingErrorOptions>,
+    pub no_template_shadow: Option<NoTemplateShadowOptions>,
     pub no_v_model_argument: bool,
     pub prefer_define_options: bool,
     pub require_name_property: Option<RequireNamePropertyOptions>,
     pub restricted_component_names: Option<RestrictedComponentNamesOptions>,
+    pub script_component: ScriptComponentConfig,
+    pub script_reactivity: ScriptReactivityConfig,
+    pub sfc_block: SfcBlockConfig,
     pub static_class_names_order: bool,
     pub template_essential: TemplateEssentialConfig,
+    pub template_expr: TemplateExprConfig,
+    pub template_restriction: TemplateRestrictionConfig,
+    pub v_on_handler_style: Option<VOnHandlerStyleOptions>,
     pub v_for_delimiter_style: Option<VForDelimiterStyle>,
     pub v_for_rules: VForRuleConfig,
     pub v_if_else_key: bool,
@@ -448,6 +716,392 @@ impl NativeRuleSet {
                 }
                 RULE_NO_ROOT_V_IF => set.class_and_directive.no_root_v_if = true,
                 RULE_USE_V_ON_EXACT => set.class_and_directive.use_v_on_exact = true,
+                RULE_BLOCK_LANG => {
+                    let opts = find_options(rule_options, RULE_BLOCK_LANG)
+                        .map(BlockLangOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.sfc_block.block_lang = Some(opts);
+                }
+                RULE_BLOCK_ORDER => {
+                    let opts = find_options(rule_options, RULE_BLOCK_ORDER)
+                        .map(BlockOrderOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.sfc_block.block_order = Some(opts);
+                }
+                RULE_ENFORCE_STYLE_ATTRIBUTE => {
+                    let opts = find_options(rule_options, RULE_ENFORCE_STYLE_ATTRIBUTE)
+                        .map(EnforceStyleAttributeOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.sfc_block.enforce_style_attribute = Some(opts);
+                }
+                RULE_MAX_LINES_PER_BLOCK => {
+                    let opts = find_options(rule_options, RULE_MAX_LINES_PER_BLOCK)
+                        .map(MaxLinesPerBlockOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.sfc_block.max_lines_per_block = Some(opts);
+                }
+                RULE_MAX_TEMPLATE_DEPTH => {
+                    let opts = find_options(rule_options, RULE_MAX_TEMPLATE_DEPTH)
+                        .map(MaxTemplateDepthOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.sfc_block.max_template_depth = Some(opts);
+                }
+                RULE_NO_CONTENT_OUTSIDE_BLOCK => set.sfc_block.no_content_outside_block = true,
+                RULE_NO_EMPTY_COMPONENT_BLOCK => set.sfc_block.no_empty_component_block = true,
+                RULE_NO_RESTRICTED_BLOCK => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_BLOCK)
+                        .map(NoRestrictedBlockOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.sfc_block.no_restricted_block = Some(opts);
+                }
+                multi_word_component_names::RULE_NAME => {
+                    let opts =
+                        find_options(rule_options, multi_word_component_names::RULE_NAME)
+                            .map(MultiWordComponentNamesOptions::from_raw)
+                            .transpose()?
+                            .unwrap_or_default();
+                    set.multi_word_component_names = Some(opts);
+                }
+                RULE_HTML_BUTTON_HAS_TYPE => {
+                    let opts = find_options(rule_options, RULE_HTML_BUTTON_HAS_TYPE)
+                        .map(HtmlButtonHasTypeOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.html_button_has_type = Some(opts);
+                }
+                RULE_HTML_END_TAGS => set.html_style.html_end_tags = true,
+                RULE_HTML_QUOTES => {
+                    let opts = find_options(rule_options, RULE_HTML_QUOTES)
+                        .map(HtmlQuotesOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.html_quotes = Some(opts);
+                }
+                RULE_HTML_SELF_CLOSING => {
+                    let opts = find_options(rule_options, RULE_HTML_SELF_CLOSING)
+                        .map(HtmlSelfClosingOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.html_self_closing = Some(opts);
+                }
+                RULE_NO_NEGATED_V_IF_CONDITION => set.html_style.no_negated_v_if_condition = true,
+                RULE_NO_USELESS_MUSTACHES => {
+                    let opts = find_options(rule_options, RULE_NO_USELESS_MUSTACHES)
+                        .map(UselessStringOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.no_useless_mustaches = Some(opts);
+                }
+                RULE_NO_USELESS_TEMPLATE_ATTRIBUTES => {
+                    set.html_style.no_useless_template_attributes = true;
+                }
+                RULE_NO_USELESS_V_BIND => {
+                    let opts = find_options(rule_options, RULE_NO_USELESS_V_BIND)
+                        .map(UselessStringOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.no_useless_v_bind = Some(opts);
+                }
+                RULE_NO_LITERALS_IN_TEMPLATE => {
+                    let opts = find_options(rule_options, RULE_NO_LITERALS_IN_TEMPLATE)
+                        .map(NoLiteralsInTemplateOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.no_literals_in_template = Some(opts);
+                }
+                RULE_NO_MULTI_SPACES => {
+                    let opts = find_options(rule_options, RULE_NO_MULTI_SPACES)
+                        .map(NoMultiSpacesOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.no_multi_spaces = Some(opts);
+                }
+                RULE_MUSTACHE_INTERPOLATION_SPACING => {
+                    let opts = find_options(rule_options, RULE_MUSTACHE_INTERPOLATION_SPACING)
+                        .map(MustacheSpacingStyle::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.html_style.mustache_interpolation_spacing = Some(opts);
+                }
+                RULE_ATTRIBUTE_HYPHENATION => {
+                    let opts = find_options(rule_options, RULE_ATTRIBUTE_HYPHENATION)
+                        .map(AttributeHyphenationOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.attribute_hyphenation = Some(opts);
+                }
+                RULE_V_BIND_STYLE => {
+                    let opts = find_options(rule_options, RULE_V_BIND_STYLE)
+                        .map(VBindStyleOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.v_bind_style = Some(opts);
+                }
+                RULE_V_ON_STYLE => {
+                    let opts = find_options(rule_options, RULE_V_ON_STYLE)
+                        .map(VOnStyleOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.v_on_style = Some(opts);
+                }
+                RULE_V_SLOT_STYLE => {
+                    let opts = find_options(rule_options, RULE_V_SLOT_STYLE)
+                        .map(VSlotStyleOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.v_slot_style = Some(opts);
+                }
+                RULE_V_ON_EVENT_HYPHENATION => {
+                    let opts = find_options(rule_options, RULE_V_ON_EVENT_HYPHENATION)
+                        .map(VOnEventHyphenationOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.v_on_event_hyphenation = Some(opts);
+                }
+                RULE_SLOT_NAME_CASING => {
+                    let opts = find_options(rule_options, RULE_SLOT_NAME_CASING)
+                        .map(SlotNameCasingOption::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.slot_name_casing = Some(opts);
+                }
+                RULE_THIS_IN_TEMPLATE => {
+                    let opts = find_options(rule_options, RULE_THIS_IN_TEMPLATE)
+                        .map(ThisInTemplateMode::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.this_in_template = Some(opts);
+                }
+                RULE_PREFER_TRUE_ATTRIBUTE_SHORTHAND => {
+                    let opts = find_options(rule_options, RULE_PREFER_TRUE_ATTRIBUTE_SHORTHAND)
+                        .map(PreferTrueAttributeShorthandOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.directive_style.prefer_true_attribute_shorthand = Some(opts);
+                }
+                RULE_PREFER_V_MODEL => set.directive_style.prefer_v_model = true,
+                RULE_NO_RESTRICTED_CLASS => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_CLASS)
+                        .map(NoRestrictedClassOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_restricted_class = Some(opts);
+                }
+                RULE_NO_RESTRICTED_HTML_ELEMENTS => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_HTML_ELEMENTS)
+                        .map(NoRestrictedHtmlElementsOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_restricted_html_elements = Some(opts);
+                }
+                RULE_NO_RESTRICTED_STATIC_ATTRIBUTE => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_STATIC_ATTRIBUTE)
+                        .map(NoRestrictedStaticAttributeOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_restricted_static_attribute = Some(opts);
+                }
+                RULE_NO_RESTRICTED_V_BIND => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_V_BIND)
+                        .map(NoRestrictedVBindOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_restricted_v_bind = Some(opts);
+                }
+                RULE_NO_RESTRICTED_V_ON => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_V_ON)
+                        .map(NoRestrictedVOnOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_restricted_v_on = Some(opts);
+                }
+                RULE_NO_STATIC_INLINE_STYLES => {
+                    let opts = find_options(rule_options, RULE_NO_STATIC_INLINE_STYLES)
+                        .map(NoStaticInlineStylesOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_static_inline_styles = Some(opts);
+                }
+                RULE_NO_BARE_STRINGS_IN_TEMPLATE => {
+                    let opts = find_options(rule_options, RULE_NO_BARE_STRINGS_IN_TEMPLATE)
+                        .map(NoBareStringsOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_bare_strings_in_template = Some(opts);
+                }
+                RULE_NO_IRREGULAR_WHITESPACE => {
+                    let opts = find_options(rule_options, RULE_NO_IRREGULAR_WHITESPACE)
+                        .map(NoIrregularWhitespaceOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.no_irregular_whitespace = Some(opts);
+                }
+                RULE_COMPONENT_NAME_IN_TEMPLATE_CASING => {
+                    let opts = find_options(rule_options, RULE_COMPONENT_NAME_IN_TEMPLATE_CASING)
+                        .map(ComponentNameInTemplateCasingOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_restriction.component_name_in_template_casing = Some(opts);
+                }
+                attributes_order::RULE_NAME => {
+                    let opts = find_options(rule_options, attributes_order::RULE_NAME)
+                        .map(AttributesOrderOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.attributes_order = Some(opts);
+                }
+                RULE_NO_TEMPLATE_SHADOW => {
+                    let opts = find_options(rule_options, RULE_NO_TEMPLATE_SHADOW)
+                        .map(NoTemplateShadowOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.no_template_shadow = Some(opts);
+                }
+                RULE_V_ON_HANDLER_STYLE => {
+                    let opts = find_options(rule_options, RULE_V_ON_HANDLER_STYLE)
+                        .map(VOnHandlerStyleOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.v_on_handler_style = Some(opts);
+                }
+                RULE_CAMELCASE => {
+                    let opts = find_options(rule_options, RULE_CAMELCASE)
+                        .map(CamelcaseOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.camelcase = Some(opts);
+                }
+                RULE_DOT_NOTATION => {
+                    let opts = find_options(rule_options, RULE_DOT_NOTATION)
+                        .map(DotNotationOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.dot_notation = Some(opts);
+                }
+                RULE_EQEQEQ => {
+                    let opts = find_options(rule_options, RULE_EQEQEQ)
+                        .map(EqeqeqOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.eqeqeq = Some(opts);
+                }
+                RULE_NO_CONSOLE => {
+                    let opts = find_options(rule_options, RULE_NO_CONSOLE)
+                        .map(NoConsoleOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.no_console = Some(opts);
+                }
+                RULE_NO_CONSTANT_CONDITION => {
+                    let opts = find_options(rule_options, RULE_NO_CONSTANT_CONDITION)
+                        .map(NoConstantConditionOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.no_constant_condition = Some(opts);
+                }
+                RULE_NO_EMPTY_PATTERN => {
+                    let opts = find_options(rule_options, RULE_NO_EMPTY_PATTERN)
+                        .map(NoEmptyPatternOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.no_empty_pattern = Some(opts);
+                }
+                RULE_NO_IMPLICIT_COERCION => {
+                    let opts = find_options(rule_options, RULE_NO_IMPLICIT_COERCION)
+                        .map(NoImplicitCoercionOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.no_implicit_coercion = Some(opts);
+                }
+                RULE_NO_LOSS_OF_PRECISION => set.template_expr.no_loss_of_precision = true,
+                RULE_NO_NEGATED_CONDITION => set.template_expr.no_negated_condition = true,
+                RULE_NO_RESTRICTED_SYNTAX => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_SYNTAX)
+                        .map(NoRestrictedSyntaxOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.no_restricted_syntax = Some(opts);
+                }
+                RULE_NO_SPARSE_ARRAYS => set.template_expr.no_sparse_arrays = true,
+                RULE_NO_USELESS_CONCAT => set.template_expr.no_useless_concat = true,
+                RULE_OBJECT_SHORTHAND => {
+                    let opts = find_options(rule_options, RULE_OBJECT_SHORTHAND)
+                        .map(ObjectShorthandOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.object_shorthand = Some(opts);
+                }
+                RULE_PREFER_TEMPLATE => set.template_expr.prefer_template = true,
+                RULE_QUOTE_PROPS => {
+                    let opts = find_options(rule_options, RULE_QUOTE_PROPS)
+                        .map(QuotePropsOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.template_expr.quote_props = Some(opts);
+                }
+                RULE_COMPONENT_API_STYLE => {
+                    let opts = find_options(rule_options, RULE_COMPONENT_API_STYLE)
+                        .map(ComponentApiStyleOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_component.component_api_style = Some(opts);
+                }
+                RULE_DEFINE_MACROS_ORDER => {
+                    let opts = find_options(rule_options, RULE_DEFINE_MACROS_ORDER)
+                        .map(DefineMacrosOrderOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_component.define_macros_order = Some(opts);
+                }
+                RULE_ORDER_IN_COMPONENTS => {
+                    let opts = find_options(rule_options, RULE_ORDER_IN_COMPONENTS)
+                        .map(OrderInComponentsOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_component.order_in_components = Some(opts);
+                }
+                RULE_MATCH_COMPONENT_FILE_NAME => {
+                    let opts = find_options(rule_options, RULE_MATCH_COMPONENT_FILE_NAME)
+                        .map(MatchComponentFileNameOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_component.match_component_file_name = Some(opts);
+                }
+                RULE_REQUIRE_EXPOSE => set.script_component.require_expose = true,
+                RULE_SORT_KEYS => {
+                    let opts = find_options(rule_options, RULE_SORT_KEYS)
+                        .map(SortKeysOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_component.sort_keys = Some(opts);
+                }
+                RULE_NO_REF_AS_OPERAND => set.script_reactivity.ref_as_operand = true,
+                RULE_NO_REF_OBJECT_REACTIVITY_LOSS => {
+                    set.script_reactivity.ref_object_reactivity_loss = true;
+                }
+                RULE_NO_RESTRICTED_CALL_AFTER_AWAIT => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_CALL_AFTER_AWAIT)
+                        .map(NoRestrictedCallAfterAwaitOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_reactivity.restricted_call_after_await = Some(opts);
+                }
+                RULE_NO_RESTRICTED_CUSTOM_EVENT => {
+                    let opts = find_options(rule_options, RULE_NO_RESTRICTED_CUSTOM_EVENT)
+                        .map(NoRestrictedCustomEventOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.script_reactivity.restricted_custom_event = Some(opts);
+                }
+                RULE_NO_SETUP_PROPS_REACTIVITY_LOSS => {
+                    set.script_reactivity.setup_props_reactivity_loss = true;
+                }
                 RULE_VALID_V_CLOAK => set.valid_directives.valid_v_cloak = true,
                 RULE_VALID_V_ONCE => set.valid_directives.valid_v_once = true,
                 RULE_VALID_V_PRE => set.valid_directives.valid_v_pre = true,
@@ -467,18 +1121,29 @@ impl NativeRuleSet {
     }
 
     pub const fn is_empty(&self) -> bool {
-        !self.class_and_directive.any_enabled()
+        self.attributes_order.is_none()
+            && !self.class_and_directive.any_enabled()
             && !self.deprecated_template.any_enabled()
+            && !self.directive_style.any_enabled()
+            && !self.html_style.any_enabled()
+            && self.multi_word_component_names.is_none()
             && self.no_deprecated_html_elements.is_none()
             && !self.no_dollar_el
             && !self.no_dupe_v_else_if
             && self.no_parsing_error.is_none()
+            && self.no_template_shadow.is_none()
             && !self.no_v_model_argument
             && !self.prefer_define_options
             && self.require_name_property.is_none()
             && self.restricted_component_names.is_none()
+            && !self.script_component.any_enabled()
+            && !self.script_reactivity.any_enabled()
+            && !self.sfc_block.any_enabled()
             && !self.static_class_names_order
             && !self.template_essential.any_enabled()
+            && !self.template_expr.any_enabled()
+            && !self.template_restriction.any_enabled()
+            && self.v_on_handler_style.is_none()
             && self.v_for_delimiter_style.is_none()
             && !self.v_for_rules.any_enabled()
             && !self.v_if_else_key
@@ -494,7 +1159,12 @@ impl NativeRuleSet {
 }
 
 /// Run all enabled native `oxc_vue` rules on a single `.vue` source file.
-pub fn run_native_sfc_rules(source: &str, rule_set: &NativeRuleSet, out: &mut Vec<Finding>) {
+pub fn run_native_sfc_rules(
+    source: &str,
+    filename: &str,
+    rule_set: &NativeRuleSet,
+    out: &mut Vec<Finding>,
+) {
     if rule_set.is_empty() {
         return;
     }
@@ -503,11 +1173,38 @@ pub fn run_native_sfc_rules(source: &str, rule_set: &NativeRuleSet, out: &mut Ve
     let doc = SfcDocument::parse(&allocator, source);
     let mut findings = Vec::new();
 
+    if let Some(options) = &rule_set.attributes_order {
+        attributes_order::check(&doc, options, &mut findings);
+    }
     if rule_set.class_and_directive.any_enabled() {
         class_and_directive_rules::check(&doc, &rule_set.class_and_directive, &mut findings);
     }
     if rule_set.deprecated_template.any_enabled() {
         deprecated_template_rules::check(&doc, &rule_set.deprecated_template, &mut findings);
+    }
+    if rule_set.directive_style.any_enabled() {
+        directive_style_rules::check(&doc, &rule_set.directive_style, &mut findings);
+    }
+    if rule_set.html_style.any_enabled() {
+        html_style_rules::check(&doc, &rule_set.html_style, &mut findings);
+    }
+    if let Some(options) = &rule_set.multi_word_component_names {
+        multi_word_component_names::check_sfc(&doc, filename, options, &mut findings);
+    }
+    if let Some(options) = &rule_set.no_template_shadow {
+        template_scope_and_handlers::check_no_template_shadow(&doc, options, &mut findings);
+    }
+    if rule_set.sfc_block.any_enabled() {
+        sfc_block_rules::check(&doc, &rule_set.sfc_block, &mut findings);
+    }
+    if rule_set.template_expr.any_enabled() {
+        template_expr_rules::check(&doc, &rule_set.template_expr, &mut findings);
+    }
+    if rule_set.template_restriction.any_enabled() {
+        template_restriction_rules::check_sfc(&doc, &rule_set.template_restriction, &mut findings);
+    }
+    if let Some(options) = &rule_set.v_on_handler_style {
+        template_scope_and_handlers::check_v_on_handler_style(&doc, options, &mut findings);
     }
     if let Some(options) = &rule_set.no_deprecated_html_elements {
         no_deprecated_html_elements::check(&doc, options, &mut findings);
@@ -532,6 +1229,17 @@ pub fn run_native_sfc_rules(source: &str, rule_set: &NativeRuleSet, out: &mut Ve
     }
     if let Some(options) = &rule_set.restricted_component_names {
         restricted_component_names::check(&doc, options, &mut findings);
+    }
+    if rule_set.script_component.any_enabled() {
+        script_component_rules::check_sfc(&doc, filename, &rule_set.script_component, &mut findings);
+    }
+    if rule_set.script_reactivity.any_enabled() {
+        script_reactivity_and_calls::check_sfc(
+            &doc,
+            filename,
+            &rule_set.script_reactivity,
+            &mut findings,
+        );
     }
     if rule_set.static_class_names_order {
         static_class_names_order::check(&doc, &mut findings);
@@ -589,8 +1297,30 @@ pub fn run_native_module_rules(
     rule_set: &NativeRuleSet,
     out: &mut Vec<Finding>,
 ) {
+    if let Some(options) = &rule_set.multi_word_component_names {
+        multi_word_component_names::check_module(source, filename, options, out);
+    }
     if rule_set.require_name_property.is_some() {
         require_name_property::check_module(source, filename, out);
+    }
+    if rule_set.template_restriction.any_enabled() {
+        template_restriction_rules::check_module(
+            source,
+            filename,
+            &rule_set.template_restriction,
+            out,
+        );
+    }
+    if rule_set.script_component.any_enabled() {
+        script_component_rules::check_module(source, filename, &rule_set.script_component, out);
+    }
+    if rule_set.script_reactivity.any_enabled() {
+        script_reactivity_and_calls::check_module(
+            source,
+            filename,
+            &rule_set.script_reactivity,
+            out,
+        );
     }
 }
 

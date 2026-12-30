@@ -396,7 +396,10 @@ fn check_element(
                 {
                     let edits =
                         if can_convert_from_bind_slot(root, id, parent, template_id, element, attr, source) {
-                            let slot_expr = attr.value.map(|v| v.span.slice(source).trim());
+                            // Vue 3.4 same-name shorthand `<template :slot>` expands to `:slot="slot"`.
+                            let slot_expr = Some(
+                                attr.value.map_or("slot", |v| v.span.slice(source).trim()),
+                            );
                             build_slot_to_v_slot_edits(
                                 element,
                                 element_span,

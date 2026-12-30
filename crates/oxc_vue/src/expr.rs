@@ -22,7 +22,7 @@ pub fn parse_expression<'a>(
 ) -> Result<Expression<'a>, Option<u32>> {
     let trimmed = source.trim();
     if let Ok(expr) = Source::from_str(trimmed, SourceType::ts(), allocator).parse_expression()
-        && expr.span().end as usize == trimmed.len()
+        && is_empty_js(&trimmed[expr.span().end as usize..])
     {
         return Ok(expr);
     }

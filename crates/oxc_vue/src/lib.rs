@@ -101,7 +101,7 @@ impl VueLinter {
 
         if !self.native_rules.is_empty() {
             if is_vue {
-                rules::run_native_sfc_rules(source, &self.native_rules, &mut findings);
+                rules::run_native_sfc_rules(source, filename, &self.native_rules, &mut findings);
             } else {
                 rules::run_native_module_rules(source, filename, &self.native_rules, &mut findings);
             }

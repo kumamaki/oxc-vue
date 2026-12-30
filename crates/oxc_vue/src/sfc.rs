@@ -16,6 +16,10 @@ pub struct SfcDocument<'a> {
     pub template: Option<TemplateBlock<'a>>,
     pub scripts: Vec<ScriptBlock<'a>>,
     pub styles: Vec<StyleBlock<'a>>,
+    /// True when the template contains an unclosed `<!--` comment or `<![CDATA[` section.
+    pub has_invalid_eof: bool,
+    /// When prefix recovery stopped at a mismatched closing tag (e.g. `</div>`), its start offset.
+    pub recovery_cut_offset: Option<u32>,
 }
 
 /// Top-level `<script>` or `<script setup>` block metadata.
@@ -92,17 +96,28 @@ impl<'a> SfcDocument<'a> {
                 }
             }
 
-            return Self { source, root: Some(root), template, scripts, styles };
+            return Self {
+                source,
+                root: Some(root),
+                template,
+                scripts,
+                styles,
+                has_invalid_eof: false,
+                recovery_cut_offset: None,
+            };
         }
 
         // Fallback block scan for malformed SFCs (e.g. unclosed `<tr>` before `</template>` or `<!-->`).
         let (mut template, scripts, styles) = scan_top_level_blocks_fallback(source);
+        let has_invalid_eof =
+            template.as_ref().is_some_and(|tmpl| template_has_unclosed_comment_or_cdata(tmpl.content));
 
         // If `oxc-htmlish-parser` only failed because `</template>` or an outer element
         // (e.g. `</ul>` over unclosed `<li>`) closed over an unclosed child, reparsing the
         // prefix up to `</template>` (or the first mismatched end tag) recovers the AST
         // while preserving exact SFC byte offsets.
         let mut root = None;
+        let mut recovery_cut_offset = None;
         if let Some(tmpl) = &mut template
             && tmpl.lang.is_none_or(|lang| lang.eq_ignore_ascii_case("html"))
         {
@@ -112,6 +127,7 @@ impl<'a> SfcDocument<'a> {
                 Ok(parsed) => Some(parsed),
                 Err(diag) => {
                     let cut = (diag.span.start as usize).min(prefix_end);
+                    recovery_cut_offset = Some(to_u32(cut));
                     (cut > tmpl.content_span.start as usize)
                         .then(|| Parser::new(allocator, &source[..cut], Dialect::Vue).parse().ok())
                         .flatten()
@@ -135,7 +151,7 @@ impl<'a> SfcDocument<'a> {
             }
         }
 
-        Self { source, root, template, scripts, styles }
+        Self { source, root, template, scripts, styles, has_invalid_eof, recovery_cut_offset }
     }
 }
 
@@ -281,6 +297,47 @@ fn plain_attr_value<'a>(element: &Element<'_>, source: &'a str, name: &str) -> O
         }
         (attr.name.slice(source) == name).then(|| attr.value.map(|val| val.span.slice(source)))?
     })
+}
+
+fn template_has_unclosed_comment_or_cdata(content: &str) -> bool {
+    let bytes = content.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i..].starts_with(b"<!--") {
+            let mut j = i + 4;
+            let mut closed = false;
+            while j + 2 < bytes.len() {
+                if bytes[j..].starts_with(b"-->") {
+                    i = j + 3;
+                    closed = true;
+                    break;
+                }
+                j += 1;
+            }
+            if !closed {
+                return true;
+            }
+            continue;
+        }
+        if bytes[i..].starts_with(b"<![CDATA[") {
+            let mut j = i + 9;
+            let mut closed = false;
+            while j + 2 < bytes.len() {
+                if bytes[j..].starts_with(b"]]>") {
+                    i = j + 3;
+                    closed = true;
+                    break;
+                }
+                j += 1;
+            }
+            if !closed {
+                return true;
+            }
+            continue;
+        }
+        i += 1;
+    }
+    false
 }
 
 /// Top-level SFC block scanner used when `oxc-htmlish-parser` bails on a syntax error.

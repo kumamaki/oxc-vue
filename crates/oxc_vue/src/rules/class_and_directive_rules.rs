@@ -38,8 +38,8 @@ pub const RULE_NO_V_HTML: &str = "vue/no-v-html";
 pub const RULE_NO_V_TEXT: &str = "vue/no-v-text";
 pub const RULE_NO_TEMPLATE_TARGET_BLANK: &str = "vue/no-template-target-blank";
 pub const RULE_NO_MULTIPLE_OBJECTS_IN_CLASS: &str = "vue/no-multiple-objects-in-class";
-pub const RULE_NO_DUPLICATE_CLASS_NAMES: &str = "vue/no-duplicate-class-names";
-pub const RULE_PREFER_SEPARATE_STATIC_CLASS: &str = "vue/prefer-separate-static-class";
+pub const RULE_NO_DUPLICATE_CLASS_NAMES: &str = "html/no-duplicate-class";
+pub const RULE_PREFER_SEPARATE_STATIC_CLASS: &str = "vapor/prefer-static-class";
 pub const RULE_NO_ROOT_V_IF: &str = "vue/no-root-v-if";
 pub const RULE_USE_V_ON_EXACT: &str = "vue/use-v-on-exact";
 
@@ -303,6 +303,7 @@ fn walk_children(
                             check_dynamic_duplicate_class_names(element, val, source, out);
                         }
                         if config.prefer_separate_static_class
+                            && dir_name != "."
                             && !dir
                                 .modifiers
                                 .iter()
@@ -702,12 +703,22 @@ fn extract_class_nodes<'a>(
             let my_id = *next_id;
             *next_id += 1;
             for prop in &obj.properties {
-                if let ObjectPropertyKind::ObjectProperty(p) = prop
-                    && !p.key.is_expression()
-                    && let PropertyKey::StringLiteral(lit) = &p.key
-                    && let Some(raw_value) = lit.value.as_str()
-                {
-                    let ks = lit.span;
+                let ObjectPropertyKind::ObjectProperty(p) = prop else {
+                    continue;
+                };
+                let key_info: Option<(oxc_span::Span, &str, bool)> = match &p.key {
+                    PropertyKey::StaticStringLiteral(lit) => {
+                        lit.value.as_str().map(|v| (lit.span, v, true))
+                    }
+                    PropertyKey::StringLiteral(lit) => {
+                        lit.value.as_str().map(|v| (lit.span, v, true))
+                    }
+                    PropertyKey::TemplateLiteral(tpl) if tpl.expressions.is_empty() => {
+                        tpl.quasis.first().map(|q| (tpl.span, q.value.raw.as_str(), true))
+                    }
+                    _ => None,
+                };
+                if let Some((ks, raw_value, has_quotes)) = key_info {
                     let key_sfc = Span::new(base + ks.start, base + ks.end);
                     let full_raw = &trimmed[ks.start as usize..ks.end as usize];
                     let prop_sfc = Span::new(base + p.span.start, base + p.span.end);
@@ -716,7 +727,7 @@ fn extract_class_nodes<'a>(
                         parent_span: prop_sfc,
                         raw_value,
                         full_raw,
-                        has_quotes: true,
+                        has_quotes,
                         is_unconditional: false,
                         parent_id: my_id,
                         parent_is_concat: false,
@@ -758,8 +769,10 @@ fn extract_class_nodes<'a>(
             *next_id += 1;
             for quasi in &tpl.quasis {
                 let qs = quasi.span;
-                let q_sfc = Span::new(base + qs.start, base + qs.end);
-                let full_raw = &trimmed[qs.start as usize..qs.end as usize];
+                // ESLint's `TemplateElement` range includes the opening `` ` `` or `}`.
+                let q_start = qs.start.saturating_sub(1);
+                let q_sfc = Span::new(base + q_start, base + qs.end);
+                let full_raw = &trimmed[q_start as usize..qs.end as usize];
                 out.push(ExtractedClassNode {
                     node_span: q_sfc,
                     parent_span: sfc_span,
@@ -934,9 +947,11 @@ fn collect_static_class_entries(
                     && (idx == expr_count || text.chars().last().is_some_and(char::is_whitespace));
                 if valid {
                     let s = quasi.span;
+                    // ESLint's `TemplateElement` range includes the opening `` ` `` or `}`.
+                    let q_start = s.start.saturating_sub(1);
                     let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
                     out.push(StaticClassEntry {
-                        report_span: Span::new(base + s.start, base + s.end),
+                        report_span: Span::new(base + q_start, base + s.end),
                         class_name: normalized,
                         fix_target: StaticClassFixTarget::TemplateQuasi,
                     });
@@ -979,7 +994,7 @@ fn collect_static_class_entries(
                     continue;
                 }
                 let key_info = match &p.key {
-                    PropertyKey::StringLiteral(lit) => {
+                    PropertyKey::StaticStringLiteral(lit) => {
                         lit.value.as_str().map(|s| (lit.span, s.to_string()))
                     }
                     PropertyKey::StaticIdentifier(id) => {
