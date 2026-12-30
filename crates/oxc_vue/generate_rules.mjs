@@ -14,6 +14,12 @@ const tableFile = "crates/oxc_linter/src/generated/vue_template_rules.rs";
 const vizeSources = "../vize/linter/builtin_rules/src";
 // Vize's groups, in the order in which a rule of the same name is preferred.
 const groups = ["vue", "script", "html", "ecosystem"];
+// Explicit ESLint-name -> Vize-name overrides where Vize uses a different name
+// or declares the rule ID via a constant rather than an inline literal.
+const aliases = {
+  "attributes-order": "vue/attribute-order",
+  "match-component-file-name": "vue/match-component-file-name",
+};
 
 const vizeNames = new Set(
   readdirSync(vizeSources, { recursive: true })
@@ -45,9 +51,9 @@ const nativeInOxc = new Set(
 
 const table = [];
 for (const [name, rule] of Object.entries(plugin.rules).sort(([a], [b]) => (a < b ? -1 : 1))) {
-  const vize = groups
-    .map((group) => `${group}/${name}`)
-    .find((candidate) => vizeNames.has(candidate));
+  const vize =
+    aliases[name] ??
+    groups.map((group) => `${group}/${name}`).find((candidate) => vizeNames.has(candidate));
   if (!vize || nativeInOxc.has(snake(name))) continue;
   table.push([name, vize]);
 

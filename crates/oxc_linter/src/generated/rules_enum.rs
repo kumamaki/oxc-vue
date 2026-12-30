@@ -853,6 +853,7 @@ pub use crate::rules::vitest::valid_expect_in_promise::ValidExpectInPromise as V
 pub use crate::rules::vitest::valid_title::ValidTitle as VitestValidTitle;
 pub use crate::rules::vitest::warn_todo::WarnTodo as VitestWarnTodo;
 pub use crate::rules::vue::attribute_hyphenation::AttributeHyphenation as VueAttributeHyphenation;
+pub use crate::rules::vue::attributes_order::AttributesOrder as VueAttributesOrder;
 pub use crate::rules::vue::block_lang::BlockLang as VueBlockLang;
 pub use crate::rules::vue::camelcase::Camelcase as VueCamelcase;
 pub use crate::rules::vue::component_definition_name_casing::ComponentDefinitionNameCasing as VueComponentDefinitionNameCasing;
@@ -871,6 +872,7 @@ pub use crate::rules::vue::html_end_tags::HtmlEndTags as VueHtmlEndTags;
 pub use crate::rules::vue::html_quotes::HtmlQuotes as VueHtmlQuotes;
 pub use crate::rules::vue::html_self_closing::HtmlSelfClosing as VueHtmlSelfClosing;
 pub use crate::rules::vue::jsx_uses_vars::JsxUsesVars as VueJsxUsesVars;
+pub use crate::rules::vue::match_component_file_name::MatchComponentFileName as VueMatchComponentFileName;
 pub use crate::rules::vue::max_lines_per_block::MaxLinesPerBlock as VueMaxLinesPerBlock;
 pub use crate::rules::vue::max_props::MaxProps as VueMaxProps;
 pub use crate::rules::vue::max_template_depth::MaxTemplateDepth as VueMaxTemplateDepth;
@@ -1906,6 +1908,7 @@ pub enum RuleEnum {
     NodeNoSync(NodeNoSync),
     NodeNoTopLevelAwait(NodeNoTopLevelAwait),
     VueAttributeHyphenation(VueAttributeHyphenation),
+    VueAttributesOrder(VueAttributesOrder),
     VueBlockLang(VueBlockLang),
     VueCamelcase(VueCamelcase),
     VueComponentDefinitionNameCasing(VueComponentDefinitionNameCasing),
@@ -1924,6 +1927,7 @@ pub enum RuleEnum {
     VueHtmlQuotes(VueHtmlQuotes),
     VueHtmlSelfClosing(VueHtmlSelfClosing),
     VueJsxUsesVars(VueJsxUsesVars),
+    VueMatchComponentFileName(VueMatchComponentFileName),
     VueMaxLinesPerBlock(VueMaxLinesPerBlock),
     VueMaxProps(VueMaxProps),
     VueMaxTemplateDepth(VueMaxTemplateDepth),
@@ -2940,196 +2944,198 @@ const NODE_NO_PROCESS_ENV_ID: usize = 840usize;
 const NODE_NO_SYNC_ID: usize = 841usize;
 const NODE_NO_TOP_LEVEL_AWAIT_ID: usize = 842usize;
 const VUE_ATTRIBUTE_HYPHENATION_ID: usize = 843usize;
-const VUE_BLOCK_LANG_ID: usize = 844usize;
-const VUE_CAMELCASE_ID: usize = 845usize;
-const VUE_COMPONENT_DEFINITION_NAME_CASING_ID: usize = 846usize;
-const VUE_COMPONENT_NAME_IN_TEMPLATE_CASING_ID: usize = 847usize;
-const VUE_COMPONENT_OPTIONS_NAME_CASING_ID: usize = 848usize;
-const VUE_CUSTOM_EVENT_NAME_CASING_ID: usize = 849usize;
-const VUE_DEFINE_EMITS_DECLARATION_ID: usize = 850usize;
-const VUE_DEFINE_MACROS_ORDER_ID: usize = 851usize;
-const VUE_DEFINE_PROPS_DECLARATION_ID: usize = 852usize;
-const VUE_DEFINE_PROPS_DESTRUCTURING_ID: usize = 853usize;
-const VUE_DOT_NOTATION_ID: usize = 854usize;
-const VUE_ENFORCE_STYLE_ATTRIBUTE_ID: usize = 855usize;
-const VUE_EQEQEQ_ID: usize = 856usize;
-const VUE_HTML_BUTTON_HAS_TYPE_ID: usize = 857usize;
-const VUE_HTML_END_TAGS_ID: usize = 858usize;
-const VUE_HTML_QUOTES_ID: usize = 859usize;
-const VUE_HTML_SELF_CLOSING_ID: usize = 860usize;
-const VUE_JSX_USES_VARS_ID: usize = 861usize;
-const VUE_MAX_LINES_PER_BLOCK_ID: usize = 862usize;
-const VUE_MAX_PROPS_ID: usize = 863usize;
-const VUE_MAX_TEMPLATE_DEPTH_ID: usize = 864usize;
-const VUE_MULTI_WORD_COMPONENT_NAMES_ID: usize = 865usize;
-const VUE_MUSTACHE_INTERPOLATION_SPACING_ID: usize = 866usize;
-const VUE_NEXT_TICK_STYLE_ID: usize = 867usize;
-const VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID: usize = 868usize;
-const VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID: usize = 869usize;
-const VUE_NO_BARE_STRINGS_IN_TEMPLATE_ID: usize = 870usize;
-const VUE_NO_BOOLEAN_DEFAULT_ID: usize = 871usize;
-const VUE_NO_CHILD_CONTENT_ID: usize = 872usize;
-const VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID: usize = 873usize;
-const VUE_NO_CONSOLE_ID: usize = 874usize;
-const VUE_NO_CONSTANT_CONDITION_ID: usize = 875usize;
-const VUE_NO_CONTENT_OUTSIDE_BLOCK_ID: usize = 876usize;
-const VUE_NO_DEFINE_MODEL_DEFAULT_ID: usize = 877usize;
-const VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID: usize = 878usize;
-const VUE_NO_DEPRECATED_DELETE_SET_ID: usize = 879usize;
-const VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID: usize = 880usize;
-const VUE_NO_DEPRECATED_DOLLAR_LISTENERS_API_ID: usize = 881usize;
-const VUE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API_ID: usize = 882usize;
-const VUE_NO_DEPRECATED_EVENTS_API_ID: usize = 883usize;
-const VUE_NO_DEPRECATED_FILTER_ID: usize = 884usize;
-const VUE_NO_DEPRECATED_FUNCTIONAL_TEMPLATE_ID: usize = 885usize;
-const VUE_NO_DEPRECATED_HTML_ELEMENT_IS_ID: usize = 886usize;
-const VUE_NO_DEPRECATED_INLINE_TEMPLATE_ID: usize = 887usize;
-const VUE_NO_DEPRECATED_MODEL_DEFINITION_ID: usize = 888usize;
-const VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID: usize = 889usize;
-const VUE_NO_DEPRECATED_ROUTER_LINK_TAG_PROP_ID: usize = 890usize;
-const VUE_NO_DEPRECATED_SCOPE_ATTRIBUTE_ID: usize = 891usize;
-const VUE_NO_DEPRECATED_SLOT_ATTRIBUTE_ID: usize = 892usize;
-const VUE_NO_DEPRECATED_SLOT_SCOPE_ATTRIBUTE_ID: usize = 893usize;
-const VUE_NO_DEPRECATED_V_BIND_SYNC_ID: usize = 894usize;
-const VUE_NO_DEPRECATED_V_IS_ID: usize = 895usize;
-const VUE_NO_DEPRECATED_V_ON_NATIVE_MODIFIER_ID: usize = 896usize;
-const VUE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS_ID: usize = 897usize;
-const VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID: usize = 898usize;
-const VUE_NO_DUPE_KEYS_ID: usize = 899usize;
-const VUE_NO_DUPE_V_ELSE_IF_ID: usize = 900usize;
-const VUE_NO_DUPLICATE_ATTR_INHERITANCE_ID: usize = 901usize;
-const VUE_NO_DUPLICATE_ATTRIBUTES_ID: usize = 902usize;
-const VUE_NO_EMPTY_COMPONENT_BLOCK_ID: usize = 903usize;
-const VUE_NO_EMPTY_PATTERN_ID: usize = 904usize;
-const VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID: usize = 905usize;
-const VUE_NO_EXPOSE_AFTER_AWAIT_ID: usize = 906usize;
-const VUE_NO_IMPLICIT_COERCION_ID: usize = 907usize;
-const VUE_NO_IMPORT_COMPILER_MACROS_ID: usize = 908usize;
-const VUE_NO_IRREGULAR_WHITESPACE_ID: usize = 909usize;
-const VUE_NO_LIFECYCLE_AFTER_AWAIT_ID: usize = 910usize;
-const VUE_NO_LITERALS_IN_TEMPLATE_ID: usize = 911usize;
-const VUE_NO_LONE_TEMPLATE_ID: usize = 912usize;
-const VUE_NO_LOSS_OF_PRECISION_ID: usize = 913usize;
-const VUE_NO_MULTI_SPACES_ID: usize = 914usize;
-const VUE_NO_MULTIPLE_OBJECTS_IN_CLASS_ID: usize = 915usize;
-const VUE_NO_MULTIPLE_SLOT_ARGS_ID: usize = 916usize;
-const VUE_NO_MULTIPLE_TEMPLATE_ROOT_ID: usize = 917usize;
-const VUE_NO_MUTATING_PROPS_ID: usize = 918usize;
-const VUE_NO_NEGATED_CONDITION_ID: usize = 919usize;
-const VUE_NO_NEGATED_V_IF_CONDITION_ID: usize = 920usize;
-const VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID: usize = 921usize;
-const VUE_NO_PROPS_SHADOW_ID: usize = 922usize;
-const VUE_NO_REF_AS_OPERAND_ID: usize = 923usize;
-const VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID: usize = 924usize;
-const VUE_NO_RESERVED_COMPONENT_NAMES_ID: usize = 925usize;
-const VUE_NO_RESERVED_KEYS_ID: usize = 926usize;
-const VUE_NO_RESERVED_PROPS_ID: usize = 927usize;
-const VUE_NO_RESTRICTED_BLOCK_ID: usize = 928usize;
-const VUE_NO_RESTRICTED_CALL_AFTER_AWAIT_ID: usize = 929usize;
-const VUE_NO_RESTRICTED_CLASS_ID: usize = 930usize;
-const VUE_NO_RESTRICTED_COMPONENT_NAMES_ID: usize = 931usize;
-const VUE_NO_RESTRICTED_COMPONENT_OPTIONS_ID: usize = 932usize;
-const VUE_NO_RESTRICTED_CUSTOM_EVENT_ID: usize = 933usize;
-const VUE_NO_RESTRICTED_HTML_ELEMENTS_ID: usize = 934usize;
-const VUE_NO_RESTRICTED_PROPS_ID: usize = 935usize;
-const VUE_NO_RESTRICTED_STATIC_ATTRIBUTE_ID: usize = 936usize;
-const VUE_NO_RESTRICTED_SYNTAX_ID: usize = 937usize;
-const VUE_NO_RESTRICTED_V_BIND_ID: usize = 938usize;
-const VUE_NO_RESTRICTED_V_ON_ID: usize = 939usize;
-const VUE_NO_ROOT_V_IF_ID: usize = 940usize;
-const VUE_NO_SHADOW_NATIVE_EVENTS_ID: usize = 941usize;
-const VUE_NO_SHARED_COMPONENT_DATA_ID: usize = 942usize;
-const VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID: usize = 943usize;
-const VUE_NO_SPARSE_ARRAYS_ID: usize = 944usize;
-const VUE_NO_STATIC_INLINE_STYLES_ID: usize = 945usize;
-const VUE_NO_TEMPLATE_KEY_ID: usize = 946usize;
-const VUE_NO_TEMPLATE_SHADOW_ID: usize = 947usize;
-const VUE_NO_TEMPLATE_TARGET_BLANK_ID: usize = 948usize;
-const VUE_NO_TEXTAREA_MUSTACHE_ID: usize = 949usize;
-const VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID: usize = 950usize;
-const VUE_NO_UNSUPPORTED_FEATURES_ID: usize = 951usize;
-const VUE_NO_UNUSED_COMPONENTS_ID: usize = 952usize;
-const VUE_NO_UNUSED_EMIT_DECLARATIONS_ID: usize = 953usize;
-const VUE_NO_UNUSED_PROPERTIES_ID: usize = 954usize;
-const VUE_NO_UNUSED_REFS_ID: usize = 955usize;
-const VUE_NO_UNUSED_VARS_ID: usize = 956usize;
-const VUE_NO_USE_COMPUTED_PROPERTY_LIKE_METHOD_ID: usize = 957usize;
-const VUE_NO_USE_V_ELSE_WITH_V_FOR_ID: usize = 958usize;
-const VUE_NO_USE_V_IF_WITH_V_FOR_ID: usize = 959usize;
-const VUE_NO_USELESS_CONCAT_ID: usize = 960usize;
-const VUE_NO_USELESS_MUSTACHES_ID: usize = 961usize;
-const VUE_NO_USELESS_TEMPLATE_ATTRIBUTES_ID: usize = 962usize;
-const VUE_NO_USELESS_V_BIND_ID: usize = 963usize;
-const VUE_NO_V_FOR_TEMPLATE_KEY_ID: usize = 964usize;
-const VUE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD_ID: usize = 965usize;
-const VUE_NO_V_HTML_ID: usize = 966usize;
-const VUE_NO_V_TEXT_ID: usize = 967usize;
-const VUE_NO_V_TEXT_V_HTML_ON_COMPONENT_ID: usize = 968usize;
-const VUE_NO_WATCH_AFTER_AWAIT_ID: usize = 969usize;
-const VUE_OBJECT_SHORTHAND_ID: usize = 970usize;
-const VUE_ONE_COMPONENT_PER_FILE_ID: usize = 971usize;
-const VUE_ORDER_IN_COMPONENTS_ID: usize = 972usize;
-const VUE_PREFER_DEFINE_OPTIONS_ID: usize = 973usize;
-const VUE_PREFER_IMPORT_FROM_VUE_ID: usize = 974usize;
-const VUE_PREFER_SINGLE_EVENT_PAYLOAD_ID: usize = 975usize;
-const VUE_PREFER_TEMPLATE_ID: usize = 976usize;
-const VUE_PREFER_TRUE_ATTRIBUTE_SHORTHAND_ID: usize = 977usize;
-const VUE_PREFER_USE_TEMPLATE_REF_ID: usize = 978usize;
-const VUE_PREFER_V_MODEL_ID: usize = 979usize;
-const VUE_PROP_NAME_CASING_ID: usize = 980usize;
-const VUE_QUOTE_PROPS_ID: usize = 981usize;
-const VUE_REQUIRE_COMPONENT_IS_ID: usize = 982usize;
-const VUE_REQUIRE_DEFAULT_EXPORT_ID: usize = 983usize;
-const VUE_REQUIRE_DEFAULT_PROP_ID: usize = 984usize;
-const VUE_REQUIRE_DIRECT_EXPORT_ID: usize = 985usize;
-const VUE_REQUIRE_EXPLICIT_EMITS_ID: usize = 986usize;
-const VUE_REQUIRE_EXPLICIT_SLOTS_ID: usize = 987usize;
-const VUE_REQUIRE_MACRO_VARIABLE_NAME_ID: usize = 988usize;
-const VUE_REQUIRE_PROP_COMMENT_ID: usize = 989usize;
-const VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID: usize = 990usize;
-const VUE_REQUIRE_PROP_TYPES_ID: usize = 991usize;
-const VUE_REQUIRE_RENDER_RETURN_ID: usize = 992usize;
-const VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID: usize = 993usize;
-const VUE_REQUIRE_TOGGLE_INSIDE_TRANSITION_ID: usize = 994usize;
-const VUE_REQUIRE_TYPED_OBJECT_PROP_ID: usize = 995usize;
-const VUE_REQUIRE_TYPED_REF_ID: usize = 996usize;
-const VUE_REQUIRE_V_FOR_KEY_ID: usize = 997usize;
-const VUE_REQUIRE_VALID_DEFAULT_PROP_ID: usize = 998usize;
-const VUE_RETURN_IN_COMPUTED_PROPERTY_ID: usize = 999usize;
-const VUE_RETURN_IN_EMITS_VALIDATOR_ID: usize = 1000usize;
-const VUE_SLOT_NAME_CASING_ID: usize = 1001usize;
-const VUE_SORT_KEYS_ID: usize = 1002usize;
-const VUE_THIS_IN_TEMPLATE_ID: usize = 1003usize;
-const VUE_USE_V_ON_EXACT_ID: usize = 1004usize;
-const VUE_V_BIND_STYLE_ID: usize = 1005usize;
-const VUE_V_IF_ELSE_KEY_ID: usize = 1006usize;
-const VUE_V_ON_EVENT_HYPHENATION_ID: usize = 1007usize;
-const VUE_V_ON_HANDLER_STYLE_ID: usize = 1008usize;
-const VUE_V_ON_STYLE_ID: usize = 1009usize;
-const VUE_V_SLOT_STYLE_ID: usize = 1010usize;
-const VUE_VALID_ATTRIBUTE_NAME_ID: usize = 1011usize;
-const VUE_VALID_DEFINE_EMITS_ID: usize = 1012usize;
-const VUE_VALID_DEFINE_OPTIONS_ID: usize = 1013usize;
-const VUE_VALID_DEFINE_PROPS_ID: usize = 1014usize;
-const VUE_VALID_NEXT_TICK_ID: usize = 1015usize;
-const VUE_VALID_TEMPLATE_ROOT_ID: usize = 1016usize;
-const VUE_VALID_V_BIND_ID: usize = 1017usize;
-const VUE_VALID_V_CLOAK_ID: usize = 1018usize;
-const VUE_VALID_V_ELSE_ID: usize = 1019usize;
-const VUE_VALID_V_ELSE_IF_ID: usize = 1020usize;
-const VUE_VALID_V_FOR_ID: usize = 1021usize;
-const VUE_VALID_V_HTML_ID: usize = 1022usize;
-const VUE_VALID_V_IF_ID: usize = 1023usize;
-const VUE_VALID_V_IS_ID: usize = 1024usize;
-const VUE_VALID_V_MEMO_ID: usize = 1025usize;
-const VUE_VALID_V_MODEL_ID: usize = 1026usize;
-const VUE_VALID_V_ON_ID: usize = 1027usize;
-const VUE_VALID_V_ONCE_ID: usize = 1028usize;
-const VUE_VALID_V_PRE_ID: usize = 1029usize;
-const VUE_VALID_V_SHOW_ID: usize = 1030usize;
-const VUE_VALID_V_SLOT_ID: usize = 1031usize;
-const VUE_VALID_V_TEXT_ID: usize = 1032usize;
-static RULE_NAMES: [&str; 1033usize] = [
+const VUE_ATTRIBUTES_ORDER_ID: usize = 844usize;
+const VUE_BLOCK_LANG_ID: usize = 845usize;
+const VUE_CAMELCASE_ID: usize = 846usize;
+const VUE_COMPONENT_DEFINITION_NAME_CASING_ID: usize = 847usize;
+const VUE_COMPONENT_NAME_IN_TEMPLATE_CASING_ID: usize = 848usize;
+const VUE_COMPONENT_OPTIONS_NAME_CASING_ID: usize = 849usize;
+const VUE_CUSTOM_EVENT_NAME_CASING_ID: usize = 850usize;
+const VUE_DEFINE_EMITS_DECLARATION_ID: usize = 851usize;
+const VUE_DEFINE_MACROS_ORDER_ID: usize = 852usize;
+const VUE_DEFINE_PROPS_DECLARATION_ID: usize = 853usize;
+const VUE_DEFINE_PROPS_DESTRUCTURING_ID: usize = 854usize;
+const VUE_DOT_NOTATION_ID: usize = 855usize;
+const VUE_ENFORCE_STYLE_ATTRIBUTE_ID: usize = 856usize;
+const VUE_EQEQEQ_ID: usize = 857usize;
+const VUE_HTML_BUTTON_HAS_TYPE_ID: usize = 858usize;
+const VUE_HTML_END_TAGS_ID: usize = 859usize;
+const VUE_HTML_QUOTES_ID: usize = 860usize;
+const VUE_HTML_SELF_CLOSING_ID: usize = 861usize;
+const VUE_JSX_USES_VARS_ID: usize = 862usize;
+const VUE_MATCH_COMPONENT_FILE_NAME_ID: usize = 863usize;
+const VUE_MAX_LINES_PER_BLOCK_ID: usize = 864usize;
+const VUE_MAX_PROPS_ID: usize = 865usize;
+const VUE_MAX_TEMPLATE_DEPTH_ID: usize = 866usize;
+const VUE_MULTI_WORD_COMPONENT_NAMES_ID: usize = 867usize;
+const VUE_MUSTACHE_INTERPOLATION_SPACING_ID: usize = 868usize;
+const VUE_NEXT_TICK_STYLE_ID: usize = 869usize;
+const VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID: usize = 870usize;
+const VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID: usize = 871usize;
+const VUE_NO_BARE_STRINGS_IN_TEMPLATE_ID: usize = 872usize;
+const VUE_NO_BOOLEAN_DEFAULT_ID: usize = 873usize;
+const VUE_NO_CHILD_CONTENT_ID: usize = 874usize;
+const VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID: usize = 875usize;
+const VUE_NO_CONSOLE_ID: usize = 876usize;
+const VUE_NO_CONSTANT_CONDITION_ID: usize = 877usize;
+const VUE_NO_CONTENT_OUTSIDE_BLOCK_ID: usize = 878usize;
+const VUE_NO_DEFINE_MODEL_DEFAULT_ID: usize = 879usize;
+const VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID: usize = 880usize;
+const VUE_NO_DEPRECATED_DELETE_SET_ID: usize = 881usize;
+const VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID: usize = 882usize;
+const VUE_NO_DEPRECATED_DOLLAR_LISTENERS_API_ID: usize = 883usize;
+const VUE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API_ID: usize = 884usize;
+const VUE_NO_DEPRECATED_EVENTS_API_ID: usize = 885usize;
+const VUE_NO_DEPRECATED_FILTER_ID: usize = 886usize;
+const VUE_NO_DEPRECATED_FUNCTIONAL_TEMPLATE_ID: usize = 887usize;
+const VUE_NO_DEPRECATED_HTML_ELEMENT_IS_ID: usize = 888usize;
+const VUE_NO_DEPRECATED_INLINE_TEMPLATE_ID: usize = 889usize;
+const VUE_NO_DEPRECATED_MODEL_DEFINITION_ID: usize = 890usize;
+const VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID: usize = 891usize;
+const VUE_NO_DEPRECATED_ROUTER_LINK_TAG_PROP_ID: usize = 892usize;
+const VUE_NO_DEPRECATED_SCOPE_ATTRIBUTE_ID: usize = 893usize;
+const VUE_NO_DEPRECATED_SLOT_ATTRIBUTE_ID: usize = 894usize;
+const VUE_NO_DEPRECATED_SLOT_SCOPE_ATTRIBUTE_ID: usize = 895usize;
+const VUE_NO_DEPRECATED_V_BIND_SYNC_ID: usize = 896usize;
+const VUE_NO_DEPRECATED_V_IS_ID: usize = 897usize;
+const VUE_NO_DEPRECATED_V_ON_NATIVE_MODIFIER_ID: usize = 898usize;
+const VUE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS_ID: usize = 899usize;
+const VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID: usize = 900usize;
+const VUE_NO_DUPE_KEYS_ID: usize = 901usize;
+const VUE_NO_DUPE_V_ELSE_IF_ID: usize = 902usize;
+const VUE_NO_DUPLICATE_ATTR_INHERITANCE_ID: usize = 903usize;
+const VUE_NO_DUPLICATE_ATTRIBUTES_ID: usize = 904usize;
+const VUE_NO_EMPTY_COMPONENT_BLOCK_ID: usize = 905usize;
+const VUE_NO_EMPTY_PATTERN_ID: usize = 906usize;
+const VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID: usize = 907usize;
+const VUE_NO_EXPOSE_AFTER_AWAIT_ID: usize = 908usize;
+const VUE_NO_IMPLICIT_COERCION_ID: usize = 909usize;
+const VUE_NO_IMPORT_COMPILER_MACROS_ID: usize = 910usize;
+const VUE_NO_IRREGULAR_WHITESPACE_ID: usize = 911usize;
+const VUE_NO_LIFECYCLE_AFTER_AWAIT_ID: usize = 912usize;
+const VUE_NO_LITERALS_IN_TEMPLATE_ID: usize = 913usize;
+const VUE_NO_LONE_TEMPLATE_ID: usize = 914usize;
+const VUE_NO_LOSS_OF_PRECISION_ID: usize = 915usize;
+const VUE_NO_MULTI_SPACES_ID: usize = 916usize;
+const VUE_NO_MULTIPLE_OBJECTS_IN_CLASS_ID: usize = 917usize;
+const VUE_NO_MULTIPLE_SLOT_ARGS_ID: usize = 918usize;
+const VUE_NO_MULTIPLE_TEMPLATE_ROOT_ID: usize = 919usize;
+const VUE_NO_MUTATING_PROPS_ID: usize = 920usize;
+const VUE_NO_NEGATED_CONDITION_ID: usize = 921usize;
+const VUE_NO_NEGATED_V_IF_CONDITION_ID: usize = 922usize;
+const VUE_NO_POTENTIAL_COMPONENT_OPTION_TYPO_ID: usize = 923usize;
+const VUE_NO_PROPS_SHADOW_ID: usize = 924usize;
+const VUE_NO_REF_AS_OPERAND_ID: usize = 925usize;
+const VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID: usize = 926usize;
+const VUE_NO_RESERVED_COMPONENT_NAMES_ID: usize = 927usize;
+const VUE_NO_RESERVED_KEYS_ID: usize = 928usize;
+const VUE_NO_RESERVED_PROPS_ID: usize = 929usize;
+const VUE_NO_RESTRICTED_BLOCK_ID: usize = 930usize;
+const VUE_NO_RESTRICTED_CALL_AFTER_AWAIT_ID: usize = 931usize;
+const VUE_NO_RESTRICTED_CLASS_ID: usize = 932usize;
+const VUE_NO_RESTRICTED_COMPONENT_NAMES_ID: usize = 933usize;
+const VUE_NO_RESTRICTED_COMPONENT_OPTIONS_ID: usize = 934usize;
+const VUE_NO_RESTRICTED_CUSTOM_EVENT_ID: usize = 935usize;
+const VUE_NO_RESTRICTED_HTML_ELEMENTS_ID: usize = 936usize;
+const VUE_NO_RESTRICTED_PROPS_ID: usize = 937usize;
+const VUE_NO_RESTRICTED_STATIC_ATTRIBUTE_ID: usize = 938usize;
+const VUE_NO_RESTRICTED_SYNTAX_ID: usize = 939usize;
+const VUE_NO_RESTRICTED_V_BIND_ID: usize = 940usize;
+const VUE_NO_RESTRICTED_V_ON_ID: usize = 941usize;
+const VUE_NO_ROOT_V_IF_ID: usize = 942usize;
+const VUE_NO_SHADOW_NATIVE_EVENTS_ID: usize = 943usize;
+const VUE_NO_SHARED_COMPONENT_DATA_ID: usize = 944usize;
+const VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID: usize = 945usize;
+const VUE_NO_SPARSE_ARRAYS_ID: usize = 946usize;
+const VUE_NO_STATIC_INLINE_STYLES_ID: usize = 947usize;
+const VUE_NO_TEMPLATE_KEY_ID: usize = 948usize;
+const VUE_NO_TEMPLATE_SHADOW_ID: usize = 949usize;
+const VUE_NO_TEMPLATE_TARGET_BLANK_ID: usize = 950usize;
+const VUE_NO_TEXTAREA_MUSTACHE_ID: usize = 951usize;
+const VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID: usize = 952usize;
+const VUE_NO_UNSUPPORTED_FEATURES_ID: usize = 953usize;
+const VUE_NO_UNUSED_COMPONENTS_ID: usize = 954usize;
+const VUE_NO_UNUSED_EMIT_DECLARATIONS_ID: usize = 955usize;
+const VUE_NO_UNUSED_PROPERTIES_ID: usize = 956usize;
+const VUE_NO_UNUSED_REFS_ID: usize = 957usize;
+const VUE_NO_UNUSED_VARS_ID: usize = 958usize;
+const VUE_NO_USE_COMPUTED_PROPERTY_LIKE_METHOD_ID: usize = 959usize;
+const VUE_NO_USE_V_ELSE_WITH_V_FOR_ID: usize = 960usize;
+const VUE_NO_USE_V_IF_WITH_V_FOR_ID: usize = 961usize;
+const VUE_NO_USELESS_CONCAT_ID: usize = 962usize;
+const VUE_NO_USELESS_MUSTACHES_ID: usize = 963usize;
+const VUE_NO_USELESS_TEMPLATE_ATTRIBUTES_ID: usize = 964usize;
+const VUE_NO_USELESS_V_BIND_ID: usize = 965usize;
+const VUE_NO_V_FOR_TEMPLATE_KEY_ID: usize = 966usize;
+const VUE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD_ID: usize = 967usize;
+const VUE_NO_V_HTML_ID: usize = 968usize;
+const VUE_NO_V_TEXT_ID: usize = 969usize;
+const VUE_NO_V_TEXT_V_HTML_ON_COMPONENT_ID: usize = 970usize;
+const VUE_NO_WATCH_AFTER_AWAIT_ID: usize = 971usize;
+const VUE_OBJECT_SHORTHAND_ID: usize = 972usize;
+const VUE_ONE_COMPONENT_PER_FILE_ID: usize = 973usize;
+const VUE_ORDER_IN_COMPONENTS_ID: usize = 974usize;
+const VUE_PREFER_DEFINE_OPTIONS_ID: usize = 975usize;
+const VUE_PREFER_IMPORT_FROM_VUE_ID: usize = 976usize;
+const VUE_PREFER_SINGLE_EVENT_PAYLOAD_ID: usize = 977usize;
+const VUE_PREFER_TEMPLATE_ID: usize = 978usize;
+const VUE_PREFER_TRUE_ATTRIBUTE_SHORTHAND_ID: usize = 979usize;
+const VUE_PREFER_USE_TEMPLATE_REF_ID: usize = 980usize;
+const VUE_PREFER_V_MODEL_ID: usize = 981usize;
+const VUE_PROP_NAME_CASING_ID: usize = 982usize;
+const VUE_QUOTE_PROPS_ID: usize = 983usize;
+const VUE_REQUIRE_COMPONENT_IS_ID: usize = 984usize;
+const VUE_REQUIRE_DEFAULT_EXPORT_ID: usize = 985usize;
+const VUE_REQUIRE_DEFAULT_PROP_ID: usize = 986usize;
+const VUE_REQUIRE_DIRECT_EXPORT_ID: usize = 987usize;
+const VUE_REQUIRE_EXPLICIT_EMITS_ID: usize = 988usize;
+const VUE_REQUIRE_EXPLICIT_SLOTS_ID: usize = 989usize;
+const VUE_REQUIRE_MACRO_VARIABLE_NAME_ID: usize = 990usize;
+const VUE_REQUIRE_PROP_COMMENT_ID: usize = 991usize;
+const VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID: usize = 992usize;
+const VUE_REQUIRE_PROP_TYPES_ID: usize = 993usize;
+const VUE_REQUIRE_RENDER_RETURN_ID: usize = 994usize;
+const VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID: usize = 995usize;
+const VUE_REQUIRE_TOGGLE_INSIDE_TRANSITION_ID: usize = 996usize;
+const VUE_REQUIRE_TYPED_OBJECT_PROP_ID: usize = 997usize;
+const VUE_REQUIRE_TYPED_REF_ID: usize = 998usize;
+const VUE_REQUIRE_V_FOR_KEY_ID: usize = 999usize;
+const VUE_REQUIRE_VALID_DEFAULT_PROP_ID: usize = 1000usize;
+const VUE_RETURN_IN_COMPUTED_PROPERTY_ID: usize = 1001usize;
+const VUE_RETURN_IN_EMITS_VALIDATOR_ID: usize = 1002usize;
+const VUE_SLOT_NAME_CASING_ID: usize = 1003usize;
+const VUE_SORT_KEYS_ID: usize = 1004usize;
+const VUE_THIS_IN_TEMPLATE_ID: usize = 1005usize;
+const VUE_USE_V_ON_EXACT_ID: usize = 1006usize;
+const VUE_V_BIND_STYLE_ID: usize = 1007usize;
+const VUE_V_IF_ELSE_KEY_ID: usize = 1008usize;
+const VUE_V_ON_EVENT_HYPHENATION_ID: usize = 1009usize;
+const VUE_V_ON_HANDLER_STYLE_ID: usize = 1010usize;
+const VUE_V_ON_STYLE_ID: usize = 1011usize;
+const VUE_V_SLOT_STYLE_ID: usize = 1012usize;
+const VUE_VALID_ATTRIBUTE_NAME_ID: usize = 1013usize;
+const VUE_VALID_DEFINE_EMITS_ID: usize = 1014usize;
+const VUE_VALID_DEFINE_OPTIONS_ID: usize = 1015usize;
+const VUE_VALID_DEFINE_PROPS_ID: usize = 1016usize;
+const VUE_VALID_NEXT_TICK_ID: usize = 1017usize;
+const VUE_VALID_TEMPLATE_ROOT_ID: usize = 1018usize;
+const VUE_VALID_V_BIND_ID: usize = 1019usize;
+const VUE_VALID_V_CLOAK_ID: usize = 1020usize;
+const VUE_VALID_V_ELSE_ID: usize = 1021usize;
+const VUE_VALID_V_ELSE_IF_ID: usize = 1022usize;
+const VUE_VALID_V_FOR_ID: usize = 1023usize;
+const VUE_VALID_V_HTML_ID: usize = 1024usize;
+const VUE_VALID_V_IF_ID: usize = 1025usize;
+const VUE_VALID_V_IS_ID: usize = 1026usize;
+const VUE_VALID_V_MEMO_ID: usize = 1027usize;
+const VUE_VALID_V_MODEL_ID: usize = 1028usize;
+const VUE_VALID_V_ON_ID: usize = 1029usize;
+const VUE_VALID_V_ONCE_ID: usize = 1030usize;
+const VUE_VALID_V_PRE_ID: usize = 1031usize;
+const VUE_VALID_V_SHOW_ID: usize = 1032usize;
+const VUE_VALID_V_SLOT_ID: usize = 1033usize;
+const VUE_VALID_V_TEXT_ID: usize = 1034usize;
+static RULE_NAMES: [&str; 1035usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3974,6 +3980,7 @@ static RULE_NAMES: [&str; 1033usize] = [
     NodeNoSync::NAME,
     NodeNoTopLevelAwait::NAME,
     VueAttributeHyphenation::NAME,
+    VueAttributesOrder::NAME,
     VueBlockLang::NAME,
     VueCamelcase::NAME,
     VueComponentDefinitionNameCasing::NAME,
@@ -3992,6 +3999,7 @@ static RULE_NAMES: [&str; 1033usize] = [
     VueHtmlQuotes::NAME,
     VueHtmlSelfClosing::NAME,
     VueJsxUsesVars::NAME,
+    VueMatchComponentFileName::NAME,
     VueMaxLinesPerBlock::NAME,
     VueMaxProps::NAME,
     VueMaxTemplateDepth::NAME,
@@ -5149,6 +5157,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NODE_NO_SYNC_ID,
             Self::NodeNoTopLevelAwait(_) => NODE_NO_TOP_LEVEL_AWAIT_ID,
             Self::VueAttributeHyphenation(_) => VUE_ATTRIBUTE_HYPHENATION_ID,
+            Self::VueAttributesOrder(_) => VUE_ATTRIBUTES_ORDER_ID,
             Self::VueBlockLang(_) => VUE_BLOCK_LANG_ID,
             Self::VueCamelcase(_) => VUE_CAMELCASE_ID,
             Self::VueComponentDefinitionNameCasing(_) => VUE_COMPONENT_DEFINITION_NAME_CASING_ID,
@@ -5167,6 +5176,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VUE_HTML_QUOTES_ID,
             Self::VueHtmlSelfClosing(_) => VUE_HTML_SELF_CLOSING_ID,
             Self::VueJsxUsesVars(_) => VUE_JSX_USES_VARS_ID,
+            Self::VueMatchComponentFileName(_) => VUE_MATCH_COMPONENT_FILE_NAME_ID,
             Self::VueMaxLinesPerBlock(_) => VUE_MAX_LINES_PER_BLOCK_ID,
             Self::VueMaxProps(_) => VUE_MAX_PROPS_ID,
             Self::VueMaxTemplateDepth(_) => VUE_MAX_TEMPLATE_DEPTH_ID,
@@ -6383,6 +6393,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NodeNoSync::CATEGORY,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::CATEGORY,
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::CATEGORY,
+            Self::VueAttributesOrder(_) => VueAttributesOrder::CATEGORY,
             Self::VueBlockLang(_) => VueBlockLang::CATEGORY,
             Self::VueCamelcase(_) => VueCamelcase::CATEGORY,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::CATEGORY,
@@ -6401,6 +6412,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VueHtmlQuotes::CATEGORY,
             Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::CATEGORY,
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::CATEGORY,
+            Self::VueMatchComponentFileName(_) => VueMatchComponentFileName::CATEGORY,
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::CATEGORY,
             Self::VueMaxProps(_) => VueMaxProps::CATEGORY,
             Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::CATEGORY,
@@ -7559,6 +7571,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NodeNoSync::FIX,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::FIX,
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::FIX,
+            Self::VueAttributesOrder(_) => VueAttributesOrder::FIX,
             Self::VueBlockLang(_) => VueBlockLang::FIX,
             Self::VueCamelcase(_) => VueCamelcase::FIX,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::FIX,
@@ -7577,6 +7590,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VueHtmlQuotes::FIX,
             Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::FIX,
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::FIX,
+            Self::VueMatchComponentFileName(_) => VueMatchComponentFileName::FIX,
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::FIX,
             Self::VueMaxProps(_) => VueMaxProps::FIX,
             Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::FIX,
@@ -9001,6 +9015,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NodeNoSync::documentation(),
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::documentation(),
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::documentation(),
+            Self::VueAttributesOrder(_) => VueAttributesOrder::documentation(),
             Self::VueBlockLang(_) => VueBlockLang::documentation(),
             Self::VueCamelcase(_) => VueCamelcase::documentation(),
             Self::VueComponentDefinitionNameCasing(_) => {
@@ -9025,6 +9040,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VueHtmlQuotes::documentation(),
             Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::documentation(),
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::documentation(),
+            Self::VueMatchComponentFileName(_) => VueMatchComponentFileName::documentation(),
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::documentation(),
             Self::VueMaxProps(_) => VueMaxProps::documentation(),
             Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::documentation(),
@@ -11689,6 +11705,8 @@ impl RuleEnum {
                 .or_else(|| NodeNoTopLevelAwait::schema(generator)),
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::config_schema(generator)
                 .or_else(|| VueAttributeHyphenation::schema(generator)),
+            Self::VueAttributesOrder(_) => VueAttributesOrder::config_schema(generator)
+                .or_else(|| VueAttributesOrder::schema(generator)),
             Self::VueBlockLang(_) => {
                 VueBlockLang::config_schema(generator).or_else(|| VueBlockLang::schema(generator))
             }
@@ -11741,6 +11759,10 @@ impl RuleEnum {
                 .or_else(|| VueHtmlSelfClosing::schema(generator)),
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::config_schema(generator)
                 .or_else(|| VueJsxUsesVars::schema(generator)),
+            Self::VueMatchComponentFileName(_) => {
+                VueMatchComponentFileName::config_schema(generator)
+                    .or_else(|| VueMatchComponentFileName::schema(generator))
+            }
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::config_schema(generator)
                 .or_else(|| VueMaxLinesPerBlock::schema(generator)),
             Self::VueMaxProps(_) => {
@@ -13060,6 +13082,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => "node",
             Self::NodeNoTopLevelAwait(_) => "node",
             Self::VueAttributeHyphenation(_) => "vue",
+            Self::VueAttributesOrder(_) => "vue",
             Self::VueBlockLang(_) => "vue",
             Self::VueCamelcase(_) => "vue",
             Self::VueComponentDefinitionNameCasing(_) => "vue",
@@ -13078,6 +13101,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => "vue",
             Self::VueHtmlSelfClosing(_) => "vue",
             Self::VueJsxUsesVars(_) => "vue",
+            Self::VueMatchComponentFileName(_) => "vue",
             Self::VueMaxLinesPerBlock(_) => "vue",
             Self::VueMaxProps(_) => "vue",
             Self::VueMaxTemplateDepth(_) => "vue",
@@ -15252,6 +15276,7 @@ impl RuleEnum {
             Self::NodeNoSync(rule) => rule.run(node, ctx),
             Self::NodeNoTopLevelAwait(rule) => rule.run(node, ctx),
             Self::VueAttributeHyphenation(rule) => rule.run(node, ctx),
+            Self::VueAttributesOrder(rule) => rule.run(node, ctx),
             Self::VueBlockLang(rule) => rule.run(node, ctx),
             Self::VueCamelcase(rule) => rule.run(node, ctx),
             Self::VueComponentDefinitionNameCasing(rule) => rule.run(node, ctx),
@@ -15270,6 +15295,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(rule) => rule.run(node, ctx),
             Self::VueHtmlSelfClosing(rule) => rule.run(node, ctx),
             Self::VueJsxUsesVars(rule) => rule.run(node, ctx),
+            Self::VueMatchComponentFileName(rule) => rule.run(node, ctx),
             Self::VueMaxLinesPerBlock(rule) => rule.run(node, ctx),
             Self::VueMaxProps(rule) => rule.run(node, ctx),
             Self::VueMaxTemplateDepth(rule) => rule.run(node, ctx),
@@ -16302,6 +16328,7 @@ impl RuleEnum {
             Self::NodeNoSync(rule) => rule.run_once(ctx),
             Self::NodeNoTopLevelAwait(rule) => rule.run_once(ctx),
             Self::VueAttributeHyphenation(rule) => rule.run_once(ctx),
+            Self::VueAttributesOrder(rule) => rule.run_once(ctx),
             Self::VueBlockLang(rule) => rule.run_once(ctx),
             Self::VueCamelcase(rule) => rule.run_once(ctx),
             Self::VueComponentDefinitionNameCasing(rule) => rule.run_once(ctx),
@@ -16320,6 +16347,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(rule) => rule.run_once(ctx),
             Self::VueHtmlSelfClosing(rule) => rule.run_once(ctx),
             Self::VueJsxUsesVars(rule) => rule.run_once(ctx),
+            Self::VueMatchComponentFileName(rule) => rule.run_once(ctx),
             Self::VueMaxLinesPerBlock(rule) => rule.run_once(ctx),
             Self::VueMaxProps(rule) => rule.run_once(ctx),
             Self::VueMaxTemplateDepth(rule) => rule.run_once(ctx),
@@ -17350,6 +17378,7 @@ impl RuleEnum {
             Self::NodeNoSync(rule) => rule.should_run(ctx),
             Self::NodeNoTopLevelAwait(rule) => rule.should_run(ctx),
             Self::VueAttributeHyphenation(rule) => rule.should_run(ctx),
+            Self::VueAttributesOrder(rule) => rule.should_run(ctx),
             Self::VueBlockLang(rule) => rule.should_run(ctx),
             Self::VueCamelcase(rule) => rule.should_run(ctx),
             Self::VueComponentDefinitionNameCasing(rule) => rule.should_run(ctx),
@@ -17368,6 +17397,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(rule) => rule.should_run(ctx),
             Self::VueHtmlSelfClosing(rule) => rule.should_run(ctx),
             Self::VueJsxUsesVars(rule) => rule.should_run(ctx),
+            Self::VueMatchComponentFileName(rule) => rule.should_run(ctx),
             Self::VueMaxLinesPerBlock(rule) => rule.should_run(ctx),
             Self::VueMaxProps(rule) => rule.should_run(ctx),
             Self::VueMaxTemplateDepth(rule) => rule.should_run(ctx),
@@ -18530,6 +18560,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NodeNoSync::FLAGS,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::FLAGS,
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::FLAGS,
+            Self::VueAttributesOrder(_) => VueAttributesOrder::FLAGS,
             Self::VueBlockLang(_) => VueBlockLang::FLAGS,
             Self::VueCamelcase(_) => VueCamelcase::FLAGS,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::FLAGS,
@@ -18548,6 +18579,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VueHtmlQuotes::FLAGS,
             Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::FLAGS,
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::FLAGS,
+            Self::VueMatchComponentFileName(_) => VueMatchComponentFileName::FLAGS,
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::FLAGS,
             Self::VueMaxProps(_) => VueMaxProps::FLAGS,
             Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::FLAGS,
@@ -19768,6 +19800,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NodeNoSync::VERSION,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::VERSION,
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::VERSION,
+            Self::VueAttributesOrder(_) => VueAttributesOrder::VERSION,
             Self::VueBlockLang(_) => VueBlockLang::VERSION,
             Self::VueCamelcase(_) => VueCamelcase::VERSION,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::VERSION,
@@ -19786,6 +19819,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VueHtmlQuotes::VERSION,
             Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::VERSION,
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::VERSION,
+            Self::VueMatchComponentFileName(_) => VueMatchComponentFileName::VERSION,
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::VERSION,
             Self::VueMaxProps(_) => VueMaxProps::VERSION,
             Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::VERSION,
@@ -20949,6 +20983,7 @@ impl RuleEnum {
             Self::NodeNoSync(_) => NodeNoSync::INFO,
             Self::NodeNoTopLevelAwait(_) => NodeNoTopLevelAwait::INFO,
             Self::VueAttributeHyphenation(_) => VueAttributeHyphenation::INFO,
+            Self::VueAttributesOrder(_) => VueAttributesOrder::INFO,
             Self::VueBlockLang(_) => VueBlockLang::INFO,
             Self::VueCamelcase(_) => VueCamelcase::INFO,
             Self::VueComponentDefinitionNameCasing(_) => VueComponentDefinitionNameCasing::INFO,
@@ -20967,6 +21002,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(_) => VueHtmlQuotes::INFO,
             Self::VueHtmlSelfClosing(_) => VueHtmlSelfClosing::INFO,
             Self::VueJsxUsesVars(_) => VueJsxUsesVars::INFO,
+            Self::VueMatchComponentFileName(_) => VueMatchComponentFileName::INFO,
             Self::VueMaxLinesPerBlock(_) => VueMaxLinesPerBlock::INFO,
             Self::VueMaxProps(_) => VueMaxProps::INFO,
             Self::VueMaxTemplateDepth(_) => VueMaxTemplateDepth::INFO,
@@ -21997,6 +22033,7 @@ impl RuleEnum {
             Self::NodeNoSync(rule) => rule.types_info(),
             Self::NodeNoTopLevelAwait(rule) => rule.types_info(),
             Self::VueAttributeHyphenation(rule) => rule.types_info(),
+            Self::VueAttributesOrder(rule) => rule.types_info(),
             Self::VueBlockLang(rule) => rule.types_info(),
             Self::VueCamelcase(rule) => rule.types_info(),
             Self::VueComponentDefinitionNameCasing(rule) => rule.types_info(),
@@ -22015,6 +22052,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(rule) => rule.types_info(),
             Self::VueHtmlSelfClosing(rule) => rule.types_info(),
             Self::VueJsxUsesVars(rule) => rule.types_info(),
+            Self::VueMatchComponentFileName(rule) => rule.types_info(),
             Self::VueMaxLinesPerBlock(rule) => rule.types_info(),
             Self::VueMaxProps(rule) => rule.types_info(),
             Self::VueMaxTemplateDepth(rule) => rule.types_info(),
@@ -23034,6 +23072,7 @@ impl RuleEnum {
             Self::NodeNoSync(rule) => rule.run_info(),
             Self::NodeNoTopLevelAwait(rule) => rule.run_info(),
             Self::VueAttributeHyphenation(rule) => rule.run_info(),
+            Self::VueAttributesOrder(rule) => rule.run_info(),
             Self::VueBlockLang(rule) => rule.run_info(),
             Self::VueCamelcase(rule) => rule.run_info(),
             Self::VueComponentDefinitionNameCasing(rule) => rule.run_info(),
@@ -23052,6 +23091,7 @@ impl RuleEnum {
             Self::VueHtmlQuotes(rule) => rule.run_info(),
             Self::VueHtmlSelfClosing(rule) => rule.run_info(),
             Self::VueJsxUsesVars(rule) => rule.run_info(),
+            Self::VueMatchComponentFileName(rule) => rule.run_info(),
             Self::VueMaxLinesPerBlock(rule) => rule.run_info(),
             Self::VueMaxProps(rule) => rule.run_info(),
             Self::VueMaxTemplateDepth(rule) => rule.run_info(),
@@ -24211,6 +24251,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::NodeNoSync(NodeNoSync::default()),
         RuleEnum::NodeNoTopLevelAwait(NodeNoTopLevelAwait::default()),
         RuleEnum::VueAttributeHyphenation(VueAttributeHyphenation::default()),
+        RuleEnum::VueAttributesOrder(VueAttributesOrder::default()),
         RuleEnum::VueBlockLang(VueBlockLang::default()),
         RuleEnum::VueCamelcase(VueCamelcase::default()),
         RuleEnum::VueComponentDefinitionNameCasing(VueComponentDefinitionNameCasing::default()),
@@ -24229,6 +24270,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::VueHtmlQuotes(VueHtmlQuotes::default()),
         RuleEnum::VueHtmlSelfClosing(VueHtmlSelfClosing::default()),
         RuleEnum::VueJsxUsesVars(VueJsxUsesVars::default()),
+        RuleEnum::VueMatchComponentFileName(VueMatchComponentFileName::default()),
         RuleEnum::VueMaxLinesPerBlock(VueMaxLinesPerBlock::default()),
         RuleEnum::VueMaxProps(VueMaxProps::default()),
         RuleEnum::VueMaxTemplateDepth(VueMaxTemplateDepth::default()),

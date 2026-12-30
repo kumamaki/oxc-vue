@@ -955,6 +955,7 @@ pub(crate) mod node {
 /// <https://github.com/vuejs/eslint-plugin-vue>
 pub(crate) mod vue {
     pub mod attribute_hyphenation;
+    pub mod attributes_order;
     pub mod block_lang;
     pub mod camelcase;
     pub mod component_definition_name_casing;
@@ -973,6 +974,7 @@ pub(crate) mod vue {
     pub mod html_quotes;
     pub mod html_self_closing;
     pub mod jsx_uses_vars;
+    pub mod match_component_file_name;
     pub mod max_lines_per_block;
     pub mod max_props;
     pub mod max_template_depth;

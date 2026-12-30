@@ -19,11 +19,13 @@ enum OptionShape {
 fn option_shape(vize_rule: &str) -> Option<OptionShape> {
     use OptionShape::{ArrayDirect, FirstAndObject, HtmlSelfClosing, QuoteProps, SingleValue};
     match vize_rule {
-        "vue/block-lang"
+        "vue/attribute-order"
+        | "vue/block-lang"
         | "script/component-options-name-casing"
         | "script/define-macros-order"
         | "vue/enforce-style-attribute"
         | "vue/html-button-has-type"
+        | "vue/match-component-file-name"
         | "vue/max-lines-per-block"
         | "vue/max-template-depth"
         | "vue/multi-word-component-names"
@@ -224,6 +226,20 @@ mod tests {
             validate_options("vue/sort-keys", &[json!("desc"), json!({ "natural": true })]).is_ok()
         );
         assert!(validate_options("vue/no-restricted-class", &[json!("foo"), json!("bar")]).is_ok());
+        assert!(
+            validate_options(
+                "vue/attribute-order",
+                &[json!({ "order": ["EVENTS", "OTHER_ATTR"], "alphabetical": true })],
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_options(
+                "vue/match-component-file-name",
+                &[json!({ "extensions": ["vue", "jsx"], "shouldMatchCase": true })],
+            )
+            .is_ok()
+        );
     }
 
     #[test]

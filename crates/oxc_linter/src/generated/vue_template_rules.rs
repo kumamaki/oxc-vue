@@ -3,6 +3,7 @@
 /// Rules of the `vue` plugin which Vize runs: the name in OXC, and the name in Vize.
 pub const TEMPLATE_RULES: &[(&str, &str)] = &[
     ("attribute-hyphenation", "vue/attribute-hyphenation"),
+    ("attributes-order", "vue/attribute-order"),
     ("block-lang", "vue/block-lang"),
     ("camelcase", "vue/camelcase"),
     ("component-name-in-template-casing", "vue/component-name-in-template-casing"),
@@ -17,6 +18,7 @@ pub const TEMPLATE_RULES: &[(&str, &str)] = &[
     ("html-quotes", "vue/html-quotes"),
     ("html-self-closing", "vue/html-self-closing"),
     ("jsx-uses-vars", "vue/jsx-uses-vars"),
+    ("match-component-file-name", "vue/match-component-file-name"),
     ("max-lines-per-block", "vue/max-lines-per-block"),
     ("max-template-depth", "vue/max-template-depth"),
     ("multi-word-component-names", "vue/multi-word-component-names"),
