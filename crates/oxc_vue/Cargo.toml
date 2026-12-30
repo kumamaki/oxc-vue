@@ -19,4 +19,6 @@ doctest = false
 [dependencies]
 # A sibling checkout with its own OXC version, so only text and byte offsets cross this boundary.
 # Needs <https://github.com/ubugeeei-prod/vize> at 8bdcb688.
+serde_json = { workspace = true }
 vize_linter = { path = "../../../vize/linter/core" }
+vize_shared_lib = { path = "../../../vize/shared/lib" }

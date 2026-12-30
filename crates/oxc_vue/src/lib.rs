@@ -1,5 +1,8 @@
 //! Lints Vue single-file components with [Vize](https://github.com/ubugeeei-prod/vize).
 
+pub mod options;
+
+use serde_json::Value;
 use vize_linter::Linter;
 
 /// A report on a `.vue` file, with byte offsets into the whole file.
@@ -27,9 +30,18 @@ pub struct VueLinter {
 
 impl VueLinter {
     /// `rules` are full names, such as `vue/require-v-for-key`.
-    pub fn new(rules: Vec<String>) -> Self {
-        let linter = Linter::new()
+    /// `rule_options` are `(vize_rule_name, eslint_options_array)` pairs for
+    /// rules configured with non-default options.
+    pub fn new(rules: Vec<String>, rule_options: &[(String, Vec<Value>)]) -> Self {
+        let mut linter = Linter::new()
             .with_enabled_rules(Some(rules.iter().map(|rule| rule.as_str().into()).collect()));
+        if !rule_options.is_empty() {
+            let config_options = options::build_config_options(rule_options)
+                .expect("Vue rule options should be validated at config load");
+            if !config_options.is_empty() {
+                linter = linter.with_config_rule_options(&config_options);
+            }
+        }
         Self { linter, rules }
     }
 

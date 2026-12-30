@@ -16,9 +16,34 @@ use crate::{
     rules::RuleEnum,
 };
 
+type LinterCacheKey = (Vec<&'static str>, Vec<(&'static str, String)>);
+
 thread_local! {
-    // Building a linter registers hundreds of rules, so keep one for each selection of rules.
-    static LINTERS: RefCell<FxHashMap<Vec<&'static str>, Rc<VueLinter>>> = RefCell::default();
+    // Building a linter registers hundreds of rules, so keep one for each selection of rules and options.
+    static LINTERS: RefCell<FxHashMap<LinterCacheKey, Rc<VueLinter>>> = RefCell::default();
+}
+
+fn vize_rule_name(rule: &RuleEnum) -> Option<&'static str> {
+    if rule.plugin_name() != "vue" {
+        return None;
+    }
+    let index = TEMPLATE_RULES.binary_search_by_key(&rule.name(), |(name, _)| name).ok()?;
+    Some(TEMPLATE_RULES[index].1)
+}
+
+/// Whether `rule` is a Vize-backed Vue rule that accepts ESLint configuration options.
+pub fn supports_options(rule: &RuleEnum) -> bool {
+    vize_rule_name(rule).is_some_and(oxc_vue::options::supports_options)
+}
+
+/// Validate ESLint options for a Vize-backed Vue rule. Returns `None` when
+/// `rule` is not handled by `oxc_vue`.
+pub fn validate_options(
+    rule: &RuleEnum,
+    options: &[serde_json::Value],
+) -> Option<Result<(), String>> {
+    let vize_name = vize_rule_name(rule)?;
+    Some(oxc_vue::options::validate_options(vize_name, options))
 }
 
 /// Lint a `.vue` file — or a plain JS/TS module, which eslint-plugin-vue's
@@ -39,13 +64,16 @@ pub fn lint(
         return vec![];
     }
     // Keyed by the name in Vize.
-    let enabled: FxHashMap<&'static str, (&'static str, AllowWarnDeny)> = rules
+    let enabled: FxHashMap<
+        &'static str,
+        (&'static str, AllowWarnDeny, Option<&[serde_json::Value]>),
+    > = rules
         .iter()
         .filter(|(rule, _)| rule.plugin_name() == "vue")
         .filter_map(|(rule, config)| {
             let index = TEMPLATE_RULES.binary_search_by_key(&rule.name(), |(name, _)| name).ok()?;
             let (name, vize_name) = TEMPLATE_RULES[index];
-            Some((vize_name, (name, config.severity)))
+            Some((vize_name, (name, config.severity, config.options.as_deref())))
         })
         .collect();
     if enabled.is_empty() {
@@ -54,17 +82,40 @@ pub fn lint(
 
     let mut names: Vec<&'static str> = enabled.keys().copied().collect();
     names.sort_unstable();
+    let mut option_key: Vec<(&'static str, String)> = enabled
+        .iter()
+        .filter_map(|(&vize_name, &(_, _, options))| {
+            let options = options.filter(|options| !options.is_empty())?;
+            let serialized = serde_json::to_string(options).ok()?;
+            Some((vize_name, serialized))
+        })
+        .collect();
+    option_key.sort_unstable_by_key(|(vize_name, _)| *vize_name);
+
+    let cache_key = (names, option_key);
     let linter = LINTERS.with_borrow_mut(|linters| {
-        Rc::clone(linters.entry(names).or_insert_with_key(|names| {
-            Rc::new(VueLinter::new(names.iter().map(ToString::to_string).collect()))
-        }))
+        if let Some(existing) = linters.get(&cache_key) {
+            return Rc::clone(existing);
+        }
+        let rule_names: Vec<String> = cache_key.0.iter().map(ToString::to_string).collect();
+        let rule_options: Vec<(String, Vec<serde_json::Value>)> = cache_key
+            .1
+            .iter()
+            .filter_map(|&(vize_name, _)| {
+                let options = enabled.get(vize_name)?.2?;
+                Some((vize_name.to_string(), options.to_vec()))
+            })
+            .collect();
+        let created = Rc::new(VueLinter::new(rule_names, &rule_options));
+        linters.insert(cache_key, Rc::clone(&created));
+        created
     });
 
     linter
         .lint(source_text, &path.to_string_lossy())
         .into_iter()
         .filter_map(|finding| {
-            let (name, severity) = *enabled.get(finding.rule)?;
+            let (name, severity, _) = *enabled.get(finding.rule)?;
             let diagnostic = OxcDiagnostic::warn(finding.message)
                 .with_label(Span::new(finding.start, finding.end))
                 .with_error_code("eslint-plugin-vue", name.to_string())

@@ -225,13 +225,27 @@ impl OxlintRules {
 
                     // If the user provided a non-empty options array for a rule that does not
                     // declare a `config =` type in its declaration, treat this as an invalid
-                    // configuration and report an error.
-                    if !rule_config.config.is_empty() && !rule.has_config() {
-                        errors.push(OverrideRulesError::RuleConfiguration {
-                            rule_name: rule_config.full_name().into_owned(),
-                            message: "This rule does not accept configuration options.".to_string(),
-                        });
-                        continue;
+                    // configuration and report an error (Vize-backed Vue rules validate options
+                    // through `crate::vue_template::validate_options`).
+                    if !rule_config.config.is_empty() {
+                        if let Some(result) =
+                            crate::vue_template::validate_options(rule, &rule_config.config)
+                        {
+                            if let Err(message) = result {
+                                errors.push(OverrideRulesError::RuleConfiguration {
+                                    rule_name: rule_config.full_name().into_owned(),
+                                    message,
+                                });
+                                continue;
+                            }
+                        } else if !rule.has_config() {
+                            errors.push(OverrideRulesError::RuleConfiguration {
+                                rule_name: rule_config.full_name().into_owned(),
+                                message: "This rule does not accept configuration options."
+                                    .to_string(),
+                            });
+                            continue;
+                        }
                     }
 
                     // Configs are stored as `SmallVec<Value, 1>`, but `from_configuration` expects

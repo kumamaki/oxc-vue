@@ -538,7 +538,7 @@ impl Tester {
         let mut failed = vec![];
 
         let rule: &RuleEnum = self.find_rule();
-        let rule_has_config = rule.has_config();
+        let rule_has_config = rule.has_config() || crate::vue_template::supports_options(rule);
         let rule_name = format!("{}/{}", rule.plugin_name(), rule.name());
 
         for TestCase { source, rule_config, eslint_config, path } in self.expect_pass.clone() {
@@ -564,7 +564,7 @@ impl Tester {
 
     fn test_fail(&mut self) -> Vec<TestFailure> {
         let rule: &RuleEnum = self.find_rule();
-        let rule_has_config = rule.has_config();
+        let rule_has_config = rule.has_config() || crate::vue_template::supports_options(rule);
         let rule_name = format!("{}/{}", rule.plugin_name(), rule.name());
 
         let mut passed = vec![];
@@ -589,7 +589,7 @@ impl Tester {
 
         // If auto-fixes are reported, make sure some fix test cases are provided
         let rule: &RuleEnum = self.find_rule();
-        let rule_has_config = rule.has_config();
+        let rule_has_config = rule.has_config() || crate::vue_template::supports_options(rule);
         let rule_name = format!("{}/{}", rule.plugin_name(), rule.name());
         let Some(fix_test_cases) = self.expect_fix.clone() else {
             assert!(

@@ -3668,7 +3668,9 @@ dependencies = [
 name = "oxc_vue"
 version = "0.165.1"
 dependencies = [
+ "serde_json",
  "vize_linter",
+ "vize_shared_lib",
 ]
 
 [[package]]
