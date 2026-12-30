@@ -36,7 +36,7 @@ use crate::{
     sfc::{SfcDocument, canonical_directive_name, has_v_pre},
 };
 
-pub const RULE_NO_REF_AS_OPERAND: &str = "script/no-ref-as-operand";
+pub const RULE_NO_REF_AS_OPERAND: &str = "vue/no-ref-as-operand";
 pub const RULE_NO_REF_OBJECT_REACTIVITY_LOSS: &str = "vue/no-ref-object-reactivity-loss";
 pub const RULE_NO_RESTRICTED_CALL_AFTER_AWAIT: &str = "vue/no-restricted-call-after-await";
 pub const RULE_NO_RESTRICTED_CUSTOM_EVENT: &str = "vue/no-restricted-custom-event";

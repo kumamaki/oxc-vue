@@ -51,17 +51,17 @@ use crate::{
 };
 
 pub const RULE_NO_DEPRECATED_DOLLAR_LISTENERS_API: &str =
-    "script/no-deprecated-dollar-listeners-api";
+    "vue/no-deprecated-dollar-listeners-api";
 pub const RULE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API: &str =
-    "script/no-deprecated-dollar-scopedslots-api";
-pub const RULE_NO_DUPLICATE_ATTR_INHERITANCE: &str = "script/no-duplicate-attr-inheritance";
-pub const RULE_NO_UNDEF_COMPONENTS: &str = "vue/require-component-registration";
+    "vue/no-deprecated-dollar-scopedslots-api";
+pub const RULE_NO_DUPLICATE_ATTR_INHERITANCE: &str = "vue/no-duplicate-attr-inheritance";
+pub const RULE_NO_UNDEF_COMPONENTS: &str = "vue/no-undef-components";
 pub const RULE_NO_UNDEF_DIRECTIVES: &str = "vue/no-undef-directives";
 pub const RULE_NO_UNUSED_COMPONENTS: &str = "vue/no-unused-components";
 pub const RULE_NO_UNUSED_VARS: &str = "vue/no-unused-vars";
-pub const RULE_REQUIRE_EXPLICIT_SLOTS: &str = "script/require-explicit-slots";
-pub const RULE_REQUIRE_TYPED_OBJECT_PROP: &str = "script/require-typed-object-prop";
-pub const RULE_PREFER_USE_TEMPLATE_REF: &str = "script/prefer-use-template-ref";
+pub const RULE_REQUIRE_EXPLICIT_SLOTS: &str = "vue/require-explicit-slots";
+pub const RULE_REQUIRE_TYPED_OBJECT_PROP: &str = "vue/require-typed-object-prop";
+pub const RULE_PREFER_USE_TEMPLATE_REF: &str = "vue/prefer-use-template-ref";
 pub const RULE_NO_UNUSED_REFS: &str = "vue/no-unused-refs";
 
 static BUILTIN_DIRECTIVES: Set<&'static str> = phf_set! {

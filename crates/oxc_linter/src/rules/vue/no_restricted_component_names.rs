@@ -53,6 +53,7 @@ struct RestrictedEntry {
 }
 
 #[derive(Debug, Default, Clone)]
+#[expect(clippy::box_collection)] // Thin pointer keeps `RuleEnum` <= 16 bytes.
 pub struct NoRestrictedComponentNames(Box<Vec<RestrictedEntry>>);
 
 fn disallowed_component_name_diagnostic(message: String, span: Span) -> OxcDiagnostic {

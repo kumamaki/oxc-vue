@@ -77,7 +77,7 @@ fn is_mixin_definition(node: &AstNode<'_>, ctx: &LintContext<'_>) -> bool {
     };
     call.callee
         .get_member_expr()
-        .and_then(|member| member.static_property_name())
+        .and_then(oxc_ast::ast::MemberExpression::static_property_name)
         .is_some_and(|name| name.as_str() == Some("mixin"))
 }
 

@@ -444,7 +444,9 @@ fn infer_runtime_types_from_ts_depth(
         TSType::TSBooleanKeyword(_) => push_unique(out, "Boolean"),
         TSType::TSBigIntKeyword(_) => push_unique(out, "BigInt"),
         TSType::TSSymbolKeyword(_) => push_unique(out, "Symbol"),
-        TSType::TSObjectKeyword(_) | TSType::TSTypeLiteral(_) => push_unique(out, "Object"),
+        TSType::TSObjectKeyword(_)
+        | TSType::TSTypeLiteral(_)
+        | TSType::TSIntersectionType(_) => push_unique(out, "Object"),
         TSType::TSArrayType(_) | TSType::TSTupleType(_) => push_unique(out, "Array"),
         TSType::TSFunctionType(_) | TSType::TSConstructorType(_) => push_unique(out, "Function"),
         TSType::TSLiteralType(lit) => match &lit.literal {
@@ -465,7 +467,6 @@ fn infer_runtime_types_from_ts_depth(
                 infer_runtime_types_from_ts_depth(member, ctx, out, depth + 1);
             }
         }
-        TSType::TSIntersectionType(_) => push_unique(out, "Object"),
         TSType::TSTypeReference(type_ref) => {
             if let TSTypeName::IdentifierReference(ident) = &type_ref.type_name {
                 match ident.name.as_str() {

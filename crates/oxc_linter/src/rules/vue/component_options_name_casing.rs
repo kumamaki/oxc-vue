@@ -32,6 +32,7 @@ fn component_options_name_casing_diagnostic(
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[expect(clippy::enum_variant_names)]
 enum CaseType {
     /// Enforce PascalCase component names (autofixable).
     #[default]

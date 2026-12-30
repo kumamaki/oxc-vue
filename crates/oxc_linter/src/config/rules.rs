@@ -225,7 +225,7 @@ impl OxlintRules {
 
                     // If the user provided a non-empty options array for a rule that does not
                     // declare a `config =` type in its declaration, treat this as an invalid
-                    // configuration and report an error (Vize-backed Vue rules validate options
+                    // configuration and report an error (`oxc_vue` rules validate options
                     // through `crate::vue_template::validate_options`).
                     if !rule_config.config.is_empty() {
                         if let Some(result) =

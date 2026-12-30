@@ -204,7 +204,7 @@ fn collect_runtime_prop_names(expr: &Expression<'_>, out: &mut FxHashSet<String>
                         }
                     }
                     Expression::TemplateLiteral(tpl) if tpl.expressions.is_empty() => {
-                        if let Some(s) = tpl.single_quasi().and_then(|q| q.as_str()) {
+                        if let Some(s) = tpl.single_quasi().and_then(oxc_str::JSStr::as_str) {
                             out.insert(s.to_owned());
                         }
                     }

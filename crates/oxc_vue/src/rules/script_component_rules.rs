@@ -32,8 +32,8 @@ use crate::{
 };
 
 pub const RULE_COMPONENT_API_STYLE: &str = "vue/component-api-style";
-pub const RULE_DEFINE_MACROS_ORDER: &str = "script/define-macros-order";
-pub const RULE_ORDER_IN_COMPONENTS: &str = "script/order-in-components";
+pub const RULE_DEFINE_MACROS_ORDER: &str = "vue/define-macros-order";
+pub const RULE_ORDER_IN_COMPONENTS: &str = "vue/order-in-components";
 pub const RULE_MATCH_COMPONENT_FILE_NAME: &str = "vue/match-component-file-name";
 pub const RULE_REQUIRE_EXPOSE: &str = "vue/require-expose";
 pub const RULE_SORT_KEYS: &str = "vue/sort-keys";

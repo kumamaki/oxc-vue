@@ -23,7 +23,7 @@ use crate::{
 };
 
 pub const RULE_BLOCK_LANG: &str = "vue/block-lang";
-pub const RULE_BLOCK_ORDER: &str = "vue/sfc-element-order";
+pub const RULE_BLOCK_ORDER: &str = "vue/block-order";
 pub const RULE_ENFORCE_STYLE_ATTRIBUTE: &str = "vue/enforce-style-attribute";
 pub const RULE_MAX_LINES_PER_BLOCK: &str = "vue/max-lines-per-block";
 pub const RULE_MAX_TEMPLATE_DEPTH: &str = "vue/max-template-depth";

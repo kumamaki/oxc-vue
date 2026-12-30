@@ -38,8 +38,8 @@ pub const RULE_NO_V_HTML: &str = "vue/no-v-html";
 pub const RULE_NO_V_TEXT: &str = "vue/no-v-text";
 pub const RULE_NO_TEMPLATE_TARGET_BLANK: &str = "vue/no-template-target-blank";
 pub const RULE_NO_MULTIPLE_OBJECTS_IN_CLASS: &str = "vue/no-multiple-objects-in-class";
-pub const RULE_NO_DUPLICATE_CLASS_NAMES: &str = "html/no-duplicate-class";
-pub const RULE_PREFER_SEPARATE_STATIC_CLASS: &str = "vapor/prefer-static-class";
+pub const RULE_NO_DUPLICATE_CLASS_NAMES: &str = "vue/no-duplicate-class-names";
+pub const RULE_PREFER_SEPARATE_STATIC_CLASS: &str = "vue/prefer-separate-static-class";
 pub const RULE_NO_ROOT_V_IF: &str = "vue/no-root-v-if";
 pub const RULE_USE_V_ON_EXACT: &str = "vue/use-v-on-exact";
 

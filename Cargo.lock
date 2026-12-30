@@ -39,15 +39,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
-name = "ar_archive_writer"
-version = "0.5.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec"
-dependencies = [
- "object",
-]
-
-[[package]]
 name = "arraydeque"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -73,20 +64,11 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "base64-simd"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "781dd20c3aff0bd194fe7d2a977dd92f21c173891f3a03b677359e5fa457e5d5"
-dependencies = [
- "simd-abstraction",
-]
-
-[[package]]
-name = "base64-simd"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "339abbe78e73178762e23bea9dfd08e697eb3f3301cd4be981c0f78ba5859195"
 dependencies = [
- "outref 0.5.2",
+ "outref",
  "vsimd",
 ]
 
@@ -95,12 +77,6 @@ name = "base64ct"
 version = "1.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
-
-[[package]]
-name = "bitflags"
-version = "1.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
 
 [[package]]
 name = "bitflags"
@@ -118,15 +94,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
 dependencies = [
  "generic-array",
-]
-
-[[package]]
-name = "block-buffer"
-version = "0.12.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88"
-dependencies = [
- "hybrid-array",
 ]
 
 [[package]]
@@ -196,29 +163,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649"
 
 [[package]]
-name = "bytecheck"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "26333eeac754f0ad8a6bcd0eb0ac012156302e4e16b852b72ee399aea4f12c29"
-dependencies = [
- "bytecheck_derive",
- "ptr_meta",
- "rancor",
- "simdutf8",
-]
-
-[[package]]
-name = "bytecheck_derive"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46d07918caa9eeaaf06b7873925c53a61daac173539b4f7715090745e44e4e69"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.5",
-]
-
-[[package]]
 name = "bytecount"
 version = "0.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -269,7 +213,7 @@ checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.0",
- "rand_core 0.10.1",
+ "rand_core",
 ]
 
 [[package]]
@@ -344,31 +288,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "const-oid"
-version = "0.10.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
-
-[[package]]
-name = "const-str"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "18f12cc9948ed9604230cdddc7c86e270f9401ccbe3c2e98a4378c5e7632212f"
-
-[[package]]
 name = "constcat"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "136d3e02915a2cea4d74caa8681e2d44b1c3254bdbf17d11d41d587ff858832c"
-
-[[package]]
-name = "convert_case"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec182b0ca2f35d8fc196cf3404988fd8b8c739a4d270ff118a398feb0cbec1ca"
-dependencies = [
- "unicode-segmentation",
-]
 
 [[package]]
 name = "convert_case"
@@ -423,110 +346,6 @@ name = "core-foundation-sys"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
-
-[[package]]
-name = "corsa"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cf6dc2ae2add7244e4e396cc7dc667289dfd2ac15e923ede4fb6a3ff1da6800"
-dependencies = [
- "base64",
- "corsa_client",
- "corsa_core",
- "corsa_jsonrpc",
- "corsa_lsp",
- "corsa_orchestrator",
- "corsa_runtime",
- "lsp-types",
- "serde_json",
-]
-
-[[package]]
-name = "corsa_client"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54efe5bb3c0f7c494cc35f4fa8848725df7d0df79369819b9b1740c3e24ab496"
-dependencies = [
- "base64",
- "corsa_core",
- "corsa_jsonrpc",
- "corsa_runtime",
- "log",
- "lsp-types",
- "parking_lot",
- "phf 0.14.0",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "corsa_core"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "685ca467d97b3c80c0500e13acac6b952b47a6b55c39842b1300707fa01f5aa5"
-dependencies = [
- "base64",
- "compact_str",
- "memchr",
- "rustc-hash",
- "serde",
- "serde_json",
- "smallvec 1.16.7",
- "thiserror",
-]
-
-[[package]]
-name = "corsa_jsonrpc"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee6b633e6c13d3a08e48b38abbb2cea2e720b492be3764ca17062fee529d2a9c"
-dependencies = [
- "corsa_core",
- "corsa_runtime",
- "log",
- "parking_lot",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "corsa_lsp"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84c648a5233814980ff6463f19162305023018eaf9f841fbc07a9453eb011baf"
-dependencies = [
- "corsa_core",
- "corsa_jsonrpc",
- "corsa_runtime",
- "lsp-types",
- "parking_lot",
- "serde",
-]
-
-[[package]]
-name = "corsa_orchestrator"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2263e556535de3f1f7de2201ef8adab28bb35786e2dcee4f0aa198cb42515987"
-dependencies = [
- "corsa_client",
- "corsa_core",
- "corsa_lsp",
- "corsa_runtime",
- "log",
- "parking_lot",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "corsa_runtime"
-version = "2.0.0-beta.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bdced170c43fdc8a7f7505d52ac095a127deca114063d813d49ce5c0e96d5156"
-dependencies = [
- "smallvec 1.16.7",
-]
 
 [[package]]
 name = "cow-utils"
@@ -618,47 +437,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crypto-common"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
-dependencies = [
- "hybrid-array",
-]
-
-[[package]]
-name = "cssparser"
-version = "0.37.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c9cdaae01d5ed7882b04d795e7f752f46ff52d2fa3b50a20d28c464510bba98"
-dependencies = [
- "cssparser-macros",
- "dtoa-short",
- "itoa",
- "phf 0.13.1",
- "smallvec 1.16.7",
-]
-
-[[package]]
-name = "cssparser-color"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bbaa233e1dcd9c13a5d3e3a8a2c0f5a727bac380398345dbcb31db4597edc86b"
-dependencies = [
- "cssparser",
-]
-
-[[package]]
-name = "cssparser-macros"
-version = "0.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
-dependencies = [
- "quote",
- "syn 3.0.5",
-]
-
-[[package]]
 name = "ctor"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -701,19 +479,6 @@ dependencies = [
 
 [[package]]
 name = "dashmap"
-version = "5.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "978747c1d849a7d2ee5e8adc0159961c48fb7e5db2f06af6723b80123bb53856"
-dependencies = [
- "cfg-if",
- "hashbrown 0.14.5",
- "lock_api",
- "once_cell",
- "parking_lot_core",
-]
-
-[[package]]
-name = "dashmap"
 version = "6.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e6361d5c062261c78a176addb82d4c821ae42bed6089de0e12603cd25de2059c"
@@ -724,21 +489,6 @@ dependencies = [
  "lock_api",
  "once_cell",
  "parking_lot_core",
-]
-
-[[package]]
-name = "data-encoding"
-version = "2.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "759826d540d3707afbe81a6bf65c19d99a57c83859d0b79679db04f0513c2a92"
-
-[[package]]
-name = "data-url"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a30bfce702bcfa94e906ef82421f2c0e61c076ad76030c16ee5d2e9a32fe193"
-dependencies = [
- "matches",
 ]
 
 [[package]]
@@ -794,40 +544,8 @@ version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 dependencies = [
- "block-buffer 0.10.4",
- "crypto-common 0.1.7",
-]
-
-[[package]]
-name = "digest"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
-dependencies = [
- "block-buffer 0.12.3",
- "const-oid",
- "crypto-common 0.2.2",
-]
-
-[[package]]
-name = "dirs"
-version = "6.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3e8aa94d75141228480295a7d0e7feb620b1a5ad9f12bc40be62411e38cce4e"
-dependencies = [
- "dirs-sys",
-]
-
-[[package]]
-name = "dirs-sys"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e01a3366d27ee9890022452ee61b2b63a67e6f13f58900b651ff5665f0bb1fab"
-dependencies = [
- "libc",
- "option-ext",
- "redox_users",
- "windows-sys 0.101.0",
+ "block-buffer",
+ "crypto-common",
 ]
 
 [[package]]
@@ -848,27 +566,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
 dependencies = [
  "litrs",
-]
-
-[[package]]
-name = "dragonbox_ecma"
-version = "0.1.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd8e701084c37e7ef62d3f9e453b618130cbc0ef3573847785952a3ac3f746bf"
-
-[[package]]
-name = "dtoa"
-version = "1.0.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c3cf4824e2d5f025c7b531afcb2325364084a16806f6d47fbc1f5fbd9960590"
-
-[[package]]
-name = "dtoa-short"
-version = "0.3.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd1511a7b6a56299bd043a9c167a6d2bfb37bf84a6dfceaba651168adfb43c87"
-dependencies = [
- "dtoa",
 ]
 
 [[package]]
@@ -1009,15 +706,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b09cf3155332e944990140d967ff5eceb70df778b34f77d8075db46e4704e6d8"
 dependencies = [
  "num-traits",
-]
-
-[[package]]
-name = "fluent-uri"
-version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17c704e9dbe1ddd863da1e6ff3567795087b1eb201ce80d8fa81162e1516500d"
-dependencies = [
- "bitflags 1.3.2",
 ]
 
 [[package]]
@@ -1167,7 +855,7 @@ version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b64887ac3a8083427ae935a7296db876871582cd57eac077564f8bc18fa49116"
 dependencies = [
- "fluent-uri 0.4.1",
+ "fluent-uri",
  "serde",
  "serde_json",
 ]
@@ -1195,26 +883,14 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.3.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
-dependencies = [
- "cfg-if",
- "libc",
- "r-efi 5.3.0",
- "wasip2",
-]
-
-[[package]]
-name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
 dependencies = [
  "cfg-if",
  "libc",
- "r-efi 6.0.0",
- "rand_core 0.10.1",
+ "r-efi",
+ "rand_core",
 ]
 
 [[package]]
@@ -1318,19 +994,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b0b3ba31f6dc772cc8221ce81dbbbd64fa1e668255a6737d95eeace59b5a8823"
 
 [[package]]
-name = "htmlize"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e815d50d9e411ba2690d730e6ec139c08260dddb756df315dbd16d01a587226"
-dependencies = [
- "memchr",
- "pastey",
- "phf 0.13.1",
- "phf_codegen 0.13.1",
- "serde_json",
-]
-
-[[package]]
 name = "http"
 version = "1.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1353,15 +1016,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6cb51c9a029ddc91b07a787f1d86b53ccfa49b0e86688c946ebe8d3555685dd7"
 dependencies = [
  "libm",
-]
-
-[[package]]
-name = "hybrid-array"
-version = "0.4.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bddab54b28b8a2c2c8b5c976a5a325b3f166910cf5b0f64f0a415e9317072a89"
-dependencies = [
- "typenum",
 ]
 
 [[package]]
@@ -1490,12 +1144,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "index_vec"
-version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44faf5bb8861a9c72e20d3fb0fdbd59233e43056e2b80475ab0aacdc2e781355"
-
-[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1530,24 +1178,6 @@ checksum = "7655c9839580ee829dfacba1d1278c2b7883e50a277ff7541299489d6bdfdc45"
 
 [[package]]
 name = "itertools"
-version = "0.10.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0fd2260e829bddf4cb6ea802289de2f86d6a7a690192fbe91b3f46e0f2c8473"
-dependencies = [
- "either",
-]
-
-[[package]]
-name = "itertools"
-version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
-dependencies = [
- "either",
-]
-
-[[package]]
-name = "itertools"
 version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "de7aab33a5f321dcd218eee5771b2b5fab21fcc09c39b40b7e2adb8fd882bfe8"
@@ -1567,7 +1197,7 @@ version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e56db50903c4e757fddbfa21c1db72c7b83c5fd4ecaef079c0c9ca240e3a2347"
 dependencies = [
- "phf_shared 0.14.0",
+ "phf_shared",
 ]
 
 [[package]]
@@ -1594,16 +1224,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "01ed659c5f428031b9c1fb7de6729af2eb491654d4bcd416a5b5b704986b9658"
 dependencies = [
  "memchr",
-]
-
-[[package]]
-name = "junction"
-version = "2.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cde48f36530cbd91b65f050101e6c056d6eb743cea2a8f0f19beef69c6742ff8"
-dependencies = [
- "scopeguard",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1675,27 +1295,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "libredox"
-version = "0.1.25"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "lightningcss-derive"
-version = "1.0.0-alpha.43"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84c12744d1279367caed41739ef094c325d53fb0ffcd4f9b84a368796f870252"
-dependencies = [
- "convert_case 0.6.0",
- "proc-macro2",
- "quote",
- "syn 1.0.109",
-]
-
-[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1729,19 +1328,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad"
 
 [[package]]
-name = "lsp-types"
-version = "0.97.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53353550a17c04ac46c585feb189c2db82154fc84b79c7a66c96c2c644f66071"
-dependencies = [
- "bitflags 1.3.2",
- "fluent-uri 0.1.4",
- "serde",
- "serde_json",
- "serde_repr",
-]
-
-[[package]]
 name = "markdown"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1751,25 +1337,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "matches"
-version = "0.1.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2532096657941c2fea9c289d370a250971c689d4f143798ff67113ec042024a5"
-
-[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
-
-[[package]]
-name = "memoffset"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
-dependencies = [
- "autocfg",
-]
 
 [[package]]
 name = "mimalloc-safe"
@@ -1791,32 +1362,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "munge"
-version = "0.4.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e17401f259eba956ca16491461b6e8f72913a0a114e39736ce404410f915a0c"
-dependencies = [
- "munge_macro",
-]
-
-[[package]]
-name = "munge_macro"
-version = "0.4.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4568f25ccbd45ab5d5603dc34318c1ec56b117531781260002151b8530a9f931"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "napi"
 version = "3.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "375610d07c1152da6cb7c174ff8b472da3b0d0704f241ec7b5b249fc33574b92"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "ctor",
  "futures",
  "libc",
@@ -1841,7 +1392,7 @@ version = "3.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "466a9ca9b2cda48ad5382a9fcef2d195e6653a0e3b9868b5e09c385020f33035"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case",
  "napi-derive-backend",
  "proc-macro2",
  "quote",
@@ -1855,7 +1406,7 @@ version = "9.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5cb00f40ad6d2064ce1c7ea998b17ca082012f2cd7b651f5f187da709516bfb"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case",
  "proc-macro2",
  "quote",
  "semver",
@@ -1971,15 +1522,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "object"
-version = "0.39.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b"
-dependencies = [
- "memchr",
-]
-
-[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1997,7 +1539,7 @@ version = "0.10.81"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77823a27f0babb03091cb9ed9ef80af3b39dbc82f97e8fa530374b7dafd87a45"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "cfg-if",
  "foreign-types",
  "libc",
@@ -2035,12 +1577,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "option-ext"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
-
-[[package]]
 name = "ordered-float"
 version = "5.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2048,12 +1584,6 @@ checksum = "b7d950ca161dc355eaf28f82b11345ed76c6e1f6eb1f4f4479e0323b9e2fbd0e"
 dependencies = [
  "num-traits",
 ]
-
-[[package]]
-name = "outref"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f222829ae9293e33a9f5e9f440c6760a3d450a64affe1846486b140db81c1f4"
 
 [[package]]
 name = "outref"
@@ -2071,36 +1601,23 @@ checksum = "d211803b9b6b570f68772237e415a029d5a50c65d382910b879fb19d3271f94d"
 name = "oxc"
 version = "0.165.1"
 dependencies = [
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
  "oxc_cfg",
- "oxc_codegen 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_codegen",
+ "oxc_diagnostics",
  "oxc_isolated_declarations",
  "oxc_mangler",
  "oxc_minifier",
  "oxc_parser",
- "oxc_regular_expression 0.165.1",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
- "oxc_transformer 0.165.1",
+ "oxc_regular_expression",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
+ "oxc_transformer",
  "oxc_transformer_plugins",
-]
-
-[[package]]
-name = "oxc-browserslist"
-version = "3.0.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "90c92d1151042aaef88266115387e2506b61fbf8b5adf899e31b593df8763d25"
-dependencies = [
- "miniz_oxide",
- "postcard",
- "rustc-hash",
- "serde",
- "thiserror",
 ]
 
 [[package]]
@@ -2124,7 +1641,7 @@ version = "0.0.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95000a37945dfb25a98f2886818561d907a3d8ad33c5dbdb83c5119b591f9fac"
 dependencies = [
- "oxc_allocator 0.165.1",
+ "oxc_allocator",
 ]
 
 [[package]]
@@ -2134,7 +1651,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d657aa2addf6220f20f6590c5450df81bd6eb87151603eb2f542ce4bdfceb1cd"
 dependencies = [
  "memchr",
- "oxc_allocator 0.165.1",
+ "oxc_allocator",
  "thiserror",
 ]
 
@@ -2146,7 +1663,7 @@ checksum = "916a71f1410e4dcee493107de83bceb6dc97c137e412860fadd9ecd328a408f4"
 dependencies = [
  "cow-utils",
  "memchr",
- "oxc_allocator 0.165.1",
+ "oxc_allocator",
 ]
 
 [[package]]
@@ -2156,34 +1673,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98c346516d56437488ed2115e30e0f59410d51ceadfb9c5bb174e67bb1377b77"
 dependencies = [
  "memchr",
- "oxc_allocator 0.165.1",
-]
-
-[[package]]
-name = "oxc-miette"
-version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e0df30faa68797917ca4263e7a2f889ec829e4da2dcb3d6dc752f7a494180f3"
-dependencies = [
- "cfg-if",
- "memchr",
- "owo-colors",
- "oxc-miette-derive",
- "textwrap",
- "thiserror",
- "unicode-segmentation",
- "unicode-width",
-]
-
-[[package]]
-name = "oxc-miette-derive"
-version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "acc072d11d45ebe7801459b4e829184ba0934d68027fdc51d327335b53a95a49"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
+ "oxc_allocator",
 ]
 
 [[package]]
@@ -2212,20 +1702,7 @@ version = "0.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "adf58dd0ffc110bc2b3addfe2dc3bb7c0220c40a231a0afeaa21562c01df9540"
 dependencies = [
- "oxc_allocator 0.165.1",
-]
-
-[[package]]
-name = "oxc_allocator"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "allocator-api2",
- "hashbrown 0.17.1",
- "oxc_data_structures 0.142.0",
- "oxc_estree 0.142.0",
- "rustc-hash",
- "serde",
+ "oxc_allocator",
 ]
 
 [[package]]
@@ -2235,12 +1712,12 @@ dependencies = [
  "allocator-api2",
  "hashbrown 0.17.1",
  "libc",
- "oxc_allocator 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_estree 0.165.1",
+ "oxc_allocator",
+ "oxc_ast_macros",
+ "oxc_data_structures",
+ "oxc_estree",
  "quickcheck",
- "rand 0.10.2",
+ "rand",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -2249,54 +1726,26 @@ dependencies = [
 
 [[package]]
 name = "oxc_ast"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "bitflags 2.13.3",
- "oxc_allocator 0.142.0",
- "oxc_ast_macros 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_estree 0.142.0",
- "oxc_regular_expression 0.142.0",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "oxc_syntax 0.142.0",
-]
-
-[[package]]
-name = "oxc_ast"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
- "oxc_allocator 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_estree 0.165.1",
- "oxc_regular_expression 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "bitflags",
+ "oxc_allocator",
+ "oxc_ast_macros",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_estree",
+ "oxc_regular_expression",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
 [[package]]
 name = "oxc_ast_macros"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "phf 0.14.0",
- "proc-macro2",
- "quote",
- "syn 3.0.5",
-]
-
-[[package]]
-name = "oxc_ast_macros"
 version = "0.165.1"
 dependencies = [
- "phf 0.14.0",
+ "phf",
  "proc-macro2",
  "quote",
  "syn 3.0.5",
@@ -2306,26 +1755,26 @@ dependencies = [
 name = "oxc_ast_tools"
 version = "0.0.0"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "bpaf",
- "convert_case 0.12.0",
+ "convert_case",
  "cow-utils",
  "indexmap",
- "itertools 0.16.0",
+ "itertools",
  "javascript-globals",
  "lazy-regex",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
  "oxc_index",
  "oxc_minifier",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
- "phf 0.14.0",
- "phf_codegen 0.14.0",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
+ "phf",
+ "phf_codegen",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -2339,23 +1788,12 @@ dependencies = [
 
 [[package]]
 name = "oxc_ast_visit"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
-]
-
-[[package]]
-name = "oxc_ast_visit"
 version = "0.165.1"
 dependencies = [
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_span 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_span",
+ "oxc_syntax",
 ]
 
 [[package]]
@@ -2365,10 +1803,10 @@ dependencies = [
  "cow-utils",
  "criterion2",
  "oxc",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
  "oxc_estree_tokens",
  "oxc_formatter",
  "oxc_isolated_declarations",
@@ -2377,10 +1815,10 @@ dependencies = [
  "oxc_minifier",
  "oxc_parser",
  "oxc_react_compiler",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
  "oxc_tasks_common",
- "oxc_transformer 0.165.1",
+ "oxc_transformer",
  "rustc-hash",
 ]
 
@@ -2388,31 +1826,11 @@ dependencies = [
 name = "oxc_cfg"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
- "itertools 0.16.0",
+ "bitflags",
+ "itertools",
  "oxc_index",
- "oxc_syntax 0.165.1",
+ "oxc_syntax",
  "petgraph",
- "rustc-hash",
-]
-
-[[package]]
-name = "oxc_codegen"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "bitflags 2.13.3",
- "cow-utils",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_ecmascript 0.142.0",
- "oxc_index",
- "oxc_semantic 0.142.0",
- "oxc_sourcemap 8.1.2",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "oxc_syntax 0.142.0",
  "rustc-hash",
 ]
 
@@ -2420,21 +1838,21 @@ dependencies = [
 name = "oxc_codegen"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "cow-utils",
  "insta",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_data_structures",
+ "oxc_ecmascript",
  "oxc_index",
  "oxc_mangler",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_sourcemap 11.0.0",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "pico-args",
  "rustc-hash",
  "smallvec 2.0.0",
@@ -2447,26 +1865,14 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
  "oxc_napi",
  "oxc_parser",
- "oxc_sourcemap 11.0.0",
- "oxc_syntax 0.165.1",
-]
-
-[[package]]
-name = "oxc_compat"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "cow-utils",
- "oxc-browserslist 3.0.13",
- "oxc_syntax 0.142.0",
- "rustc-hash",
- "serde",
+ "oxc_sourcemap",
+ "oxc_syntax",
 ]
 
 [[package]]
@@ -2474,8 +1880,8 @@ name = "oxc_compat"
 version = "0.165.1"
 dependencies = [
  "cow-utils",
- "oxc-browserslist 5.0.2",
- "oxc_syntax 0.165.1",
+ "oxc-browserslist",
+ "oxc_syntax",
  "rustc-hash",
  "serde",
 ]
@@ -2485,7 +1891,7 @@ name = "oxc_compat_data"
 version = "0.0.0"
 dependencies = [
  "oxc_tasks_common",
- "oxc_transformer 0.165.1",
+ "oxc_transformer",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -2502,7 +1908,7 @@ dependencies = [
  "fast-glob",
  "ignore",
  "oxc-schemars",
- "oxc_diagnostics 0.165.1",
+ "oxc_diagnostics",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -2516,7 +1922,7 @@ dependencies = [
  "cow-utils",
  "encoding_rs",
  "encoding_rs_io",
- "itertools 0.16.0",
+ "itertools",
  "lazy-regex",
  "oxc",
  "oxc_estree_tokens",
@@ -2526,7 +1932,7 @@ dependencies = [
  "oxc_simd",
  "oxc_tasks_common",
  "oxc_tasks_transform_checker",
- "phf 0.14.0",
+ "phf",
  "pico-args",
  "rayon",
  "rustc-hash",
@@ -2539,27 +1945,9 @@ dependencies = [
 
 [[package]]
 name = "oxc_data_structures"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "ropey",
-]
-
-[[package]]
-name = "oxc_data_structures"
 version = "0.165.1"
 dependencies = [
  "ropey",
-]
-
-[[package]]
-name = "oxc_diagnostics"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "cow-utils",
- "oxc-miette",
- "percent-encoding",
 ]
 
 [[package]]
@@ -2571,32 +1959,12 @@ dependencies = [
  "insta",
  "itoa",
  "memchr",
- "oxc_span 0.165.1",
+ "oxc_span",
  "percent-encoding",
  "smallvec 2.0.0",
  "textwrap",
  "unicode-segmentation",
  "unicode-width",
-]
-
-[[package]]
-name = "oxc_ecmascript"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "cow-utils",
- "dragonbox_ecma",
- "itoa",
- "num-bigint",
- "num-traits",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_compat 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_regular_expression 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "smallvec 1.16.7",
 ]
 
 [[package]]
@@ -2608,27 +1976,17 @@ dependencies = [
  "memchr",
  "num-bigint",
  "num-traits",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_compat 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_regular_expression 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_compat",
+ "oxc_data_structures",
+ "oxc_regular_expression",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "smallvec 2.0.0",
  "zmij_ecma",
-]
-
-[[package]]
-name = "oxc_estree"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "dragonbox_ecma",
- "itoa",
- "oxc_data_structures 0.142.0",
 ]
 
 [[package]]
@@ -2636,7 +1994,7 @@ name = "oxc_estree"
 version = "0.165.1"
 dependencies = [
  "itoa",
- "oxc_data_structures 0.165.1",
+ "oxc_data_structures",
  "zmij_ecma",
 ]
 
@@ -2645,13 +2003,13 @@ name = "oxc_estree_tokens"
 version = "0.165.1"
 dependencies = [
  "itoa",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_estree 0.165.1",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_data_structures",
+ "oxc_estree",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_span",
+ "oxc_syntax",
 ]
 
 [[package]]
@@ -2665,20 +2023,20 @@ dependencies = [
  "markdown",
  "natord",
  "nodejs-built-in-modules",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_diagnostics",
  "oxc_formatter",
  "oxc_formatter_core",
  "oxc_formatter_tests",
  "oxc_jsdoc",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "oxc_tasks_common",
- "phf 0.14.0",
+ "phf",
  "pico-args",
  "rustc-hash",
  "serde",
@@ -2696,10 +2054,10 @@ dependencies = [
  "cow-utils",
  "ignore",
  "memchr",
- "oxc_allocator 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_span 0.165.1",
+ "oxc_allocator",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_span",
  "rustc-hash",
  "unicode-width",
 ]
@@ -2711,12 +2069,12 @@ dependencies = [
  "cow-utils",
  "insta",
  "oxc-css-parser",
- "oxc_allocator 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
- "oxc_span 0.165.1",
- "phf 0.14.0",
+ "oxc_span",
+ "phf",
  "pico-args",
  "smallvec 2.0.0",
 ]
@@ -2729,11 +2087,11 @@ dependencies = [
  "insta",
  "memchr",
  "oxc-graphql-parser",
- "oxc_allocator 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
- "oxc_span 0.165.1",
+ "oxc_span",
  "oxc_tasks_common",
  "pico-args",
 ]
@@ -2746,11 +2104,11 @@ dependencies = [
  "insta",
  "memchr",
  "oxc-htmlish-parser",
- "oxc_allocator 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
- "oxc_span 0.165.1",
+ "oxc_span",
  "pico-args",
  "zmij_ecma",
 ]
@@ -2760,15 +2118,15 @@ name = "oxc_formatter_json"
 version = "0.85.0"
 dependencies = [
  "insta",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "oxc_tasks_common",
  "pico-args",
  "zmij_ecma",
@@ -2782,11 +2140,11 @@ dependencies = [
  "insta",
  "memchr",
  "oxc-markdown-parser",
- "oxc_allocator 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
- "oxc_span 0.165.1",
+ "oxc_span",
  "oxc_tasks_common",
  "pico-args",
 ]
@@ -2806,11 +2164,11 @@ version = "0.85.0"
 dependencies = [
  "insta",
  "oxc-toml",
- "oxc_allocator 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
- "oxc_span 0.165.1",
+ "oxc_span",
 ]
 
 [[package]]
@@ -2820,11 +2178,11 @@ dependencies = [
  "cow-utils",
  "insta",
  "oxc-yaml-parser",
- "oxc_allocator 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_diagnostics",
  "oxc_formatter_core",
  "oxc_formatter_tests",
- "oxc_span 0.165.1",
+ "oxc_span",
  "oxc_tasks_common",
  "pico-args",
 ]
@@ -2843,18 +2201,18 @@ dependencies = [
 name = "oxc_isolated_declarations"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "insta",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
@@ -2862,9 +2220,9 @@ dependencies = [
 name = "oxc_jsdoc"
 version = "0.165.1"
 dependencies = [
- "oxc_ast 0.165.1",
- "oxc_span 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_ast",
+ "oxc_span",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
@@ -2890,13 +2248,13 @@ version = "0.165.1"
 dependencies = [
  "constcat",
  "memchr",
- "oxc_ast 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_ast",
+ "oxc_data_structures",
+ "oxc_diagnostics",
  "oxc_lexer",
  "oxc_simd",
- "oxc_span 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_span",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
@@ -2904,15 +2262,15 @@ dependencies = [
 name = "oxc_linter"
 version = "1.100.0"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "constcat",
- "convert_case 0.12.0",
+ "convert_case",
  "cow-utils",
  "fast-glob",
  "ignore",
  "indexmap",
  "insta",
- "itertools 0.16.0",
+ "itertools",
  "javascript-globals",
  "json-strip-comments",
  "language-tags",
@@ -2921,29 +2279,29 @@ dependencies = [
  "memchr",
  "nodejs-built-in-modules",
  "oxc-schemars",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
  "oxc_cfg",
- "oxc_codegen 0.165.1",
+ "oxc_codegen",
  "oxc_config",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
  "oxc_estree_tokens",
  "oxc_index",
  "oxc_macros",
  "oxc_parser",
  "oxc_react_compiler",
- "oxc_regular_expression 0.165.1",
+ "oxc_regular_expression",
  "oxc_resolver",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "oxc_vue",
  "papaya",
- "phf 0.14.0",
+ "phf",
  "rayon",
  "rust-lapper",
  "rustc-hash",
@@ -2960,7 +2318,7 @@ dependencies = [
 name = "oxc_linter_codegen"
 version = "0.0.0"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case",
  "proc-macro2",
  "project-root",
  "quote",
@@ -2972,8 +2330,8 @@ dependencies = [
 name = "oxc_macros"
 version = "0.0.0"
 dependencies = [
- "convert_case 0.12.0",
- "itertools 0.16.0",
+ "convert_case",
+ "itertools",
  "proc-macro2",
  "quote",
  "syn 3.0.5",
@@ -2983,16 +2341,16 @@ dependencies = [
 name = "oxc_mangler"
 version = "0.165.1"
 dependencies = [
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_data_structures",
+ "oxc_ecmascript",
  "oxc_index",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
@@ -3005,21 +2363,21 @@ dependencies = [
  "itoa",
  "javascript-globals",
  "lazy-regex",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
- "oxc_compat 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_compat",
+ "oxc_data_structures",
+ "oxc_ecmascript",
  "oxc_index",
  "oxc_mangler",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_sourcemap 11.0.0",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "pico-args",
  "rustc-hash",
 ]
@@ -3033,13 +2391,13 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "oxc_codegen 0.165.1",
- "oxc_compat 0.165.1",
+ "oxc_codegen",
+ "oxc_compat",
  "oxc_minifier",
  "oxc_napi",
- "oxc_sourcemap 11.0.0",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_str",
  "rustc-hash",
 ]
 
@@ -3051,12 +2409,12 @@ dependencies = [
  "cow-utils",
  "flate2",
  "humansize",
- "oxc_allocator 0.165.1",
- "oxc_codegen 0.165.1",
+ "oxc_allocator",
+ "oxc_codegen",
  "oxc_minifier",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
  "oxc_tasks_common",
  "oxc_transformer_plugins",
  "pico-args",
@@ -3070,36 +2428,36 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_data_structures",
+ "oxc_diagnostics",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_span",
+ "oxc_syntax",
 ]
 
 [[package]]
 name = "oxc_parser"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "cow-utils",
  "insta",
  "memchr",
  "num-bigint",
  "num-traits",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
- "oxc_regular_expression 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
+ "oxc_regular_expression",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "pico-args",
  "rustc-hash",
  "seq-macro",
@@ -3115,12 +2473,12 @@ dependencies = [
  "napi-build",
  "napi-derive",
  "oxc",
- "oxc_allocator 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_estree 0.165.1",
+ "oxc_allocator",
+ "oxc_ast_macros",
+ "oxc_estree",
  "oxc_estree_tokens",
  "oxc_napi",
- "oxc_str 0.165.1",
+ "oxc_str",
  "rustc-hash",
 ]
 
@@ -3133,7 +2491,7 @@ dependencies = [
  "napi-build",
  "napi-derive",
  "oxc",
- "oxc_compat 0.165.1",
+ "oxc_compat",
  "oxc_formatter",
  "oxc_formatter_core",
  "oxc_linter",
@@ -3148,57 +2506,41 @@ dependencies = [
 name = "oxc_react_compiler"
 version = "0.165.1"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case",
  "cow-utils",
  "indexmap",
  "insta",
  "lazy-regex",
  "memchr",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
  "oxc_index",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
  "smallvec 2.0.0",
 ]
 
 [[package]]
 name = "oxc_regular_expression"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "bitflags 2.13.3",
- "oxc_allocator 0.142.0",
- "oxc_ast_macros 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "phf 0.14.0",
- "rustc-hash",
- "unicode-id-start",
-]
-
-[[package]]
-name = "oxc_regular_expression"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "insta",
- "oxc_allocator 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "phf 0.14.0",
+ "oxc_allocator",
+ "oxc_ast_macros",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_span",
+ "oxc_str",
+ "phf",
  "rustc-hash",
  "unicode-id-start",
 ]
@@ -3207,15 +2549,15 @@ dependencies = [
 name = "oxc_relay"
 version = "0.144.0"
 dependencies = [
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_codegen 0.165.1",
- "oxc_diagnostics 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_codegen",
+ "oxc_diagnostics",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_traverse 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_traverse",
 ]
 
 [[package]]
@@ -3225,7 +2567,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5a77ade744b3c140643a9222ee6f948180877760c887135dbbfbb5a95f6fab9b"
 dependencies = [
  "compact_str",
- "dashmap 6.2.1",
+ "dashmap",
  "indexmap",
  "json-strip-comments",
  "memchr",
@@ -3258,47 +2600,25 @@ dependencies = [
 
 [[package]]
 name = "oxc_semantic"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "itertools 0.15.0",
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_ecmascript 0.142.0",
- "oxc_index",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "oxc_syntax 0.142.0",
- "rustc-hash",
- "self_cell",
- "smallvec 1.16.7",
-]
-
-[[package]]
-name = "oxc_semantic"
 version = "0.165.1"
 dependencies = [
  "insta",
- "itertools 0.16.0",
+ "itertools",
  "memchr",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_ast_visit 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_macros",
+ "oxc_ast_visit",
  "oxc_cfg",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
  "oxc_index",
  "oxc_jsdoc",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
  "self_cell",
  "serde_json",
@@ -3309,7 +2629,7 @@ dependencies = [
 name = "oxc_simd"
 version = "0.165.1"
 dependencies = [
- "oxc_data_structures 0.165.1",
+ "oxc_data_structures",
  "oxc_simd_macros",
 ]
 
@@ -3324,24 +2644,11 @@ dependencies = [
 
 [[package]]
 name = "oxc_sourcemap"
-version = "8.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b415102a94b483bbd76d13e850fe87961197e5795c79a8523ebec5d82025f94f"
-dependencies = [
- "base64-simd 0.8.0",
- "json-escape-simd",
- "rustc-hash",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "oxc_sourcemap"
 version = "11.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a7b84f2c93265466ba1945dc76bde5b54ebd14e160a8f483a84a740b06a8397f"
 dependencies = [
- "base64-simd 0.8.0",
+ "base64-simd",
  "json-escape-simd",
  "napi",
  "napi-build",
@@ -3353,38 +2660,12 @@ dependencies = [
 
 [[package]]
 name = "oxc_span"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "compact_str",
- "oxc-miette",
- "oxc_allocator 0.142.0",
- "oxc_ast_macros 0.142.0",
- "oxc_estree 0.142.0",
- "oxc_str 0.142.0",
- "serde",
-]
-
-[[package]]
-name = "oxc_span"
 version = "0.165.1"
 dependencies = [
  "oxc-schemars",
- "oxc_allocator 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_estree 0.165.1",
- "serde",
-]
-
-[[package]]
-name = "oxc_str"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "compact_str",
- "hashbrown 0.17.1",
- "oxc_allocator 0.142.0",
- "oxc_estree 0.142.0",
+ "oxc_allocator",
+ "oxc_ast_macros",
+ "oxc_estree",
  "serde",
 ]
 
@@ -3396,48 +2677,28 @@ dependencies = [
  "hashbrown 0.17.1",
  "memchr",
  "oxc-schemars",
- "oxc_allocator 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_estree 0.165.1",
- "oxc_span 0.165.1",
+ "oxc_allocator",
+ "oxc_data_structures",
+ "oxc_estree",
+ "oxc_span",
  "serde",
-]
-
-[[package]]
-name = "oxc_syntax"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "bitflags 2.13.3",
- "cow-utils",
- "dragonbox_ecma",
- "nonmax",
- "oxc_allocator 0.142.0",
- "oxc_ast_macros 0.142.0",
- "oxc_estree 0.142.0",
- "oxc_index",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "phf 0.14.0",
- "serde",
- "unicode-id-start",
 ]
 
 [[package]]
 name = "oxc_syntax"
 version = "0.165.1"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "cow-utils",
  "memchr",
  "nonmax",
- "oxc_allocator 0.165.1",
- "oxc_ast_macros 0.165.1",
- "oxc_estree 0.165.1",
+ "oxc_allocator",
+ "oxc_ast_macros",
+ "oxc_estree",
  "oxc_index",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "phf 0.14.0",
+ "oxc_span",
+ "oxc_str",
+ "phf",
  "serde",
  "unicode-id-start",
  "zmij_ecma",
@@ -3448,7 +2709,7 @@ name = "oxc_tasks_common"
 version = "0.0.0"
 dependencies = [
  "console",
- "oxc_span 0.165.1",
+ "oxc_span",
  "project-root",
  "similar 3.2.0",
  "ureq",
@@ -3459,13 +2720,13 @@ name = "oxc_tasks_transform_checker"
 version = "0.0.0"
 dependencies = [
  "indexmap",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_semantic 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_semantic",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
@@ -3473,10 +2734,10 @@ dependencies = [
 name = "oxc_track_linter_timings"
 version = "0.0.0"
 dependencies = [
- "oxc_allocator 0.165.1",
+ "oxc_allocator",
  "oxc_linter",
  "oxc_parser",
- "oxc_semantic 0.165.1",
+ "oxc_semantic",
  "oxc_tasks_common",
  "rustc-hash",
 ]
@@ -3487,14 +2748,14 @@ version = "0.0.0"
 dependencies = [
  "humansize",
  "mimalloc-safe",
- "oxc_allocator 0.165.1",
+ "oxc_allocator",
  "oxc_formatter",
  "oxc_linter",
  "oxc_minifier",
  "oxc_parser",
- "oxc_semantic 0.165.1",
+ "oxc_semantic",
  "oxc_tasks_common",
- "oxc_transformer 0.165.1",
+ "oxc_transformer",
  "rustc-hash",
  "saphyr",
 ]
@@ -3522,7 +2783,7 @@ dependencies = [
  "napi-derive",
  "oxc",
  "oxc_napi",
- "oxc_sourcemap 11.0.0",
+ "oxc_sourcemap",
  "rustc-hash",
 ]
 
@@ -3537,36 +2798,7 @@ dependencies = [
  "oxc",
  "oxc_napi",
  "oxc_relay",
- "oxc_sourcemap 11.0.0",
-]
-
-[[package]]
-name = "oxc_transformer"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "base64",
- "compact_str",
- "hmac-sha1-compact",
- "indexmap",
- "itoa",
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_compat 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_ecmascript 0.142.0",
- "oxc_regular_expression 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "oxc_syntax 0.142.0",
- "oxc_traverse 0.142.0",
- "rustc-hash",
- "serde",
- "serde_json",
+ "oxc_sourcemap",
 ]
 
 [[package]]
@@ -3580,21 +2812,21 @@ dependencies = [
  "insta",
  "itoa",
  "memchr",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
- "oxc_compat 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_compat",
+ "oxc_data_structures",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
  "oxc_parser",
- "oxc_regular_expression 0.165.1",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
- "oxc_traverse 0.165.1",
+ "oxc_regular_expression",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
+ "oxc_traverse",
  "pico-args",
  "rustc-hash",
  "serde",
@@ -3609,41 +2841,23 @@ dependencies = [
  "cow-utils",
  "insta",
  "itoa",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_codegen 0.165.1",
- "oxc_diagnostics 0.165.1",
- "oxc_ecmascript 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_diagnostics",
+ "oxc_ecmascript",
  "oxc_minifier",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_sourcemap 11.0.0",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "oxc_tasks_common",
- "oxc_transformer 0.165.1",
- "oxc_traverse 0.165.1",
+ "oxc_transformer",
+ "oxc_traverse",
  "pico-args",
- "rustc-hash",
-]
-
-[[package]]
-name = "oxc_traverse"
-version = "0.142.0"
-source = "git+https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1fa9f0412d06ec6908b58cd395b826cf7f"
-dependencies = [
- "itoa",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_ecmascript 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "oxc_syntax 0.142.0",
  "rustc-hash",
 ]
 
@@ -3652,15 +2866,15 @@ name = "oxc_traverse"
 version = "0.165.1"
 dependencies = [
  "itoa",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
- "oxc_data_structures 0.165.1",
- "oxc_ecmascript 0.165.1",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
- "oxc_syntax 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_data_structures",
+ "oxc_ecmascript",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rustc-hash",
 ]
 
@@ -3672,18 +2886,16 @@ dependencies = [
  "lazy-regex",
  "memchr",
  "oxc-htmlish-parser",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_syntax 0.165.1",
- "phf 0.14.0",
+ "oxc_span",
+ "oxc_syntax",
+ "phf",
  "rustc-hash",
  "serde",
  "serde_json",
- "vize_linter",
- "vize_shared_lib",
 ]
 
 [[package]]
@@ -3701,9 +2913,9 @@ dependencies = [
  "napi-build",
  "napi-derive",
  "oxc-schemars",
- "oxc_allocator 0.165.1",
+ "oxc_allocator",
  "oxc_config",
- "oxc_diagnostics 0.165.1",
+ "oxc_diagnostics",
  "oxc_formatter",
  "oxc_formatter_core",
  "oxc_formatter_css",
@@ -3715,7 +2927,7 @@ dependencies = [
  "oxc_formatter_yaml",
  "oxc_language_server",
  "oxc_napi",
- "phf 0.14.0",
+ "phf",
  "rayon",
  "rustc-hash",
  "serde",
@@ -3743,19 +2955,19 @@ dependencies = [
  "napi-build",
  "napi-derive",
  "oxc-schemars",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
  "oxc_config",
- "oxc_diagnostics 0.165.1",
+ "oxc_diagnostics",
  "oxc_estree_tokens",
  "oxc_language_server",
  "oxc_linter",
  "oxc_napi",
  "oxc_parser",
- "oxc_semantic 0.165.1",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_str",
  "rayon",
  "rustc-hash",
  "serde",
@@ -3778,32 +2990,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "parcel_selectors"
-version = "0.28.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d05f71e01edca03d245ab0a9f7ce13a974ceb79baaae8faf2ba0b11de6b90913"
-dependencies = [
- "bitflags 2.13.3",
- "cssparser",
- "log",
- "phf 0.11.3",
- "phf_codegen 0.11.3",
- "precomputed-hash",
- "rustc-hash",
- "smallvec 1.16.7",
-]
-
-[[package]]
-name = "parking_lot"
-version = "0.12.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
-dependencies = [
- "lock_api",
- "parking_lot_core",
-]
-
-[[package]]
 name = "parking_lot_core"
 version = "0.9.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3815,18 +3001,6 @@ dependencies = [
  "smallvec 1.16.7",
  "windows-link 0.2.1",
 ]
-
-[[package]]
-name = "pastey"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35fb2e5f958ec131621fdd531e9fc186ed768cbe395337403ae56c17a74c68ec"
-
-[[package]]
-name = "pathdiff"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"
 
 [[package]]
 name = "pem-rfc7468"
@@ -3883,7 +3057,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "89815c69d36021a140146f26659a81d6c2afa33d216d736dd4be5381a7362220"
 dependencies = [
  "pest",
- "sha2 0.10.9",
+ "sha2",
 ]
 
 [[package]]
@@ -3900,53 +3074,13 @@ dependencies = [
 
 [[package]]
 name = "phf"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078"
-dependencies = [
- "phf_shared 0.11.3",
-]
-
-[[package]]
-name = "phf"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
-dependencies = [
- "phf_macros 0.13.1",
- "phf_shared 0.13.1",
- "serde",
-]
-
-[[package]]
-name = "phf"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6"
 dependencies = [
- "phf_macros 0.14.0",
- "phf_shared 0.14.0",
+ "phf_macros",
+ "phf_shared",
  "serde",
-]
-
-[[package]]
-name = "phf_codegen"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aef8048c789fa5e851558d709946d6d79a8ff88c0440c587967f8e94bfb1216a"
-dependencies = [
- "phf_generator 0.11.3",
- "phf_shared 0.11.3",
-]
-
-[[package]]
-name = "phf_codegen"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "49aa7f9d80421bca176ca8dbfebe668cc7a2684708594ec9f3c0db0805d5d6e1"
-dependencies = [
- "phf_generator 0.13.1",
- "phf_shared 0.13.1",
 ]
 
 [[package]]
@@ -3955,28 +3089,8 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "41b585a510fb76fdebead6897982ef2a03a21d8e6cbcca904999742a4afc6ffe"
 dependencies = [
- "phf_generator 0.14.0",
- "phf_shared 0.14.0",
-]
-
-[[package]]
-name = "phf_generator"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c80231409c20246a13fddb31776fb942c38553c51e871f8cbd687a4cfb5843d"
-dependencies = [
- "phf_shared 0.11.3",
- "rand 0.8.8",
-]
-
-[[package]]
-name = "phf_generator"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "135ace3a761e564ec88c03a77317a7c6b80bb7f7135ef2544dbe054243b89737"
-dependencies = [
- "fastrand",
- "phf_shared 0.13.1",
+ "phf_generator",
+ "phf_shared",
 ]
 
 [[package]]
@@ -3986,20 +3100,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100"
 dependencies = [
  "fastrand",
- "phf_shared 0.14.0",
-]
-
-[[package]]
-name = "phf_macros"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "812f032b54b1e759ccd5f8b6677695d5268c588701effba24601f6932f8269ef"
-dependencies = [
- "phf_generator 0.13.1",
- "phf_shared 0.13.1",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
+ "phf_shared",
 ]
 
 [[package]]
@@ -4008,29 +3109,11 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fa8d0ca26d424d27630da600c6624696e7dec8bf7b3b492b383c5dc49e5e085"
 dependencies = [
- "phf_generator 0.14.0",
- "phf_shared 0.14.0",
+ "phf_generator",
+ "phf_shared",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "phf_shared"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
-dependencies = [
- "siphasher",
-]
-
-[[package]]
-name = "phf_shared"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266"
-dependencies = [
- "siphasher",
 ]
 
 [[package]]
@@ -4088,12 +3171,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "439ee305def115ba05938db6eb1644ff94165c5ab5e9420d1c1bcedbba909391"
 
 [[package]]
-name = "precomputed-hash"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
-
-[[package]]
 name = "prettyplease"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4119,36 +3196,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8bccbff07d5ed689c4087d20d7307a52ab6141edeedf487c3876a55b86cf63df"
 
 [[package]]
-name = "psm"
-version = "0.1.32"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622"
-dependencies = [
- "ar_archive_writer",
- "cc",
-]
-
-[[package]]
-name = "ptr_meta"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "743da816b98c921cdbe8628ef7381b76f25ecf4da599fc80aca90eae7ef70cc0"
-dependencies = [
- "ptr_meta_derive",
-]
-
-[[package]]
-name = "ptr_meta_derive"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c8d9ca532f185d5d4db7a7c9d51420b452168ea1c2b913953281bd6fe1fcbd0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.5",
-]
-
-[[package]]
 name = "quickcheck"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4156,7 +3203,7 @@ checksum = "95c589f335db0f6aaa168a7cd27b1fc6920f5e1470c804f814d9cd6e62a0f70b"
 dependencies = [
  "env_logger",
  "log",
- "rand 0.10.2",
+ "rand",
 ]
 
 [[package]]
@@ -4170,33 +3217,9 @@ dependencies = [
 
 [[package]]
 name = "r-efi"
-version = "5.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
-
-[[package]]
-name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
-
-[[package]]
-name = "rancor"
-version = "0.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9b534442d0fcdb55d66f373d9cac6d33b6293a2335bc2136dbd06ce0e87d2572"
-dependencies = [
- "ptr_meta",
-]
-
-[[package]]
-name = "rand"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
-dependencies = [
- "rand_core 0.6.4",
-]
 
 [[package]]
 name = "rand"
@@ -4206,14 +3229,8 @@ checksum = "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80"
 dependencies = [
  "chacha20",
  "getrandom 0.4.3",
- "rand_core 0.10.1",
+ "rand_core",
 ]
-
-[[package]]
-name = "rand_core"
-version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
 
 [[package]]
 name = "rand_core"
@@ -4247,17 +3264,7 @@ version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
- "bitflags 2.13.3",
-]
-
-[[package]]
-name = "redox_users"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
-dependencies = [
- "libredox",
- "thiserror",
+ "bitflags",
 ]
 
 [[package]]
@@ -4310,15 +3317,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
-name = "rend"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "663ba70707f96e871406fe10d68128412e619b06d1d47cb91c3a4c6501176240"
-dependencies = [
- "bytecheck",
-]
-
-[[package]]
 name = "ring"
 version = "0.17.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4330,36 +3328,6 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
-]
-
-[[package]]
-name = "rkyv"
-version = "0.8.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9776093b7ca170454ab1406954f7b7d97a57c51dc6c0642957fb2ef25c2d399"
-dependencies = [
- "bytecheck",
- "bytes",
- "hashbrown 0.17.1",
- "indexmap",
- "munge",
- "ptr_meta",
- "rancor",
- "rend",
- "rkyv_derive",
- "tinyvec",
- "uuid",
-]
-
-[[package]]
-name = "rkyv_derive"
-version = "0.8.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c25ef604ac7dd839d44d64648952ea23c97866f124ff671b0ed2cf3ad9bb06e"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.5",
 ]
 
 [[package]]
@@ -4376,16 +3344,16 @@ dependencies = [
 name = "rulegen"
 version = "0.0.0"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case",
  "handlebars",
  "insta",
  "lazy-regex",
- "oxc_allocator 0.165.1",
- "oxc_ast 0.165.1",
- "oxc_ast_visit 0.165.1",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
  "oxc_parser",
- "oxc_span 0.165.1",
- "oxc_str 0.165.1",
+ "oxc_span",
+ "oxc_str",
  "oxc_tasks_common",
  "proc-macro2",
  "rustc-hash",
@@ -4415,7 +3383,7 @@ version = "1.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "errno",
  "libc",
  "linux-raw-sys",
@@ -4522,7 +3490,7 @@ version = "3.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
 dependencies = [
- "bitflags 2.13.3",
+ "bitflags",
  "core-foundation",
  "core-foundation-sys",
  "libc",
@@ -4574,15 +3542,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde-content"
-version = "0.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3753ca04f350fa92d00b6146a3555e63c55388c9ef2e11e09bce2ff1c0b509c6"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "serde_core"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4629,17 +3588,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde_repr"
-version = "0.1.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d3b1629de253c70a0508c3899572da79ca359fdab27c7920ff00406df418906"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.5",
-]
-
-[[package]]
 name = "serde_spanned"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4656,18 +3604,7 @@ checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.2.17",
- "digest 0.10.7",
-]
-
-[[package]]
-name = "sha2"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.3.0",
- "digest 0.11.3",
+ "digest",
 ]
 
 [[package]]
@@ -4684,15 +3621,6 @@ name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
-
-[[package]]
-name = "simd-abstraction"
-version = "0.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cadb29c57caadc51ff8346233b5cec1d240b68ce55cf1afc764818791876987"
-dependencies = [
- "outref 0.1.0",
-]
 
 [[package]]
 name = "simd-adler32"
@@ -4760,9 +3688,6 @@ name = "smallvec"
 version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
-dependencies = [
- "serde",
-]
 
 [[package]]
 name = "smallvec"
@@ -4796,19 +3721,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
-name = "stacker"
-version = "0.1.25"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967"
-dependencies = [
- "cc",
- "cfg-if",
- "libc",
- "psm",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4839,17 +3751,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c64fc7232dd8d2e4ac5ce4ef302b1d81e0b80d055b9d77c7c4f51f6aa4c867d6"
 dependencies = [
  "is_ci",
-]
-
-[[package]]
-name = "syn"
-version = "1.0.109"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
-dependencies = [
- "proc-macro2",
- "quote",
- "unicode-ident",
 ]
 
 [[package]]
@@ -4914,12 +3815,6 @@ dependencies = [
  "unicode-linebreak",
  "unicode-width",
 ]
-
-[[package]]
-name = "thin-vec"
-version = "0.2.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6a4b9ba8738cb4a4f399d37e266becfd475e75eb73425b87a05a2f2039ba63e"
 
 [[package]]
 name = "thiserror"
@@ -4990,12 +3885,6 @@ dependencies = [
  "displaydoc",
  "zerovec",
 ]
-
-[[package]]
-name = "tinyvec"
-version = "1.13.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
@@ -5098,7 +3987,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bb790f0e28814c30529b8fdb708d25d65e3aba5c65ba37d705b416ab14ecc90d"
 dependencies = [
  "bytes",
- "dashmap 6.2.1",
+ "dashmap",
  "futures-channel",
  "futures-util",
  "gen-lsp-types",
@@ -5288,16 +4177,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
 
 [[package]]
-name = "uuid"
-version = "1.30.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b"
-dependencies = [
- "js-sys",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "valuable"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5326,609 +4205,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vize_ast"
-version = "0.474.0"
-dependencies = [
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_syntax 0.142.0",
- "serde",
- "thiserror",
- "vize_i18n",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_atelier_core"
-version = "0.474.0"
-dependencies = [
- "compact_str",
- "memoffset",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_codegen 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "oxc_transformer 0.142.0",
- "serde",
- "serde_json",
- "thiserror",
- "vize_ast",
- "vize_ir_l2",
- "vize_oxc_parser",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_carton"
-version = "0.474.0"
-dependencies = [
- "globset",
- "once_cell",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_span 0.142.0",
- "rustc-hash",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "tempfile",
- "vize_oxc_parser",
- "vize_shared_lib",
- "which",
-]
-
-[[package]]
-name = "vize_compiler_jsx"
-version = "0.474.0"
-dependencies = [
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_sourcemap 8.1.2",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "vize_ast",
- "vize_atelier_core",
- "vize_compiler_sfc",
- "vize_compiler_ssr",
- "vize_compiler_vapor",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l4",
- "vize_oxc_parser",
- "vize_semantic",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_compiler_sfc"
-version = "0.474.0"
-dependencies = [
- "libc",
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_codegen 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_sourcemap 8.1.2",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "oxc_transformer 0.142.0",
- "regex",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "thiserror",
- "vize_atelier_core",
- "vize_compiler_ssr",
- "vize_compiler_vapor",
- "vize_compiler_vdom",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l3",
- "vize_ir_l4",
- "vize_oxc_parser",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "vize_compiler_ssr"
-version = "0.474.0"
-dependencies = [
- "serde",
- "vize_ast",
- "vize_atelier_core",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l2_to_l3",
- "vize_ir_l3",
- "vize_ir_l4",
- "vize_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_compiler_vapor"
-version = "0.474.0"
-dependencies = [
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "serde",
- "thiserror",
- "vize_atelier_core",
- "vize_carton",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l2_to_l3",
- "vize_ir_l3",
- "vize_ir_l4",
- "vize_oxc_parser",
- "vize_semantic",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_compiler_vdom"
-version = "0.474.0"
-dependencies = [
- "phf 0.13.1",
- "serde",
- "thiserror",
- "vize_atelier_core",
- "vize_ir_l1_to_l2",
- "vize_ir_l4",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_corsa"
-version = "0.474.0"
-dependencies = [
- "corsa",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tracing",
- "vize_carton",
- "vize_shared_lib",
- "walkdir 2.5.0",
-]
-
-[[package]]
-name = "vize_i18n"
-version = "0.474.0"
-dependencies = [
- "once_cell",
- "rustc-hash",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_ir_l1"
-version = "0.474.0"
-dependencies = [
- "cssparser",
- "htmlize",
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_span 0.142.0",
- "vize_oxc_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_ir_l1_to_l2"
-version = "0.474.0"
-dependencies = [
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "smallvec 1.16.7",
- "vize_ir_l1",
- "vize_ir_l2",
- "vize_oxc_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_ir_l2"
-version = "0.474.0"
-dependencies = [
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "vize_ir_l1",
- "vize_oxc_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_ir_l2_to_l3"
-version = "0.474.0"
-dependencies = [
- "vize_ir_l2",
- "vize_ir_l3",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_ir_l3"
-version = "0.474.0"
-dependencies = [
- "oxc_ast 0.142.0",
- "serde_json",
- "vize_ir_l2",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_ir_l4"
-version = "0.474.0"
-dependencies = [
- "htmlize",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_codegen 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "oxc_transformer 0.142.0",
- "serde_json",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l3",
- "vize_oxc_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_lightningcss"
-version = "0.474.0"
-dependencies = [
- "bitflags 2.13.3",
- "const-str",
- "cssparser",
- "cssparser-color",
- "dashmap 5.5.3",
- "data-encoding",
- "getrandom 0.3.4",
- "indexmap",
- "itertools 0.10.5",
- "lazy_static",
- "lightningcss-derive",
- "parcel_selectors",
- "pastey",
- "pathdiff",
- "rayon",
- "rustc-hash",
- "serde",
- "serde-content",
- "smallvec 1.16.7",
- "vize_parcel_sourcemap",
-]
-
-[[package]]
-name = "vize_linter"
-version = "0.474.0"
-dependencies = [
- "corsa",
- "cssparser",
- "globset",
- "memchr",
- "oxc-miette",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "rayon",
- "regex",
- "rustix",
- "serde",
- "serde_json",
- "thiserror",
- "vize_ast",
- "vize_carton",
- "vize_compiler_jsx",
- "vize_compiler_sfc",
- "vize_corsa",
- "vize_i18n",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l3",
- "vize_ir_l4",
- "vize_lightningcss",
- "vize_linter_builtin_rules",
- "vize_linter_rule",
- "vize_oxc_parser",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
- "vize_typechecker_client",
- "vize_typechecker_config",
- "vize_typechecker_generator",
- "which",
-]
-
-[[package]]
-name = "vize_linter_builtin_rules"
-version = "0.474.0"
-dependencies = [
- "cssparser",
- "globset",
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_ecmascript 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "regex",
- "serde_json",
- "vize_ast",
- "vize_carton",
- "vize_compiler_sfc",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l4",
- "vize_lightningcss",
- "vize_linter_rule",
- "vize_oxc_parser",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_linter_rule"
-version = "0.474.0"
-dependencies = [
- "cssparser",
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_estree 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "regex",
- "serde",
- "serde_json",
- "vize_ast",
- "vize_compiler_jsx",
- "vize_compiler_sfc",
- "vize_i18n",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l4",
- "vize_lightningcss",
- "vize_oxc_parser",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_oxc_parser"
-version = "0.474.0"
-dependencies = [
- "bitflags 2.13.3",
- "compact_str",
- "cow-utils",
- "memchr",
- "num-bigint",
- "num-traits",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_data_structures 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_ecmascript 0.142.0",
- "oxc_regular_expression 0.142.0",
- "oxc_span 0.142.0",
- "oxc_str 0.142.0",
- "oxc_syntax 0.142.0",
- "psm",
- "rustc-hash",
- "seq-macro",
- "stacker",
-]
-
-[[package]]
-name = "vize_parcel_sourcemap"
-version = "0.474.0"
-dependencies = [
- "base64-simd 0.7.0",
- "data-url",
- "rkyv",
- "serde",
- "serde_json",
- "vlq",
-]
-
-[[package]]
-name = "vize_parser"
-version = "0.474.0"
-dependencies = [
- "compact_str",
- "htmlize",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "serde",
- "thiserror",
- "vize_ast",
- "vize_ir_l1",
- "vize_oxc_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_semantic"
-version = "0.474.0"
-dependencies = [
- "dashmap 6.2.1",
- "index_vec",
- "memchr",
- "once_cell",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "regex",
- "rustc-hash",
- "serde",
- "serde_json",
- "thin-vec",
- "vize_ast",
- "vize_carton",
- "vize_ir_l1",
- "vize_ir_l2",
- "vize_ir_l3",
- "vize_oxc_parser",
- "vize_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_shared_lib"
-version = "0.474.0"
-dependencies = [
- "bitflags 2.13.3",
- "compact_str",
- "memchr",
- "once_cell",
- "oxc_allocator 0.142.0",
- "oxc_syntax 0.142.0",
- "phf 0.13.1",
- "rustc-hash",
- "serde",
- "serde_json",
- "simdutf8",
- "smallvec 1.16.7",
- "stacker",
- "vize_shared_lib_derive",
- "xxhash-rust",
-]
-
-[[package]]
-name = "vize_shared_lib_derive"
-version = "0.474.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "vize_typechecker_client"
-version = "0.474.0"
-dependencies = [
- "corsa",
- "corsa_lsp",
- "dirs",
- "futures",
- "junction",
- "lsp-types",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "tempfile",
- "tracing",
- "vize_carton",
- "vize_corsa",
- "vize_ir_l4",
- "vize_shared_lib",
- "vize_typechecker_config",
- "vize_typechecker_generator",
-]
-
-[[package]]
-name = "vize_typechecker_config"
-version = "0.474.0"
-dependencies = [
- "rayon",
- "serde_json",
- "sha2 0.11.3",
- "tracing",
- "vize_carton",
- "vize_corsa",
- "vize_shared_lib",
- "walkdir 2.5.0",
-]
-
-[[package]]
-name = "vize_typechecker_generator"
-version = "0.474.0"
-dependencies = [
- "memchr",
- "oxc_allocator 0.142.0",
- "oxc_ast 0.142.0",
- "oxc_ast_visit 0.142.0",
- "oxc_diagnostics 0.142.0",
- "oxc_semantic 0.142.0",
- "oxc_span 0.142.0",
- "oxc_syntax 0.142.0",
- "serde",
- "serde_json",
- "vize_ast",
- "vize_atelier_core",
- "vize_carton",
- "vize_compiler_sfc",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_oxc_parser",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vlq"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65dd7eed29412da847b0f78bcec0ac98588165988a8cfe41d4ea1d429f8ccfff"
 
 [[package]]
 name = "vsimd"
@@ -5963,15 +4239,6 @@ name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
-
-[[package]]
-name = "wasip2"
-version = "1.0.4+wasi-0.2.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"
-dependencies = [
- "wit-bindgen",
-]
 
 [[package]]
 name = "wasm-bindgen"
@@ -6041,7 +4308,7 @@ name = "website_common"
 version = "0.0.0"
 dependencies = [
  "handlebars",
- "itertools 0.16.0",
+ "itertools",
  "oxc-schemars",
  "serde",
  "serde_json",
@@ -6067,22 +4334,13 @@ version = "0.0.0"
 dependencies = [
  "bpaf",
  "insta",
- "itertools 0.16.0",
+ "itertools",
  "oxc-schemars",
  "oxc_linter",
  "oxlint",
  "pico-args",
  "project-root",
  "website_common",
-]
-
-[[package]]
-name = "which"
-version = "8.0.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02dcfab1bfc27ac683a5d3575510a6790986484b7ff56ccfc0aece0ec490f7db"
-dependencies = [
- "libc",
 ]
 
 [[package]]
@@ -6328,22 +4586,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0592e1c9d151f854e6fd382574c3a0855250e1d9b2f99d9281c6e6391af352f1"
 
 [[package]]
-name = "wit-bindgen"
-version = "0.57.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
-
-[[package]]
 name = "writeable"
 version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ffae5123b2d3fc086436f8834ae3ab053a283cfac8fe0a0b8eaae044768a4c4"
-
-[[package]]
-name = "xxhash-rust"
-version = "0.8.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"
 
 [[package]]
 name = "yoke"

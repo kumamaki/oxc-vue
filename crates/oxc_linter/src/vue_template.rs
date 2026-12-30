@@ -23,7 +23,7 @@ thread_local! {
     static LINTERS: RefCell<FxHashMap<LinterCacheKey, Rc<VueLinter>>> = RefCell::default();
 }
 
-fn vize_rule_name(rule: &RuleEnum) -> Option<&'static str> {
+fn vue_rule_name(rule: &RuleEnum) -> Option<&'static str> {
     if rule.plugin_name() != "vue" {
         return None;
     }
@@ -31,19 +31,20 @@ fn vize_rule_name(rule: &RuleEnum) -> Option<&'static str> {
     Some(TEMPLATE_RULES[index].1)
 }
 
-/// Whether `rule` is a Vize-backed Vue rule that accepts ESLint configuration options.
+/// Whether `rule` is an `oxc_vue` rule that accepts ESLint configuration options.
+#[cfg(test)]
 pub fn supports_options(rule: &RuleEnum) -> bool {
-    vize_rule_name(rule).is_some_and(oxc_vue::options::supports_options)
+    vue_rule_name(rule).is_some_and(oxc_vue::options::supports_options)
 }
 
-/// Validate ESLint options for a Vize-backed Vue rule. Returns `None` when
+/// Validate ESLint options for an `oxc_vue` rule. Returns `None` when
 /// `rule` is not handled by `oxc_vue`.
 pub fn validate_options(
     rule: &RuleEnum,
     options: &[serde_json::Value],
 ) -> Option<Result<(), String>> {
-    let vize_name = vize_rule_name(rule)?;
-    Some(oxc_vue::options::validate_options(vize_name, options))
+    let vue_name = vue_rule_name(rule)?;
+    Some(oxc_vue::options::validate_options(vue_name, options))
 }
 
 /// Lint a `.vue` file — or a plain JS/TS module, which eslint-plugin-vue's
@@ -63,7 +64,7 @@ pub fn lint(
     if !is_source {
         return vec![];
     }
-    // Keyed by the name in Vize.
+    // Keyed by canonical `vue/<name>` ID.
     let enabled: FxHashMap<
         &'static str,
         (&'static str, AllowWarnDeny, Option<&[serde_json::Value]>),
@@ -72,8 +73,8 @@ pub fn lint(
         .filter(|(rule, _)| rule.plugin_name() == "vue")
         .filter_map(|(rule, config)| {
             let index = TEMPLATE_RULES.binary_search_by_key(&rule.name(), |(name, _)| name).ok()?;
-            let (name, vize_name) = TEMPLATE_RULES[index];
-            Some((vize_name, (name, config.severity, config.options.as_deref())))
+            let (name, vue_name) = TEMPLATE_RULES[index];
+            Some((vue_name, (name, config.severity, config.options.as_deref())))
         })
         .collect();
     if enabled.is_empty() {
@@ -84,13 +85,13 @@ pub fn lint(
     names.sort_unstable();
     let mut option_key: Vec<(&'static str, String)> = enabled
         .iter()
-        .filter_map(|(&vize_name, &(_, _, options))| {
+        .filter_map(|(&vue_name, &(_, _, options))| {
             let options = options.filter(|options| !options.is_empty())?;
             let serialized = serde_json::to_string(options).ok()?;
-            Some((vize_name, serialized))
+            Some((vue_name, serialized))
         })
         .collect();
-    option_key.sort_unstable_by_key(|(vize_name, _)| *vize_name);
+    option_key.sort_unstable_by_key(|(vue_name, _)| *vue_name);
 
     let cache_key = (names, option_key);
     let linter = LINTERS.with_borrow_mut(|linters| {
@@ -101,12 +102,12 @@ pub fn lint(
         let rule_options: Vec<(String, Vec<serde_json::Value>)> = cache_key
             .1
             .iter()
-            .filter_map(|&(vize_name, _)| {
-                let options = enabled.get(vize_name)?.2?;
-                Some((vize_name.to_string(), options.to_vec()))
+            .filter_map(|&(vue_name, _)| {
+                let options = enabled.get(vue_name)?.2?;
+                Some((vue_name.to_string(), options.to_vec()))
             })
             .collect();
-        let created = Rc::new(VueLinter::new(rule_names, &rule_options));
+        let created = Rc::new(VueLinter::new(&rule_names, &rule_options));
         linters.insert(cache_key, Rc::clone(&created));
         created
     });
@@ -150,4 +151,13 @@ fn every_template_rule_is_declared() {
         })
         .collect();
     assert!(missing.is_empty(), "{missing:?}");
+
+    let unimplemented: Vec<(&str, &str)> = TEMPLATE_RULES
+        .iter()
+        .copied()
+        .filter(|&(name, vue_name)| {
+            vue_name != format!("vue/{name}") || !oxc_vue::rules::is_native_rule(vue_name)
+        })
+        .collect();
+    assert!(unimplemented.is_empty(), "non-canonical or unimplemented oxc_vue rules: {unimplemented:?}");
 }

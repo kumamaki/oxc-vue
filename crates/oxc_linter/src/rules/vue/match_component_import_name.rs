@@ -164,7 +164,7 @@ fn test() {
 
     let pass = vec![
         (
-            r#"
+            r"
             import Foo from './Foo.vue'
             export default defineComponent({
               components: {
@@ -172,11 +172,11 @@ fn test() {
                 'foo-bar': FooBar,
               }
             })
-            "#,
+            ",
             None,
         ),
         (
-            r#"
+            r"
             import FooComponent from './Foo.vue'
             const Foo = 1
             export default defineComponent({
@@ -184,25 +184,25 @@ fn test() {
                 Foo: FooComponent,
               }
             })
-            "#,
+            ",
             Some(serde_json::json!([{ "ignoreConflictingNames": true }])),
         ),
     ];
 
     let fail = vec![
         (
-            r#"
+            r"
             import Foo from './Foo.vue'
             export default defineComponent({
               components: {
                 Bar: Foo,
               }
             })
-            "#,
+            ",
             None,
         ),
         (
-            r#"
+            r"
             import FooComponent from './Foo.vue'
             const Foo = 1
             export default defineComponent({
@@ -210,7 +210,7 @@ fn test() {
                 Foo: FooComponent,
               }
             })
-            "#,
+            ",
             None,
         ),
     ];

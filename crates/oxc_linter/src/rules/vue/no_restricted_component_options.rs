@@ -58,6 +58,7 @@ struct RestrictedOptionEntry {
 }
 
 #[derive(Debug, Default, Clone)]
+#[expect(clippy::box_collection)] // Thin pointer keeps `RuleEnum` <= 16 bytes.
 pub struct NoRestrictedComponentOptions(Box<Vec<RestrictedOptionEntry>>);
 
 declare_oxc_lint!(

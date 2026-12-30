@@ -39,7 +39,7 @@ use crate::{
 pub const RULE_NO_MUTATING_PROPS: &str = "vue/no-mutating-props";
 pub const RULE_NO_UNDEF_PROPERTIES: &str = "vue/no-undef-properties";
 pub const RULE_NO_UNUSED_PROPERTIES: &str = "vue/no-unused-properties";
-pub const RULE_NO_USE_COMPUTED_LIKE_METHOD: &str = "script/no-use-computed-property-like-method";
+pub const RULE_NO_USE_COMPUTED_LIKE_METHOD: &str = "vue/no-use-computed-property-like-method";
 
 static VUE_RESERVED_PROPS: Set<&'static str> = phf_set! {
     "$data", "$props", "$el", "$options", "$parent", "$root", "$children", "$slots",

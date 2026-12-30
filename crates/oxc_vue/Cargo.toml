@@ -31,7 +31,3 @@ phf = { workspace = true, features = ["macros"] }
 rustc-hash = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-
-# Temporary strangler fallback while rules migrate into native `oxc_vue` and `oxc_linter`.
-vize_linter = { path = "../../../vize/linter/core" }
-vize_shared_lib = { path = "../../../vize/shared/lib" }

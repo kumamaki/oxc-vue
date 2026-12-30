@@ -1,4 +1,4 @@
-// Declares in `oxc_linter` every `eslint-plugin-vue` rule which Vize implements and OXC does not.
+// Declares in `oxc_linter` every `eslint-plugin-vue` rule handled natively by `oxc_vue`.
 // Usage, from the repository root: node crates/oxc_vue/generate_rules.mjs <directory with eslint-plugin-vue installed>
 // then `cargo lintgen`.
 import { execFileSync } from "node:child_process";
@@ -12,49 +12,19 @@ const plugin = require("eslint-plugin-vue");
 const rulesDirectory = "crates/oxc_linter/src/rules/vue";
 const tableFile = "crates/oxc_linter/src/generated/vue_template_rules.rs";
 const nativeVueRulesDir = "crates/oxc_vue/src/rules";
-const vizeSources = "../vize/linter/builtin_rules/src";
-// Vize's groups, in the order in which a rule of the same name is preferred.
-const groups = ["vue", "script", "html", "ecosystem"];
-// Explicit ESLint-name -> Vize-name overrides where Vize uses a different name
-// or declares the rule ID via a constant rather than an inline literal.
-const aliases = {
-  "attributes-order": "vue/attribute-order",
-  "block-order": "vue/sfc-element-order",
-  "match-component-file-name": "vue/match-component-file-name",
-  "no-custom-modifiers-on-v-model": "vue/no-custom-modifiers-on-v-model",
-  "no-duplicate-class-names": "html/no-duplicate-class",
-  "no-parsing-error": "vue/no-parsing-error",
-  "no-ref-object-reactivity-loss": "vue/no-ref-object-reactivity-loss",
-  "no-setup-props-reactivity-loss": "vue/no-setup-props-reactivity-loss",
-  "no-undef-components": "vue/require-component-registration",
-  "prefer-prop-type-boolean-first": "vue/prefer-prop-type-boolean-first",
-  "prefer-separate-static-class": "vapor/prefer-static-class",
-  "require-expose": "vue/require-expose",
-  "valid-model-definition": "vue/valid-model-definition",
-};
 
 const nativeVueNames = new Set(
   readdirSync(nativeVueRulesDir, { recursive: true })
     .filter((file) => file.endsWith(".rs"))
     .flatMap(
       (file) =>
-        readFileSync(path.join(nativeVueRulesDir, file), "utf8").match(
-          /(?<=RULE_NAME: &str = ")[a-z0-9-]+\/[a-z0-9-]+(?=")/g,
-        ) ?? [],
+        [
+          ...readFileSync(path.join(nativeVueRulesDir, file), "utf8").matchAll(
+            /RULE_[A-Z0-9_]+:\s*&str\s*=\s*\n?\s*"(vue\/[a-z0-9-]+)"/g,
+          ),
+        ].map((match) => match[1]),
     ),
 );
-
-const vizeNames = new Set([
-  ...nativeVueNames,
-  ...readdirSync(vizeSources, { recursive: true })
-    .filter((file) => file.endsWith(".rs"))
-    .flatMap(
-      (file) =>
-        readFileSync(path.join(vizeSources, file), "utf8").match(
-          /(?<=name: ")[a-z0-9-]+\/[a-z0-9-]+(?=")/g,
-        ) ?? [],
-    ),
-]);
 
 const snake = (name) => name.replaceAll("-", "_");
 const pascal = (name) =>
@@ -75,11 +45,9 @@ const nativeInOxc = new Set(
 
 const table = [];
 for (const [name, rule] of Object.entries(plugin.rules).sort(([a], [b]) => (a < b ? -1 : 1))) {
-  const vize =
-    aliases[name] ??
-    groups.map((group) => `${group}/${name}`).find((candidate) => vizeNames.has(candidate));
-  if (!vize || nativeInOxc.has(snake(name))) continue;
-  table.push([name, vize]);
+  const fullName = `vue/${name}`;
+  if (!nativeVueNames.has(fullName) || nativeInOxc.has(snake(name))) continue;
+  table.push([name, fullName]);
 
   const file = path.join(rulesDirectory, `${snake(name)}.rs`);
   if (existsSync(file) && !readFileSync(file, "utf8").startsWith(header)) continue;
@@ -125,9 +93,9 @@ impl Rule for ${pascal(name)} {}
 writeFileSync(
   tableFile,
   `${header}
-/// Rules of the \`vue\` plugin which Vize runs: the name in OXC, and the name in Vize.
+/// Rules of the \`vue\` plugin handled natively by \`oxc_vue\`: the rule name and its canonical ID.
 pub const TEMPLATE_RULES: &[(&str, &str)] = &[
-${table.map(([name, vize]) => `    ("${name}", "${vize}"),\n`).join("")}];
+${table.map(([name, fullName]) => `    ("${name}", "${fullName}"),\n`).join("")}];
 `,
 );
 

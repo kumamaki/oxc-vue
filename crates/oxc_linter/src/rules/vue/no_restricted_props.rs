@@ -53,6 +53,7 @@ struct RestrictedPropEntry {
 }
 
 #[derive(Debug, Default, Clone)]
+#[expect(clippy::box_collection)] // Thin pointer keeps `RuleEnum` <= 16 bytes.
 pub struct NoRestrictedProps(Box<Vec<RestrictedPropEntry>>);
 
 declare_oxc_lint!(
@@ -249,8 +250,7 @@ impl NoRestrictedProps {
         };
 
         let extra_edits = define_props_node
-            .map(|dp| collect_companion_prop_edits(dp, name, &replace_text, ctx))
-            .unwrap_or_default();
+            .map_or_default(|dp| collect_companion_prop_edits(dp, name, &replace_text, ctx));
 
         ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
             let mut fix = fixer.new_fix_with_capacity(1 + extra_edits.len());

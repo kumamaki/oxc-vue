@@ -10,7 +10,7 @@ use crate::{
     sfc::{SfcDocument, canonical_directive_name, has_v_pre},
 };
 
-pub const RULE_NAME: &str = "vue/attribute-order";
+pub const RULE_NAME: &str = "vue/attributes-order";
 
 const OTHER_ATTRS: &[&str] = &["ATTR_DYNAMIC", "ATTR_STATIC", "ATTR_SHORTHAND_BOOL"];
 

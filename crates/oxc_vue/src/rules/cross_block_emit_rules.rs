@@ -33,11 +33,11 @@ use crate::{
     sfc::{SfcDocument, canonical_directive_name, has_v_pre},
 };
 
-pub const RULE_CUSTOM_EVENT_NAME_CASING: &str = "script/custom-event-name-casing";
+pub const RULE_CUSTOM_EVENT_NAME_CASING: &str = "vue/custom-event-name-casing";
 pub const RULE_NO_SHADOW_NATIVE_EVENTS: &str = "vue/no-shadow-native-events";
-pub const RULE_NO_UNUSED_EMIT_DECLARATIONS: &str = "script/no-unused-emit-declarations";
+pub const RULE_NO_UNUSED_EMIT_DECLARATIONS: &str = "vue/no-unused-emit-declarations";
 pub const RULE_PREFER_SINGLE_EVENT_PAYLOAD: &str = "vue/prefer-single-event-payload";
-pub const RULE_REQUIRE_EXPLICIT_EMITS: &str = "script/require-explicit-emits";
+pub const RULE_REQUIRE_EXPLICIT_EMITS: &str = "vue/require-explicit-emits";
 
 static DOM_EVENTS: Set<&'static str> = phf_set! {
     "copy", "cut", "paste", "compositionend", "compositionstart", "compositionupdate",
