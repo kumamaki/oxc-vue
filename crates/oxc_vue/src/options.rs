@@ -44,6 +44,7 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/no-unused-properties"
         | "vue/no-unused-vars"
         | "vue/no-v-html"
+        | "script/order-in-components"
         | "vue/require-component-registration"
         | "vue/require-toggle-inside-transition"
         | "vue/sfc-element-order"
