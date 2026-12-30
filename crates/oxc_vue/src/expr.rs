@@ -40,14 +40,8 @@ pub fn expression_syntax_error_offset(source: &str, is_event_handler: bool) -> O
     if parsed.diagnostics.is_empty() {
         return None;
     }
-    if is_event_handler {
-        let stmt_parsed =
-            Source::from_str(source, SourceType::ts(), &allocator).parse_with_options(
-                ParseOptions { allow_return_outside_function: true, ..ParseOptions::default() },
-            );
-        if stmt_parsed.diagnostics.is_empty() {
-            return None;
-        }
+    if is_event_handler && is_valid_statement_list(source, &allocator) {
+        return None;
     }
     // Vue rewrites bare simple identifiers (including reserved words like `class`)
     // to `_ctx.<name>` before parsing JS.
@@ -55,6 +49,32 @@ pub fn expression_syntax_error_offset(source: &str, is_event_handler: bool) -> O
         return None;
     }
     first_diagnostic_offset(&parsed, 1).or(Some(0))
+}
+
+/// Whether `source` parses as a JS expression or `v-on` statement without Vue's `_ctx` fallback.
+///
+/// Used by `vue/valid-v-on` to flag bare JS keywords like `@click="const"` or `@click="delete"`.
+pub fn parses_as_v_on_handler_strict(source: &str) -> bool {
+    let trimmed = source.trim();
+    if trimmed.is_empty() {
+        return true;
+    }
+    let allocator = Allocator::default();
+    let wrapped = format!("({source}\n);");
+    if Source::from_str(&wrapped, SourceType::ts(), &allocator).parse().diagnostics.is_empty() {
+        return true;
+    }
+    is_valid_statement_list(source, &allocator)
+}
+
+fn is_valid_statement_list(source: &str, allocator: &Allocator) -> bool {
+    Source::from_str(source, SourceType::ts(), allocator)
+        .parse_with_options(ParseOptions {
+            allow_return_outside_function: true,
+            ..ParseOptions::default()
+        })
+        .diagnostics
+        .is_empty()
 }
 
 /// Validate a `v-for` directive value (`lhs in/of rhs`), returning `Some(relative_byte_offset)`

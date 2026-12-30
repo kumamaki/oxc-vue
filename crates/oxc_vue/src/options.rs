@@ -57,7 +57,6 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/this-in-template"
         | "vue/v-on-style"
         | "vue/v-slot-style"
-        | "vue/valid-v-on"
         | "vue/valid-v-slot" => Some(SingleValue),
         "vue/attribute-hyphenation"
         | "vue/html-quotes"
