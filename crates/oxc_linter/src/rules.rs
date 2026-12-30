@@ -959,6 +959,7 @@ pub(crate) mod vue {
     pub mod block_lang;
     pub mod block_order;
     pub mod camelcase;
+    pub mod component_api_style;
     pub mod component_definition_name_casing;
     pub mod component_name_in_template_casing;
     pub mod component_options_name_casing;
@@ -1071,6 +1072,7 @@ pub(crate) mod vue {
     pub mod no_textarea_mustache;
     pub mod no_this_in_before_route_enter;
     pub mod no_undef_components;
+    pub mod no_undef_directives;
     pub mod no_undef_properties;
     pub mod no_unsupported_features;
     pub mod no_unused_components;
@@ -1109,10 +1111,12 @@ pub(crate) mod vue {
     pub mod require_default_export;
     pub mod require_default_prop;
     pub mod require_direct_export;
+    pub mod require_emit_validator;
     pub mod require_explicit_emits;
     pub mod require_explicit_slots;
     pub mod require_expose;
     pub mod require_macro_variable_name;
+    pub mod require_name_property;
     pub mod require_prop_comment;
     pub mod require_prop_type_constructor;
     pub mod require_prop_types;
@@ -1130,6 +1134,7 @@ pub(crate) mod vue {
     pub mod this_in_template;
     pub mod use_v_on_exact;
     pub mod v_bind_style;
+    pub mod v_for_delimiter_style;
     pub mod v_if_else_key;
     pub mod v_on_event_hyphenation;
     pub mod v_on_handler_style;
