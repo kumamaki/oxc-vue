@@ -610,7 +610,7 @@ fn check_style_v_bind_expressions(
             }
             break;
         }
-        if content[i..].starts_with("v-bind(") {
+        if bytes[i..].starts_with(b"v-bind(") {
             let prev_ident = i > 0
                 && (bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'-' || bytes[i - 1] == b'_');
             if !prev_ident {

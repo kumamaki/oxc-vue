@@ -2,6 +2,9 @@
 
 pub mod attributes_order;
 pub mod class_and_directive_rules;
+pub mod cross_block_component_and_slot_rules;
+pub mod cross_block_emit_rules;
+pub mod cross_block_property_rules;
 pub mod deprecated_template_rules;
 pub mod directive_style_rules;
 pub mod html_style_rules;
@@ -10,6 +13,7 @@ pub mod no_deprecated_html_elements;
 pub mod no_dollar_el;
 pub mod no_dupe_v_else_if;
 pub mod no_parsing_error;
+pub mod no_unsupported_features;
 pub mod no_v_model_argument;
 pub mod prefer_define_options;
 pub mod require_name_property;
@@ -47,6 +51,25 @@ use class_and_directive_rules::{
     RULE_NO_MULTIPLE_OBJECTS_IN_CLASS, RULE_NO_ROOT_V_IF, RULE_NO_TEMPLATE_TARGET_BLANK,
     RULE_NO_V_HTML, RULE_NO_V_TEXT, RULE_PREFER_SEPARATE_STATIC_CLASS, RULE_USE_V_ON_EXACT,
 };
+use cross_block_component_and_slot_rules::{
+    CrossBlockMiscConfig, NoDuplicateAttrInheritanceOptions, NoUndefComponentsOptions,
+    NoUndefDirectivesOptions, NoUnusedComponentsOptions, NoUnusedVarsOptions,
+    RULE_NO_DEPRECATED_DOLLAR_LISTENERS_API, RULE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API,
+    RULE_NO_DUPLICATE_ATTR_INHERITANCE, RULE_NO_UNDEF_COMPONENTS, RULE_NO_UNDEF_DIRECTIVES,
+    RULE_NO_UNUSED_COMPONENTS, RULE_NO_UNUSED_REFS, RULE_NO_UNUSED_VARS,
+    RULE_PREFER_USE_TEMPLATE_REF, RULE_REQUIRE_EXPLICIT_SLOTS, RULE_REQUIRE_TYPED_OBJECT_PROP,
+};
+use cross_block_emit_rules::{
+    CrossBlockEmitConfig, CustomEventNameCasingOptions, RULE_CUSTOM_EVENT_NAME_CASING,
+    RULE_NO_SHADOW_NATIVE_EVENTS, RULE_NO_UNUSED_EMIT_DECLARATIONS,
+    RULE_PREFER_SINGLE_EVENT_PAYLOAD, RULE_REQUIRE_EXPLICIT_EMITS, RequireExplicitEmitsOptions,
+};
+use cross_block_property_rules::{
+    CrossBlockPropertyConfig, NoMutatingPropsOptions, NoUndefPropertiesOptions,
+    NoUnusedPropertiesOptions, RULE_NO_MUTATING_PROPS, RULE_NO_UNDEF_PROPERTIES,
+    RULE_NO_UNUSED_PROPERTIES, RULE_NO_USE_COMPUTED_LIKE_METHOD,
+};
+use no_unsupported_features::NoUnsupportedFeaturesOptions;
 use deprecated_template_rules::{
     DeprecatedTemplateConfig, NoDeprecatedRouterLinkTagPropOptions,
     NoDeprecatedSlotAttributeOptions, RULE_NO_DEPRECATED_FILTER,
@@ -277,6 +300,27 @@ pub fn is_native_rule(rule: &str) -> bool {
             | RULE_NO_RESTRICTED_CALL_AFTER_AWAIT
             | RULE_NO_RESTRICTED_CUSTOM_EVENT
             | RULE_NO_SETUP_PROPS_REACTIVITY_LOSS
+            | RULE_CUSTOM_EVENT_NAME_CASING
+            | RULE_NO_SHADOW_NATIVE_EVENTS
+            | RULE_NO_UNUSED_EMIT_DECLARATIONS
+            | RULE_PREFER_SINGLE_EVENT_PAYLOAD
+            | RULE_REQUIRE_EXPLICIT_EMITS
+            | RULE_NO_DEPRECATED_DOLLAR_LISTENERS_API
+            | RULE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API
+            | RULE_NO_DUPLICATE_ATTR_INHERITANCE
+            | RULE_NO_UNDEF_COMPONENTS
+            | RULE_NO_UNDEF_DIRECTIVES
+            | RULE_NO_UNUSED_COMPONENTS
+            | RULE_NO_UNUSED_VARS
+            | RULE_REQUIRE_EXPLICIT_SLOTS
+            | RULE_REQUIRE_TYPED_OBJECT_PROP
+            | RULE_PREFER_USE_TEMPLATE_REF
+            | RULE_NO_UNUSED_REFS
+            | RULE_NO_MUTATING_PROPS
+            | RULE_NO_UNDEF_PROPERTIES
+            | RULE_NO_UNUSED_PROPERTIES
+            | RULE_NO_USE_COMPUTED_LIKE_METHOD
+            | no_unsupported_features::RULE_NAME
     )
 }
 
@@ -355,6 +399,17 @@ pub fn supports_native_options(rule: &str) -> bool {
             | RULE_SORT_KEYS
             | RULE_NO_RESTRICTED_CALL_AFTER_AWAIT
             | RULE_NO_RESTRICTED_CUSTOM_EVENT
+            | RULE_CUSTOM_EVENT_NAME_CASING
+            | RULE_REQUIRE_EXPLICIT_EMITS
+            | RULE_NO_DUPLICATE_ATTR_INHERITANCE
+            | RULE_NO_UNDEF_COMPONENTS
+            | RULE_NO_UNDEF_DIRECTIVES
+            | RULE_NO_UNUSED_COMPONENTS
+            | RULE_NO_UNUSED_VARS
+            | RULE_NO_MUTATING_PROPS
+            | RULE_NO_UNDEF_PROPERTIES
+            | RULE_NO_UNUSED_PROPERTIES
+            | no_unsupported_features::RULE_NAME
     )
 }
 
@@ -468,6 +523,21 @@ pub fn validate_native_options(rule: &str, raw: &[Value]) -> Result<(), String> 
         RULE_NO_RESTRICTED_CUSTOM_EVENT => {
             NoRestrictedCustomEventOptions::from_eslint(raw).map(|_| ())
         }
+        RULE_CUSTOM_EVENT_NAME_CASING => CustomEventNameCasingOptions::from_eslint(raw).map(|_| ()),
+        RULE_REQUIRE_EXPLICIT_EMITS => RequireExplicitEmitsOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_DUPLICATE_ATTR_INHERITANCE => {
+            NoDuplicateAttrInheritanceOptions::from_eslint(raw).map(|_| ())
+        }
+        RULE_NO_UNDEF_COMPONENTS => NoUndefComponentsOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_UNDEF_DIRECTIVES => NoUndefDirectivesOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_UNUSED_COMPONENTS => NoUnusedComponentsOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_UNUSED_VARS => NoUnusedVarsOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_MUTATING_PROPS => NoMutatingPropsOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_UNDEF_PROPERTIES => NoUndefPropertiesOptions::from_eslint(raw).map(|_| ()),
+        RULE_NO_UNUSED_PROPERTIES => NoUnusedPropertiesOptions::from_eslint(raw).map(|_| ()),
+        no_unsupported_features::RULE_NAME => {
+            NoUnsupportedFeaturesOptions::from_eslint(raw).map(|_| ())
+        }
         _ => Err("This rule does not accept configuration options.".to_string()),
     }
 }
@@ -478,6 +548,9 @@ pub fn validate_native_options(rule: &str, raw: &[Value]) -> Result<(), String> 
 pub struct NativeRuleSet {
     pub attributes_order: Option<AttributesOrderOptions>,
     pub class_and_directive: ClassAndDirectiveConfig,
+    pub cross_block_emit: CrossBlockEmitConfig,
+    pub cross_block_misc: CrossBlockMiscConfig,
+    pub cross_block_property: CrossBlockPropertyConfig,
     pub deprecated_template: DeprecatedTemplateConfig,
     pub directive_style: DirectiveStyleConfig,
     pub html_style: HtmlStyleConfig,
@@ -487,6 +560,7 @@ pub struct NativeRuleSet {
     pub no_dupe_v_else_if: bool,
     pub no_parsing_error: Option<NoParsingErrorOptions>,
     pub no_template_shadow: Option<NoTemplateShadowOptions>,
+    pub no_unsupported_features: Option<NoUnsupportedFeaturesOptions>,
     pub no_v_model_argument: bool,
     pub prefer_define_options: bool,
     pub require_name_property: Option<RequireNamePropertyOptions>,
@@ -1102,6 +1176,113 @@ impl NativeRuleSet {
                 RULE_NO_SETUP_PROPS_REACTIVITY_LOSS => {
                     set.script_reactivity.setup_props_reactivity_loss = true;
                 }
+                RULE_CUSTOM_EVENT_NAME_CASING => {
+                    let opts = find_options(rule_options, RULE_CUSTOM_EVENT_NAME_CASING)
+                        .map(CustomEventNameCasingOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_emit.custom_event_name_casing = Some(opts);
+                }
+                RULE_NO_SHADOW_NATIVE_EVENTS => {
+                    set.cross_block_emit.no_shadow_native_events = true;
+                }
+                RULE_NO_UNUSED_EMIT_DECLARATIONS => {
+                    set.cross_block_emit.no_unused_emit_declarations = true;
+                }
+                RULE_PREFER_SINGLE_EVENT_PAYLOAD => {
+                    set.cross_block_emit.prefer_single_event_payload = true;
+                }
+                RULE_REQUIRE_EXPLICIT_EMITS => {
+                    let opts = find_options(rule_options, RULE_REQUIRE_EXPLICIT_EMITS)
+                        .map(RequireExplicitEmitsOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_emit.require_explicit_emits = Some(opts);
+                }
+                RULE_NO_DEPRECATED_DOLLAR_LISTENERS_API => {
+                    set.cross_block_misc.no_deprecated_dollar_listeners_api = true;
+                }
+                RULE_NO_DEPRECATED_DOLLAR_SCOPEDSLOTS_API => {
+                    set.cross_block_misc.no_deprecated_dollar_scopedslots_api = true;
+                }
+                RULE_NO_DUPLICATE_ATTR_INHERITANCE => {
+                    let opts = find_options(rule_options, RULE_NO_DUPLICATE_ATTR_INHERITANCE)
+                        .map(NoDuplicateAttrInheritanceOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_misc.no_duplicate_attr_inheritance = Some(opts);
+                }
+                RULE_NO_UNDEF_COMPONENTS => {
+                    let opts = find_options(rule_options, RULE_NO_UNDEF_COMPONENTS)
+                        .map(NoUndefComponentsOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_misc.no_undef_components = Some(opts);
+                }
+                RULE_NO_UNDEF_DIRECTIVES => {
+                    let opts = find_options(rule_options, RULE_NO_UNDEF_DIRECTIVES)
+                        .map(NoUndefDirectivesOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_misc.no_undef_directives = Some(opts);
+                }
+                RULE_NO_UNUSED_COMPONENTS => {
+                    let opts = find_options(rule_options, RULE_NO_UNUSED_COMPONENTS)
+                        .map(NoUnusedComponentsOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_misc.no_unused_components = Some(opts);
+                }
+                RULE_NO_UNUSED_VARS => {
+                    let opts = find_options(rule_options, RULE_NO_UNUSED_VARS)
+                        .map(NoUnusedVarsOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_misc.no_unused_vars = Some(opts);
+                }
+                RULE_REQUIRE_EXPLICIT_SLOTS => {
+                    set.cross_block_misc.require_explicit_slots = true;
+                }
+                RULE_REQUIRE_TYPED_OBJECT_PROP => {
+                    set.cross_block_misc.require_typed_object_prop = true;
+                }
+                RULE_PREFER_USE_TEMPLATE_REF => {
+                    set.cross_block_misc.prefer_use_template_ref = true;
+                }
+                RULE_NO_UNUSED_REFS => {
+                    set.cross_block_misc.no_unused_refs = true;
+                }
+                RULE_NO_MUTATING_PROPS => {
+                    let opts = find_options(rule_options, RULE_NO_MUTATING_PROPS)
+                        .map(NoMutatingPropsOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_property.no_mutating_props = Some(opts);
+                }
+                RULE_NO_UNDEF_PROPERTIES => {
+                    let opts = find_options(rule_options, RULE_NO_UNDEF_PROPERTIES)
+                        .map(NoUndefPropertiesOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_property.no_undef_properties = Some(opts);
+                }
+                RULE_NO_UNUSED_PROPERTIES => {
+                    let opts = find_options(rule_options, RULE_NO_UNUSED_PROPERTIES)
+                        .map(NoUnusedPropertiesOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.cross_block_property.no_unused_properties = Some(opts);
+                }
+                RULE_NO_USE_COMPUTED_LIKE_METHOD => {
+                    set.cross_block_property.no_use_computed_like_method = true;
+                }
+                no_unsupported_features::RULE_NAME => {
+                    let opts = find_options(rule_options, no_unsupported_features::RULE_NAME)
+                        .map(NoUnsupportedFeaturesOptions::from_eslint)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.no_unsupported_features = Some(opts);
+                }
                 RULE_VALID_V_CLOAK => set.valid_directives.valid_v_cloak = true,
                 RULE_VALID_V_ONCE => set.valid_directives.valid_v_once = true,
                 RULE_VALID_V_PRE => set.valid_directives.valid_v_pre = true,
@@ -1123,6 +1304,9 @@ impl NativeRuleSet {
     pub const fn is_empty(&self) -> bool {
         self.attributes_order.is_none()
             && !self.class_and_directive.any_enabled()
+            && !self.cross_block_emit.any_enabled()
+            && !self.cross_block_misc.any_enabled()
+            && !self.cross_block_property.any_enabled()
             && !self.deprecated_template.any_enabled()
             && !self.directive_style.any_enabled()
             && !self.html_style.any_enabled()
@@ -1132,6 +1316,7 @@ impl NativeRuleSet {
             && !self.no_dupe_v_else_if
             && self.no_parsing_error.is_none()
             && self.no_template_shadow.is_none()
+            && self.no_unsupported_features.is_none()
             && !self.no_v_model_argument
             && !self.prefer_define_options
             && self.require_name_property.is_none()
@@ -1178,6 +1363,28 @@ pub fn run_native_sfc_rules(
     }
     if rule_set.class_and_directive.any_enabled() {
         class_and_directive_rules::check(&doc, &rule_set.class_and_directive, &mut findings);
+    }
+    if rule_set.cross_block_emit.any_enabled() {
+        cross_block_emit_rules::check_sfc(&doc, filename, &rule_set.cross_block_emit, &mut findings);
+    }
+    if rule_set.cross_block_misc.any_enabled() {
+        cross_block_component_and_slot_rules::check_sfc(
+            &doc,
+            filename,
+            &rule_set.cross_block_misc,
+            &mut findings,
+        );
+    }
+    if rule_set.cross_block_property.any_enabled() {
+        cross_block_property_rules::check_sfc(
+            &doc,
+            filename,
+            &rule_set.cross_block_property,
+            &mut findings,
+        );
+    }
+    if let Some(options) = &rule_set.no_unsupported_features {
+        no_unsupported_features::check(&doc, options, &mut findings);
     }
     if rule_set.deprecated_template.any_enabled() {
         deprecated_template_rules::check(&doc, &rule_set.deprecated_template, &mut findings);
@@ -1319,6 +1526,25 @@ pub fn run_native_module_rules(
             source,
             filename,
             &rule_set.script_reactivity,
+            out,
+        );
+    }
+    if rule_set.cross_block_emit.any_enabled() {
+        cross_block_emit_rules::check_module(source, filename, &rule_set.cross_block_emit, out);
+    }
+    if rule_set.cross_block_misc.any_enabled() {
+        cross_block_component_and_slot_rules::check_module(
+            source,
+            filename,
+            &rule_set.cross_block_misc,
+            out,
+        );
+    }
+    if rule_set.cross_block_property.any_enabled() {
+        cross_block_property_rules::check_module(
+            source,
+            filename,
+            &rule_set.cross_block_property,
             out,
         );
     }

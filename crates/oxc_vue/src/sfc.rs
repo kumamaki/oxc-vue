@@ -384,9 +384,9 @@ fn scan_top_level_blocks_fallback(
         if tag.eq_ignore_ascii_case("script") {
             if self_closing {
                 i = body_start;
-            } else if let Some((body_end, after_end)) =
-                find_raw_end_tag(bytes, body_start, b"script")
-            {
+            } else {
+                let (body_end, after_end) = find_raw_end_tag(bytes, body_start, b"script")
+                    .unwrap_or((bytes.len(), bytes.len()));
                 let attrs = &source[tag_end..open_close];
                 let content_span = Span::new(to_u32(body_start), to_u32(body_end));
                 scripts.push(ScriptBlock {
@@ -398,8 +398,6 @@ fn scan_top_level_blocks_fallback(
                     lang: extract_lang_from_open_tag(attrs),
                 });
                 i = after_end;
-            } else {
-                i = bytes.len();
             }
             continue;
         }
