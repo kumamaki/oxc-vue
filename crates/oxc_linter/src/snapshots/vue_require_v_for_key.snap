@@ -1,14 +1,15 @@
 ---
 source: crates/oxc_linter/src/tester.rs
+assertion_line: 527
 ---
 
-  ⚠ eslint-plugin-vue(require-v-for-key): Elements in iteration expect to have 'v-bind:key' directives. Element: <div>
+  ⚠ eslint-plugin-vue(require-v-for-key): Elements in iteration expect to have 'v-bind:key' directives.
    ╭─[require_v_for_key.vue:1:11]
  1 │ <template><div v-for="x in list"></div></template>
    ·           ───────────────────────
    ╰────
 
-  ⚠ eslint-plugin-vue(require-v-for-key): Elements in iteration expect to have 'v-bind:key' directives. Element: <li>
+  ⚠ eslint-plugin-vue(require-v-for-key): Elements in iteration expect to have 'v-bind:key' directives.
    ╭─[require_v_for_key.vue:6:7]
  5 │ <template>
  6 │   <ul><li v-for="x in list">{{ x }}</li></ul>

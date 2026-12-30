@@ -3,6 +3,7 @@
 //! Native rules run directly on `oxc-htmlish-parser` (`Dialect::Vue`) and
 //! `oxc_parser`; remaining rules delegate to the fallback linter.
 
+pub mod casing;
 pub mod expr;
 pub mod html_entities;
 pub mod html_errors;

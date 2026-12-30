@@ -3,10 +3,10 @@
 use oxc_allocator::Allocator;
 use oxc_htmlish_parser::{
     Dialect, Parser, Span,
-    ast::{AttributeKind, Element, ElementKind, NodeId, NodeKind, Root},
+    ast::{Attribute, AttributeKind, Element, ElementKind, Namespace, NodeId, NodeKind, Root},
 };
 
-use crate::tags::is_platform_tag;
+use crate::tags::{HTML_TAGS, MATHML_TAGS, SVG_TAGS};
 
 /// A parsed Vue SFC document with direct access to its `oxc-htmlish-parser` AST
 /// (when parseable) plus extracted top-level blocks.
@@ -98,27 +98,40 @@ impl<'a> SfcDocument<'a> {
         // Fallback block scan for malformed SFCs (e.g. unclosed `<tr>` before `</template>` or `<!-->`).
         let (mut template, scripts, styles) = scan_top_level_blocks_fallback(source);
 
-        // If `oxc-htmlish-parser` only failed because `</template>` closed over an unclosed
-        // child element (e.g. `<tr>`), reparsing the prefix up to `</template>` lets the parser
-        // close open tags at EOF while preserving exact SFC byte offsets.
+        // If `oxc-htmlish-parser` only failed because `</template>` or an outer element
+        // (e.g. `</ul>` over unclosed `<li>`) closed over an unclosed child, reparsing the
+        // prefix up to `</template>` (or the first mismatched end tag) recovers the AST
+        // while preserving exact SFC byte offsets.
         let mut root = None;
         if let Some(tmpl) = &mut template
             && tmpl.lang.is_none_or(|lang| lang.eq_ignore_ascii_case("html"))
-            && let prefix = &source[..tmpl.content_span.end as usize]
-            && let Ok(partial_root) = Parser::new(allocator, prefix, Dialect::Vue).parse()
-            && partial_root.vue.sfc
         {
-            let found_id = partial_root.children(NodeId::DOCUMENT).find_map(|(id, node)| {
-                matches!(
-                    &node.kind,
-                    NodeKind::Element(el)
-                        if el.kind == ElementKind::RootBlock && el.key == "template"
-                )
-                .then_some(id)
-            });
-            if let Some(id) = found_id {
-                tmpl.node_id = Some(id);
-                root = Some(partial_root);
+            let prefix_end = tmpl.content_span.end as usize;
+            let partial = match Parser::new(allocator, &source[..prefix_end], Dialect::Vue).parse()
+            {
+                Ok(parsed) => Some(parsed),
+                Err(diag) => {
+                    let cut = (diag.span.start as usize).min(prefix_end);
+                    (cut > tmpl.content_span.start as usize)
+                        .then(|| Parser::new(allocator, &source[..cut], Dialect::Vue).parse().ok())
+                        .flatten()
+                }
+            };
+            if let Some(partial_root) = partial
+                && partial_root.vue.sfc
+            {
+                let found_id = partial_root.children(NodeId::DOCUMENT).find_map(|(id, node)| {
+                    matches!(
+                        &node.kind,
+                        NodeKind::Element(el)
+                            if el.kind == ElementKind::RootBlock && el.key == "template"
+                    )
+                    .then_some(id)
+                });
+                if let Some(id) = found_id {
+                    tmpl.node_id = Some(id);
+                    root = Some(partial_root);
+                }
             }
         }
 
@@ -152,14 +165,103 @@ pub fn has_is_attribute(element: &Element<'_>, source: &str) -> bool {
 
 /// Whether `element` represents a custom Vue component (non-platform tag or carries `is`/`v-is`).
 pub fn is_custom_component(element: &Element<'_>, source: &str) -> bool {
-    !is_platform_tag(element.key) || has_is_attribute(element, source)
+    is_custom_component_with_ns(element, source, false)
 }
 
-fn has_plain_attr(element: &Element<'_>, source: &str, name: &str) -> bool {
+/// Whether `element` is a custom component, matching `eslint-plugin-vue`'s `isCustomComponent`.
+pub fn is_custom_component_with_ns(
+    element: &Element<'_>,
+    source: &str,
+    ignore_element_namespaces: bool,
+) -> bool {
+    if has_is_attribute(element, source) {
+        return true;
+    }
+    let raw_name = element.name.slice(source);
+    let is_html = HTML_TAGS.contains(raw_name);
+    let is_svg = SVG_TAGS.contains(raw_name);
+    let is_math = MATHML_TAGS.contains(raw_name);
+    if ignore_element_namespaces {
+        !is_html && !is_svg && !is_math
+    } else {
+        match element.namespace {
+            Namespace::Html => !is_html,
+            Namespace::Svg => !is_svg,
+            Namespace::MathMl => !is_math,
+        }
+    }
+}
+
+/// Find a plain (non-directive) attribute by exact name.
+pub fn get_plain_attr<'a>(
+    element: &'a Element<'a>,
+    source: &str,
+    name: &str,
+) -> Option<&'a Attribute<'a>> {
     element
         .attributes
         .iter()
-        .any(|attr| matches!(attr.kind, AttributeKind::Plain) && attr.name.slice(source) == name)
+        .find(|attr| matches!(attr.kind, AttributeKind::Plain) && attr.name.slice(source) == name)
+}
+
+/// Find a Vue directive by canonical name (`"if"`, `"for"`, `"bind"`, `"on"`, `"slot"`, etc.).
+pub fn get_directive<'a>(
+    element: &'a Element<'a>,
+    source: &str,
+    name: &str,
+) -> Option<&'a Attribute<'a>> {
+    element.attributes.iter().find(|attr| is_directive(attr, source, name))
+}
+
+/// Find a `v-bind:<arg>` or `:<arg>` (static argument) directive on `element`.
+pub fn get_bind_directive<'a>(
+    element: &'a Element<'a>,
+    source: &str,
+    arg_name: &str,
+) -> Option<&'a Attribute<'a>> {
+    element.attributes.iter().find(|attr| {
+        let AttributeKind::Vue(dir) = &attr.kind else {
+            return false;
+        };
+        matches!(dir.name.slice(source), "bind" | ":" | ".")
+            && dir
+                .argument
+                .is_some_and(|arg| !arg.dynamic && arg.span.slice(source) == arg_name)
+    })
+}
+
+/// Whether `attr` is the named Vue directive (accounting for `:`, `.`, `@`, `#` shorthands).
+pub fn is_directive(attr: &Attribute<'_>, source: &str, name: &str) -> bool {
+    let AttributeKind::Vue(dir) = &attr.kind else {
+        return false;
+    };
+    let raw = dir.name.slice(source);
+    match name {
+        "bind" => matches!(raw, "bind" | ":" | "."),
+        "on" => matches!(raw, "on" | "@"),
+        "slot" => matches!(raw, "slot" | "#"),
+        other => raw == other,
+    }
+}
+
+/// Canonical directive name (`"bind"`, `"on"`, `"slot"`, or the raw name after `v-`).
+pub fn canonical_directive_name(raw: &str) -> &str {
+    match raw {
+        ":" | "." => "bind",
+        "@" => "on",
+        "#" => "slot",
+        other => other,
+    }
+}
+
+/// Whether `element` carries a `v-bind:<arg>` or `:<arg>` (static argument) directive.
+pub fn has_bind_directive(element: &Element<'_>, source: &str, arg_name: &str) -> bool {
+    get_bind_directive(element, source, arg_name).is_some()
+}
+
+/// Whether `element` carries a plain (non-directive) attribute named `name`.
+pub fn has_plain_attr(element: &Element<'_>, source: &str, name: &str) -> bool {
+    get_plain_attr(element, source, name).is_some()
 }
 
 fn block_content_span(element: &Element<'_>, source_len: usize) -> Span {

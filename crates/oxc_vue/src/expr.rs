@@ -1,9 +1,14 @@
 //! Vue template expression parsing backed directly by workspace `oxc_parser`.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{BindingPattern, ChainElement, Expression, FormalParameter};
+use oxc_ast::ast::{
+    ArrowFunctionExpression, BindingPattern, CatchClause, ChainElement, Expression,
+    FormalParameter, Function, IdentifierReference, VariableDeclarator,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{ParseOptions, ParserReturn, Source};
 use oxc_span::{GetSpan, SourceType};
+use rustc_hash::FxHashSet;
 
 /// Parse a template expression (`{{ expr }}`, `:prop="expr"`, `v-if="expr"`) as TypeScript,
 /// returning `Ok(expr)` only when the entire trimmed input parses cleanly as a single expression.
@@ -243,6 +248,251 @@ pub fn find_v_for_delimiter(content: &str) -> Option<(usize, usize, &'static str
     None
 }
 
+/// Extract all bound identifier names from a `v-slot` parameter list (`{ foo, bar: baz }`, `slotProps`).
+pub fn extract_slot_binding_names(params: &str, out: &mut Vec<String>) {
+    let trimmed = params.trim();
+    if trimmed.is_empty() {
+        return;
+    }
+    let wrapped = format!("function _({trimmed}) {{}}");
+    let allocator = Allocator::default();
+    let parsed = Source::from_str(&wrapped, SourceType::ts(), &allocator).parse();
+    if !parsed.diagnostics.is_empty() {
+        return;
+    }
+    if let Some(oxc_ast::ast::Statement::FunctionDeclaration(func)) = parsed.program.body.first() {
+        for FormalParameter { pattern, .. } in &func.params.items {
+            collect_binding_pattern_names(pattern, out);
+        }
+    }
+}
+
+/// Collect all free (non-locally-shadowed) identifier names referenced inside `expression`.
+pub fn collect_referenced_identifiers(expression: &Expression<'_>) -> FxHashSet<String> {
+    struct RefCollector {
+        scopes: Vec<FxHashSet<String>>,
+        out: FxHashSet<String>,
+    }
+
+    impl RefCollector {
+        fn is_shadowed(&self, name: &str) -> bool {
+            self.scopes.iter().any(|scope| scope.contains(name))
+        }
+    }
+
+    impl<'a> Visit<'a> for RefCollector {
+        fn visit_identifier_reference(&mut self, ident: &IdentifierReference<'a>) {
+            let name = ident.name.as_str();
+            if !self.is_shadowed(name) {
+                self.out.insert(name.to_string());
+            }
+        }
+
+        fn visit_arrow_function_expression(&mut self, arrow: &ArrowFunctionExpression<'a>) {
+            let mut scope = FxHashSet::default();
+            let mut names = Vec::new();
+            for param in &arrow.params.items {
+                collect_binding_pattern_names(&param.pattern, &mut names);
+            }
+            if let Some(rest) = &arrow.params.rest {
+                collect_binding_pattern_names(&rest.rest.argument, &mut names);
+            }
+            scope.extend(names);
+            self.scopes.push(scope);
+            walk::walk_arrow_function_expression(self, arrow);
+            self.scopes.pop();
+        }
+
+        fn visit_function(&mut self, func: &Function<'a>, flags: oxc_syntax::scope::ScopeFlags) {
+            let mut scope = FxHashSet::default();
+            if let Some(id) = &func.id {
+                scope.insert(id.name.as_str().to_string());
+            }
+            let mut names = Vec::new();
+            for param in &func.params.items {
+                collect_binding_pattern_names(&param.pattern, &mut names);
+            }
+            if let Some(rest) = &func.params.rest {
+                collect_binding_pattern_names(&rest.rest.argument, &mut names);
+            }
+            scope.extend(names);
+            self.scopes.push(scope);
+            walk::walk_function(self, func, flags);
+            self.scopes.pop();
+        }
+
+        fn visit_catch_clause(&mut self, catch: &CatchClause<'a>) {
+            let mut scope = FxHashSet::default();
+            if let Some(param) = &catch.param {
+                let mut names = Vec::new();
+                collect_binding_pattern_names(&param.pattern, &mut names);
+                scope.extend(names);
+            }
+            self.scopes.push(scope);
+            walk::walk_catch_clause(self, catch);
+            self.scopes.pop();
+        }
+
+        fn visit_variable_declarator(&mut self, decl: &VariableDeclarator<'a>) {
+            if let Some(scope) = self.scopes.last_mut() {
+                let mut names = Vec::new();
+                collect_binding_pattern_names(&decl.id, &mut names);
+                scope.extend(names);
+            }
+            walk::walk_variable_declarator(self, decl);
+        }
+    }
+
+    let mut collector = RefCollector { scopes: Vec::new(), out: FxHashSet::default() };
+    collector.visit_expression(expression);
+    collector.out
+}
+
+/// Collect referenced identifiers by parsing `source` as a template expression.
+pub fn collect_expression_references(source: &str) -> FxHashSet<String> {
+    let allocator = Allocator::default();
+    parse_expression(&allocator, source)
+        .map_or_else(|_| FxHashSet::default(), |expr| collect_referenced_identifiers(&expr))
+}
+
+/// Tokenize a JS snippet into non-whitespace, non-comment token slices for `equalTokens` checks.
+pub fn js_tokens(source: &str) -> Vec<&str> {
+    let bytes = source.as_bytes();
+    let len = bytes.len();
+    let mut i = 0;
+    let mut tokens = Vec::new();
+
+    while i < len {
+        let b = bytes[i];
+        if b.is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        // Line comment
+        if b == b'/' && i + 1 < len && bytes[i + 1] == b'/' {
+            i += 2;
+            while i < len && bytes[i] != b'\n' && bytes[i] != b'\r' {
+                i += 1;
+            }
+            continue;
+        }
+        // Block comment
+        if b == b'/' && i + 1 < len && bytes[i + 1] == b'*' {
+            i += 2;
+            while i + 1 < len && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
+                i += 1;
+            }
+            i = (i + 2).min(len);
+            continue;
+        }
+        // String literal ('...' or "...")
+        if b == b'\'' || b == b'"' {
+            let start = i;
+            let quote = b;
+            i += 1;
+            while i < len && bytes[i] != quote {
+                if bytes[i] == b'\\' && i + 1 < len {
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            if i < len {
+                i += 1;
+            }
+            tokens.push(&source[start..i]);
+            continue;
+        }
+        // Identifier or keyword
+        if is_ident_byte(b) && !b.is_ascii_digit() {
+            let start = i;
+            i += 1;
+            while i < len && is_ident_byte(bytes[i]) {
+                i += 1;
+            }
+            tokens.push(&source[start..i]);
+            continue;
+        }
+        // Number literal
+        if b.is_ascii_digit() {
+            let start = i;
+            i += 1;
+            while i < len
+                && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_' || bytes[i] == b'.')
+            {
+                i += 1;
+            }
+            tokens.push(&source[start..i]);
+            continue;
+        }
+        // Multi-character JS punctuators
+        let start = i;
+        let rem = &source[i..];
+        let step = if rem.starts_with(">>>=") {
+            4
+        } else if rem.starts_with("===")
+            || rem.starts_with("!==")
+            || rem.starts_with("...")
+            || rem.starts_with(">>>")
+            || rem.starts_with("<<=")
+            || rem.starts_with(">>=")
+            || rem.starts_with("**=")
+            || rem.starts_with("&&=")
+            || rem.starts_with("||=")
+            || rem.starts_with("??=")
+        {
+            3
+        } else if rem.starts_with("==")
+            || rem.starts_with("!=")
+            || rem.starts_with("<=")
+            || rem.starts_with(">=")
+            || rem.starts_with("&&")
+            || rem.starts_with("||")
+            || rem.starts_with("??")
+            || rem.starts_with("?.")
+            || rem.starts_with("=>")
+            || rem.starts_with("++")
+            || rem.starts_with("--")
+            || rem.starts_with("**")
+            || rem.starts_with("<<")
+            || rem.starts_with(">>")
+            || rem.starts_with("+=")
+            || rem.starts_with("-=")
+            || rem.starts_with("*=")
+            || rem.starts_with("/=")
+            || rem.starts_with("%=")
+            || rem.starts_with("&=")
+            || rem.starts_with("|=")
+            || rem.starts_with("^=")
+        {
+            2
+        } else {
+            source[i..].chars().next().map_or(1, char::len_utf8)
+        };
+        i += step;
+        tokens.push(&source[start..i]);
+    }
+    tokens
+}
+
+/// Whether two JS expression snippets have identical token sequences (ignoring whitespace/comments).
+pub fn js_tokens_equal(a: &str, b: &str) -> bool {
+    js_tokens(a) == js_tokens(b)
+}
+
+/// Whether `source` contains no JS tokens (empty, whitespace-only, or comment-only).
+pub fn is_empty_js(source: &str) -> bool {
+    js_tokens(source).is_empty()
+}
+
+/// Unwrap enclosing parentheses only.
+pub fn unwrap_parens<'a>(mut expression: &'a Expression<'a>) -> &'a Expression<'a> {
+    while let Expression::ParenthesizedExpression(paren) = expression {
+        expression = &paren.expression;
+    }
+    expression
+}
+
 /// Unwrap enclosing parentheses and TypeScript type assertions (`!`, `as`, `satisfies`, `<T>`).
 pub fn unwrap_parens_and_ts<'a>(mut expression: &'a Expression<'a>) -> &'a Expression<'a> {
     loop {
@@ -271,7 +521,7 @@ pub fn is_assignable_lhs(expression: &Expression<'_>) -> bool {
 /// Whether `expression` is an optional-chaining member access (`a?.b`, `a?.[b]`).
 pub fn is_optional_chain_member(expression: &Expression<'_>) -> bool {
     matches!(
-        expression,
+        unwrap_parens(expression),
         Expression::ChainExpression(chain)
             if matches!(
                 &chain.expression,
