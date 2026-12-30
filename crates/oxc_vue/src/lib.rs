@@ -34,8 +34,15 @@ impl VueLinter {
     }
 
     pub fn lint(&self, source: &str, filename: &str) -> Vec<Finding> {
-        self.linter
-            .lint_sfc(source, filename)
+        // eslint-plugin-vue's rules also run on plain JavaScript and
+        // TypeScript modules, where they see the module as one script block.
+        let is_vue = filename.ends_with(".vue");
+        let result = if is_vue {
+            self.linter.lint_sfc(source, filename)
+        } else {
+            self.linter.lint_module(source, filename)
+        };
+        result
             .diagnostics
             .into_iter()
             // Vize adds parser reports of its own to any selection of rules.

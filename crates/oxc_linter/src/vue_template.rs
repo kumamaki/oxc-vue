@@ -21,7 +21,8 @@ thread_local! {
     static LINTERS: RefCell<FxHashMap<Vec<&'static str>, Rc<VueLinter>>> = RefCell::default();
 }
 
-/// Lint a `.vue` file with the template rules among `rules`.
+/// Lint a `.vue` file — or a plain JS/TS module, which eslint-plugin-vue's
+/// rules also cover — with the template rules among `rules`.
 /// Each report comes with the names a disable comment can use for it.
 pub fn lint(
     path: &Path,
@@ -29,7 +30,12 @@ pub fn lint(
     rules: &[(RuleEnum, RuleConfig)],
     fix_kind: FixKind,
 ) -> Vec<(Message, Vec<String>)> {
-    if path.extension().is_none_or(|extension| extension != "vue") {
+    let extension = path.extension().and_then(|extension| extension.to_str());
+    let is_source = matches!(
+        extension,
+        Some("vue" | "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts")
+    );
+    if !is_source {
         return vec![];
     }
     // Keyed by the name in Vize.
