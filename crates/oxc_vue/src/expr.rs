@@ -297,6 +297,22 @@ fn is_ident_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_' || b == b'$' || b >= 0x80
 }
 
+/// Map a `<script lang="...">` attribute to an OXC [`SourceType`].
+pub fn script_source_type(lang: Option<&str>) -> SourceType {
+    match lang {
+        Some(l) if l.eq_ignore_ascii_case("tsx") => SourceType::tsx(),
+        Some(l) if l.eq_ignore_ascii_case("jsx") => SourceType::jsx(),
+        Some(l)
+            if l.eq_ignore_ascii_case("js")
+                || l.eq_ignore_ascii_case("mjs")
+                || l.eq_ignore_ascii_case("cjs") =>
+        {
+            SourceType::mjs()
+        }
+        _ => SourceType::ts(),
+    }
+}
+
 /// Extract the byte offset of the primary diagnostic label relative to a wrapper prefix.
 pub fn first_diagnostic_offset(parsed: &ParserReturn<'_>, prefix_len: u32) -> Option<u32> {
     let diag = parsed.diagnostics.first()?;

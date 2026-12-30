@@ -4,6 +4,8 @@ pub mod no_deprecated_html_elements;
 pub mod no_dollar_el;
 pub mod no_parsing_error;
 pub mod no_v_model_argument;
+pub mod prefer_define_options;
+pub mod require_name_property;
 pub mod restricted_component_names;
 pub mod static_class_names_order;
 pub mod v_for_delimiter_style;
@@ -16,6 +18,7 @@ use crate::{
     Finding, html_errors::NoParsingErrorOptions, sfc::SfcDocument, suppressions::SuppressionMap,
 };
 use no_deprecated_html_elements::NoDeprecatedHtmlElementsOptions;
+use require_name_property::RequireNamePropertyOptions;
 use restricted_component_names::RestrictedComponentNamesOptions;
 use v_for_delimiter_style::VForDelimiterStyle;
 
@@ -27,6 +30,8 @@ pub fn is_native_rule(rule: &str) -> bool {
             | no_dollar_el::RULE_NAME
             | no_parsing_error::RULE_NAME
             | no_v_model_argument::RULE_NAME
+            | prefer_define_options::RULE_NAME
+            | require_name_property::RULE_NAME
             | restricted_component_names::RULE_NAME
             | static_class_names_order::RULE_NAME
             | v_for_delimiter_style::RULE_NAME
@@ -40,6 +45,7 @@ pub fn supports_native_options(rule: &str) -> bool {
         rule,
         no_deprecated_html_elements::RULE_NAME
             | no_parsing_error::RULE_NAME
+            | require_name_property::RULE_NAME
             | restricted_component_names::RULE_NAME
             | v_for_delimiter_style::RULE_NAME
     )
@@ -59,6 +65,7 @@ pub fn validate_native_options(rule: &str, raw: &[Value]) -> Result<(), String> 
             NoDeprecatedHtmlElementsOptions::from_raw(raw).map(|_| ())
         }
         no_parsing_error::RULE_NAME => parse_no_parsing_error_options(raw).map(|_| ()),
+        require_name_property::RULE_NAME => RequireNamePropertyOptions::from_raw(raw).map(|_| ()),
         restricted_component_names::RULE_NAME => {
             RestrictedComponentNamesOptions::from_raw(raw).map(|_| ())
         }
@@ -74,6 +81,8 @@ pub struct NativeRuleSet {
     pub no_dollar_el: bool,
     pub no_parsing_error: Option<NoParsingErrorOptions>,
     pub no_v_model_argument: bool,
+    pub prefer_define_options: bool,
+    pub require_name_property: Option<RequireNamePropertyOptions>,
     pub restricted_component_names: Option<RestrictedComponentNamesOptions>,
     pub static_class_names_order: bool,
     pub v_for_delimiter_style: Option<VForDelimiterStyle>,
@@ -110,6 +119,16 @@ impl NativeRuleSet {
                 no_v_model_argument::RULE_NAME => {
                     set.no_v_model_argument = true;
                 }
+                prefer_define_options::RULE_NAME => {
+                    set.prefer_define_options = true;
+                }
+                require_name_property::RULE_NAME => {
+                    let opts = find_options(rule_options, require_name_property::RULE_NAME)
+                        .map(RequireNamePropertyOptions::from_raw)
+                        .transpose()?
+                        .unwrap_or_default();
+                    set.require_name_property = Some(opts);
+                }
                 restricted_component_names::RULE_NAME => {
                     let opts = find_options(rule_options, restricted_component_names::RULE_NAME)
                         .map(RestrictedComponentNamesOptions::from_raw)
@@ -141,6 +160,8 @@ impl NativeRuleSet {
             && !self.no_dollar_el
             && self.no_parsing_error.is_none()
             && !self.no_v_model_argument
+            && !self.prefer_define_options
+            && self.require_name_property.is_none()
             && self.restricted_component_names.is_none()
             && !self.static_class_names_order
             && self.v_for_delimiter_style.is_none()
@@ -170,6 +191,12 @@ pub fn run_native_sfc_rules(source: &str, rule_set: &NativeRuleSet, out: &mut Ve
     if rule_set.no_v_model_argument {
         no_v_model_argument::check(&doc, &mut findings);
     }
+    if rule_set.prefer_define_options {
+        prefer_define_options::check(&doc, &mut findings);
+    }
+    if let Some(options) = rule_set.require_name_property {
+        require_name_property::check_sfc(&doc, options, &mut findings);
+    }
     if let Some(options) = &rule_set.restricted_component_names {
         restricted_component_names::check(&doc, options, &mut findings);
     }
@@ -190,6 +217,18 @@ pub fn run_native_sfc_rules(source: &str, rule_set: &NativeRuleSet, out: &mut Ve
     }
 
     out.extend(findings);
+}
+
+/// Run enabled native `oxc_vue` rules that also apply to standalone `.js`/`.ts` modules.
+pub fn run_native_module_rules(
+    source: &str,
+    filename: &str,
+    rule_set: &NativeRuleSet,
+    out: &mut Vec<Finding>,
+) {
+    if rule_set.require_name_property.is_some() {
+        require_name_property::check_module(source, filename, out);
+    }
 }
 
 fn find_options<'a>(rule_options: &'a [(String, Vec<Value>)], rule: &str) -> Option<&'a [Value]> {

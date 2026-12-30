@@ -15,7 +15,7 @@ use rustc_hash::FxHashSet;
 
 use crate::{
     Finding,
-    expr::{extract_v_for_binding_names, split_v_for_raw},
+    expr::{extract_v_for_binding_names, script_source_type, split_v_for_raw},
     sfc::{SfcDocument, has_v_pre},
 };
 
@@ -41,21 +41,6 @@ pub fn check_sfc(doc: &SfcDocument<'_>, out: &mut Vec<Finding>) {
             script.setup,
             out,
         );
-    }
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some(l) if l.eq_ignore_ascii_case("tsx") => SourceType::tsx(),
-        Some(l) if l.eq_ignore_ascii_case("jsx") => SourceType::jsx(),
-        Some(l)
-            if l.eq_ignore_ascii_case("js")
-                || l.eq_ignore_ascii_case("mjs")
-                || l.eq_ignore_ascii_case("cjs") =>
-        {
-            SourceType::mjs()
-        }
-        _ => SourceType::ts(),
     }
 }
 

@@ -14633,6 +14633,9 @@ impl RuleEnum {
                     VueComponentDefinitionNameCasing::from_configuration(value)?,
                 ))
             }
+            Self::VueComponentOptionsNameCasing(_) => Ok(Self::VueComponentOptionsNameCasing(
+                VueComponentOptionsNameCasing::from_configuration(value)?,
+            )),
             Self::VueDefineEmitsDeclaration(_) => Ok(Self::VueDefineEmitsDeclaration(
                 VueDefineEmitsDeclaration::from_configuration(value)?,
             )),
@@ -14652,11 +14655,19 @@ impl RuleEnum {
             Self::VueNoAsyncInComputedProperties(_) => Ok(Self::VueNoAsyncInComputedProperties(
                 VueNoAsyncInComputedProperties::from_configuration(value)?,
             )),
+            Self::VueNoBooleanDefault(_) => {
+                Ok(Self::VueNoBooleanDefault(VueNoBooleanDefault::from_configuration(value)?))
+            }
             Self::VueNoDeprecatedModelDefinition(_) => Ok(Self::VueNoDeprecatedModelDefinition(
                 VueNoDeprecatedModelDefinition::from_configuration(value)?,
             )),
             Self::VueNoDupeKeys(_) => {
                 Ok(Self::VueNoDupeKeys(VueNoDupeKeys::from_configuration(value)?))
+            }
+            Self::VueNoPotentialComponentOptionTypo(_) => {
+                Ok(Self::VueNoPotentialComponentOptionTypo(
+                    VueNoPotentialComponentOptionTypo::from_configuration(value)?,
+                ))
             }
             Self::VueNoRequiredPropWithDefault(_) => Ok(Self::VueNoRequiredPropWithDefault(
                 VueNoRequiredPropWithDefault::from_configuration(value)?,
@@ -14675,6 +14686,12 @@ impl RuleEnum {
             }
             Self::VueRequireDirectExport(_) => {
                 Ok(Self::VueRequireDirectExport(VueRequireDirectExport::from_configuration(value)?))
+            }
+            Self::VueRequireMacroVariableName(_) => Ok(Self::VueRequireMacroVariableName(
+                VueRequireMacroVariableName::from_configuration(value)?,
+            )),
+            Self::VueRequirePropComment(_) => {
+                Ok(Self::VueRequirePropComment(VueRequirePropComment::from_configuration(value)?))
             }
             Self::VueReturnInComputedProperty(_) => Ok(Self::VueReturnInComputedProperty(
                 VueReturnInComputedProperty::from_configuration(value)?,

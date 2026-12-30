@@ -58,7 +58,8 @@ impl<'a> VuePartialLoader<'a> {
         )?;
 
         // skip `<script-`
-        if !self.source_text[*pointer..].starts_with([' ', '>']) {
+        if !self.source_text[*pointer..].starts_with(|c: char| c.is_ascii_whitespace() || c == '>')
+        {
             return self.parse_script(pointer);
         }
 
@@ -153,6 +154,14 @@ mod test {
     fn parse_vue(source_text: &str) -> SourcePart<'_> {
         let sources = parse_vue_sections(source_text);
         *sources.first().unwrap()
+    }
+
+    #[test]
+    fn test_multiline_script_opening_tag() {
+        let source_text = "<script\n\tsetup\n\tlang=\"ts\"\n\tgeneric=\"T extends Record<string, unknown>\"\n>\nconst x = 1;\n</script>";
+        let result = parse_vue(source_text);
+        assert!(result.source_type.is_typescript());
+        assert_eq!(result.source_text.trim(), "const x = 1;");
     }
 
     #[test]

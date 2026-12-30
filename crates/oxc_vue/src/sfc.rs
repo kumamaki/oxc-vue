@@ -20,6 +20,8 @@ pub struct SfcDocument<'a> {
 
 /// Top-level `<script>` or `<script setup>` block metadata.
 pub struct ScriptBlock<'a> {
+    pub start_tag: Span,
+    pub block_span: Span,
     pub content_span: Span,
     pub content: &'a str,
     pub setup: bool,
@@ -74,7 +76,14 @@ impl<'a> SfcDocument<'a> {
                     "script" => {
                         let setup = has_plain_attr(element, source, "setup");
                         let lang = plain_attr_value(element, source, "lang");
-                        scripts.push(ScriptBlock { content_span, content, setup, lang });
+                        scripts.push(ScriptBlock {
+                            start_tag: element.start_tag,
+                            block_span: node.span,
+                            content_span,
+                            content,
+                            setup,
+                            lang,
+                        });
                     }
                     "style" => {
                         styles.push(StyleBlock { content_span, content });
@@ -222,6 +231,8 @@ fn scan_top_level_blocks_fallback(
                 let attrs = &source[tag_end..open_close];
                 let content_span = Span::new(to_u32(body_start), to_u32(body_end));
                 scripts.push(ScriptBlock {
+                    start_tag: Span::new(to_u32(i), to_u32(body_start)),
+                    block_span: Span::new(to_u32(i), to_u32(after_end)),
                     content_span,
                     content: &source[body_start..body_end],
                     setup: attrs.split_whitespace().any(|tok| tok == "setup"),

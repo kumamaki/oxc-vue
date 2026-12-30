@@ -5545,8 +5545,9 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::rules::vue::component_options_name_casing::ComponentOptionsNameCasing {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ObjectExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::custom_event_name_casing::CustomEventNameCasing {
@@ -5693,8 +5694,9 @@ impl RuleRunner for crate::rules::vue::no_bare_strings_in_template::NoBareString
 }
 
 impl RuleRunner for crate::rules::vue::no_boolean_default::NoBooleanDefault {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::ObjectExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::no_child_content::NoChildContent {
@@ -6011,7 +6013,7 @@ impl RuleRunner
     for crate::rules::vue::no_potential_component_option_typo::NoPotentialComponentOptionTypo
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::no_props_shadow::NoPropsShadow {
@@ -6314,7 +6316,7 @@ impl RuleRunner for crate::rules::vue::object_shorthand::ObjectShorthand {
 
 impl RuleRunner for crate::rules::vue::one_component_per_file::OneComponentPerFile {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
 impl RuleRunner for crate::rules::vue::order_in_components::OrderInComponents {
@@ -6333,8 +6335,9 @@ impl RuleRunner for crate::rules::vue::prefer_import_from_vue::PreferImportFromV
 }
 
 impl RuleRunner for crate::rules::vue::prefer_prop_type_boolean_first::PreferPropTypeBooleanFirst {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::ObjectExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::prefer_separate_static_class::PreferSeparateStaticClass {
@@ -6403,8 +6406,9 @@ impl RuleRunner for crate::rules::vue::require_direct_export::RequireDirectExpor
 }
 
 impl RuleRunner for crate::rules::vue::require_emit_validator::RequireEmitValidator {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::ObjectExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::require_explicit_emits::RequireExplicitEmits {
@@ -6424,7 +6428,7 @@ impl RuleRunner for crate::rules::vue::require_expose::RequireExpose {
 
 impl RuleRunner for crate::rules::vue::require_macro_variable_name::RequireMacroVariableName {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::require_name_property::RequireNameProperty {
@@ -6433,8 +6437,9 @@ impl RuleRunner for crate::rules::vue::require_name_property::RequireNamePropert
 }
 
 impl RuleRunner for crate::rules::vue::require_prop_comment::RequirePropComment {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::ObjectExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::require_prop_type_constructor::RequirePropTypeConstructor {
@@ -6591,8 +6596,9 @@ impl RuleRunner for crate::rules::vue::valid_define_props::ValidDefineProps {
 }
 
 impl RuleRunner for crate::rules::vue::valid_model_definition::ValidModelDefinition {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ObjectExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::rules::vue::valid_next_tick::ValidNextTick {

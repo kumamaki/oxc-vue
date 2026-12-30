@@ -98,8 +98,12 @@ impl VueLinter {
             .is_some_and(|ext| ext.eq_ignore_ascii_case("vue"));
         let mut findings = Vec::new();
 
-        if is_vue && !self.native_rules.is_empty() {
-            rules::run_native_sfc_rules(source, &self.native_rules, &mut findings);
+        if !self.native_rules.is_empty() {
+            if is_vue {
+                rules::run_native_sfc_rules(source, &self.native_rules, &mut findings);
+            } else {
+                rules::run_native_module_rules(source, filename, &self.native_rules, &mut findings);
+            }
         }
 
         if let Some(fallback) = &self.fallback {
