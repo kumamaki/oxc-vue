@@ -12,8 +12,7 @@ use crate::{
         extract_v_for_binding_names, is_assignable_lhs, is_maybe_null_object_member,
         is_optional_chain_member, parse_expression, split_v_for_raw, unwrapped_identifier_name,
     },
-    sfc::{SfcDocument, has_v_pre},
-    tags::is_platform_tag,
+    sfc::{SfcDocument, has_v_pre, is_custom_component},
 };
 
 pub const RULE_NAME: &str = "vue/valid-v-bind-sync";
@@ -157,22 +156,4 @@ fn check_sync_directive(
             edits: Vec::new(),
         });
     }
-}
-
-fn is_custom_component(element: &Element<'_>, source: &str) -> bool {
-    if !is_platform_tag(element.key) {
-        return true;
-    }
-    element.attributes.iter().any(|attr| match &attr.kind {
-        AttributeKind::Plain => attr.name.slice(source) == "is",
-        AttributeKind::Vue(dir) => {
-            let name = dir.name.slice(source);
-            name == "is"
-                || (matches!(name, "bind" | ":")
-                    && dir
-                        .argument
-                        .is_some_and(|arg| !arg.dynamic && arg.span.slice(source) == "is"))
-        }
-        _ => false,
-    })
 }

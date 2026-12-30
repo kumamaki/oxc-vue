@@ -977,6 +977,7 @@ pub(crate) mod vue {
     pub mod html_self_closing;
     pub mod jsx_uses_vars;
     pub mod match_component_file_name;
+    pub mod match_component_import_name;
     pub mod max_lines_per_block;
     pub mod max_props;
     pub mod max_template_depth;
@@ -1003,6 +1004,7 @@ pub(crate) mod vue {
     pub mod no_deprecated_filter;
     pub mod no_deprecated_functional_template;
     pub mod no_deprecated_html_element_is;
+    pub mod no_deprecated_html_elements;
     pub mod no_deprecated_inline_template;
     pub mod no_deprecated_model_definition;
     pub mod no_deprecated_props_default_this;
@@ -1015,6 +1017,7 @@ pub(crate) mod vue {
     pub mod no_deprecated_v_on_native_modifier;
     pub mod no_deprecated_v_on_number_modifiers;
     pub mod no_deprecated_vue_config_keycodes;
+    pub mod no_dollar_el;
     pub mod no_dupe_keys;
     pub mod no_dupe_v_else_if;
     pub mod no_duplicate_attr_inheritance;
@@ -1090,6 +1093,7 @@ pub(crate) mod vue {
     pub mod no_v_for_template_key;
     pub mod no_v_for_template_key_on_child;
     pub mod no_v_html;
+    pub mod no_v_model_argument;
     pub mod no_v_text;
     pub mod no_v_text_v_html_on_component;
     pub mod no_watch_after_await;
@@ -1127,10 +1131,12 @@ pub(crate) mod vue {
     pub mod require_typed_ref;
     pub mod require_v_for_key;
     pub mod require_valid_default_prop;
+    pub mod restricted_component_names;
     pub mod return_in_computed_property;
     pub mod return_in_emits_validator;
     pub mod slot_name_casing;
     pub mod sort_keys;
+    pub mod static_class_names_order;
     pub mod this_in_template;
     pub mod use_v_on_exact;
     pub mod v_bind_style;

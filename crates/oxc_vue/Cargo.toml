@@ -18,12 +18,15 @@ doctest = false
 
 [dependencies]
 cow-utils = { workspace = true }
+lazy-regex = { workspace = true }
 memchr = { workspace = true }
 oxc_allocator = { workspace = true }
 oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
 oxc-htmlish-parser = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
+oxc_syntax = { workspace = true }
 phf = { workspace = true, features = ["macros"] }
 rustc-hash = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

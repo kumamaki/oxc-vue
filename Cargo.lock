@@ -3669,12 +3669,15 @@ name = "oxc_vue"
 version = "0.165.1"
 dependencies = [
  "cow-utils",
+ "lazy-regex",
  "memchr",
  "oxc-htmlish-parser",
  "oxc_allocator 0.165.1",
  "oxc_ast 0.165.1",
+ "oxc_ast_visit 0.165.1",
  "oxc_parser",
  "oxc_span 0.165.1",
+ "oxc_syntax 0.165.1",
  "phf 0.14.0",
  "rustc-hash",
  "serde",

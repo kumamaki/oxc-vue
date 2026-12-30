@@ -50,6 +50,20 @@ pub static MATHML_TAGS: Set<&'static str> = phf_set! {
     "semantics",
 };
 
+/// Deprecated HTML element tag names (mirrors `eslint-plugin-vue`'s `deprecated-html-elements.json`).
+pub static DEPRECATED_HTML_TAGS: Set<&'static str> = phf_set! {
+    "acronym", "applet", "basefont", "bgsound", "big", "blink", "center", "dir", "font", "frame",
+    "frameset", "isindex", "keygen", "listing", "marquee", "menuitem", "multicol", "nextid",
+    "nobr", "noembed", "noframes", "param", "plaintext", "rb", "rtc", "spacer", "strike", "tt",
+    "xmp",
+};
+
+/// Vue 2 & Vue 3 built-in component tag names.
+pub static VUE_BUILTIN_COMPONENTS: Set<&'static str> = phf_set! {
+    "template", "slot", "component", "Component", "transition", "Transition", "transition-group",
+    "TransitionGroup", "keep-alive", "KeepAlive", "teleport", "Teleport", "suspense", "Suspense",
+};
+
 /// Raw-text / RCDATA HTML elements whose contents are not parsed as nested tags.
 pub static RAW_TEXT_TAGS: Set<&'static str> = phf_set! {
     "script", "style", "textarea", "title",
@@ -59,10 +73,21 @@ pub fn is_html_tag(tag: &str) -> bool {
     HTML_TAGS.contains(tag)
 }
 
+pub fn is_deprecated_html_tag(tag: &str) -> bool {
+    DEPRECATED_HTML_TAGS.contains(tag)
+}
+
 pub fn is_void_tag(tag: &str) -> bool {
     VOID_TAGS.contains(tag)
 }
 
 pub fn is_platform_tag(tag: &str) -> bool {
     HTML_TAGS.contains(tag) || SVG_TAGS.contains(tag) || MATHML_TAGS.contains(tag)
+}
+
+pub fn is_reserved_component_tag(tag: &str) -> bool {
+    HTML_TAGS.contains(tag)
+        || DEPRECATED_HTML_TAGS.contains(tag)
+        || SVG_TAGS.contains(tag)
+        || VUE_BUILTIN_COMPONENTS.contains(tag)
 }

@@ -11,6 +11,7 @@ const plugin = require("eslint-plugin-vue");
 
 const rulesDirectory = "crates/oxc_linter/src/rules/vue";
 const tableFile = "crates/oxc_linter/src/generated/vue_template_rules.rs";
+const nativeVueRulesDir = "crates/oxc_vue/src/rules";
 const vizeSources = "../vize/linter/builtin_rules/src";
 // Vize's groups, in the order in which a rule of the same name is preferred.
 const groups = ["vue", "script", "html", "ecosystem"];
@@ -32,8 +33,20 @@ const aliases = {
   "valid-model-definition": "vue/valid-model-definition",
 };
 
-const vizeNames = new Set(
-  readdirSync(vizeSources, { recursive: true })
+const nativeVueNames = new Set(
+  readdirSync(nativeVueRulesDir, { recursive: true })
+    .filter((file) => file.endsWith(".rs"))
+    .flatMap(
+      (file) =>
+        readFileSync(path.join(nativeVueRulesDir, file), "utf8").match(
+          /(?<=RULE_NAME: &str = ")[a-z0-9-]+\/[a-z0-9-]+(?=")/g,
+        ) ?? [],
+    ),
+);
+
+const vizeNames = new Set([
+  ...nativeVueNames,
+  ...readdirSync(vizeSources, { recursive: true })
     .filter((file) => file.endsWith(".rs"))
     .flatMap(
       (file) =>
@@ -41,7 +54,7 @@ const vizeNames = new Set(
           /(?<=name: ")[a-z0-9-]+\/[a-z0-9-]+(?=")/g,
         ) ?? [],
     ),
-);
+]);
 
 const snake = (name) => name.replaceAll("-", "_");
 const pascal = (name) =>

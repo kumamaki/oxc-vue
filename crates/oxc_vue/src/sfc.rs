@@ -6,13 +6,24 @@ use oxc_htmlish_parser::{
     ast::{AttributeKind, Element, ElementKind, NodeId, NodeKind, Root},
 };
 
+use crate::tags::is_platform_tag;
+
 /// A parsed Vue SFC document with direct access to its `oxc-htmlish-parser` AST
 /// (when parseable) plus extracted top-level blocks.
 pub struct SfcDocument<'a> {
     pub source: &'a str,
     pub root: Option<Root<'a>>,
     pub template: Option<TemplateBlock<'a>>,
+    pub scripts: Vec<ScriptBlock<'a>>,
     pub styles: Vec<StyleBlock<'a>>,
+}
+
+/// Top-level `<script>` or `<script setup>` block metadata.
+pub struct ScriptBlock<'a> {
+    pub content_span: Span,
+    pub content: &'a str,
+    pub setup: bool,
+    pub lang: Option<&'a str>,
 }
 
 /// Top-level `<template>` block metadata.
@@ -42,6 +53,7 @@ impl<'a> SfcDocument<'a> {
             && root.vue.sfc
         {
             let mut template = None;
+            let mut scripts = Vec::new();
             let mut styles = Vec::new();
 
             for (id, node) in root.children(NodeId::DOCUMENT) {
@@ -59,6 +71,11 @@ impl<'a> SfcDocument<'a> {
                         template =
                             Some(TemplateBlock { node_id: Some(id), content_span, content, lang });
                     }
+                    "script" => {
+                        let setup = has_plain_attr(element, source, "setup");
+                        let lang = plain_attr_value(element, source, "lang");
+                        scripts.push(ScriptBlock { content_span, content, setup, lang });
+                    }
                     "style" => {
                         styles.push(StyleBlock { content_span, content });
                     }
@@ -66,11 +83,11 @@ impl<'a> SfcDocument<'a> {
                 }
             }
 
-            return Self { source, root: Some(root), template, styles };
+            return Self { source, root: Some(root), template, scripts, styles };
         }
 
         // Fallback block scan for malformed SFCs (e.g. unclosed `<tr>` before `</template>` or `<!-->`).
-        let (mut template, styles) = scan_top_level_blocks_fallback(source);
+        let (mut template, scripts, styles) = scan_top_level_blocks_fallback(source);
 
         // If `oxc-htmlish-parser` only failed because `</template>` closed over an unclosed
         // child element (e.g. `<tr>`), reparsing the prefix up to `</template>` lets the parser
@@ -96,7 +113,7 @@ impl<'a> SfcDocument<'a> {
             }
         }
 
-        Self { source, root, template, styles }
+        Self { source, root, template, scripts, styles }
     }
 }
 
@@ -106,6 +123,34 @@ pub fn has_v_pre(element: &Element<'_>, source: &str) -> bool {
         matches!(&attr.kind, AttributeKind::Vue(dir) if dir.name.slice(source) == "pre")
             || (matches!(attr.kind, AttributeKind::Plain) && attr.name.slice(source) == "v-pre")
     })
+}
+
+/// Whether `element` has an `is`, `:is`, `v-bind:is`, or `v-is` attribute/directive.
+pub fn has_is_attribute(element: &Element<'_>, source: &str) -> bool {
+    element.attributes.iter().any(|attr| match &attr.kind {
+        AttributeKind::Plain => attr.name.slice(source) == "is",
+        AttributeKind::Vue(dir) => {
+            let name = dir.name.slice(source);
+            name == "is"
+                || (matches!(name, "bind" | ":")
+                    && dir
+                        .argument
+                        .is_some_and(|arg| !arg.dynamic && arg.span.slice(source) == "is"))
+        }
+        _ => false,
+    })
+}
+
+/// Whether `element` represents a custom Vue component (non-platform tag or carries `is`/`v-is`).
+pub fn is_custom_component(element: &Element<'_>, source: &str) -> bool {
+    !is_platform_tag(element.key) || has_is_attribute(element, source)
+}
+
+fn has_plain_attr(element: &Element<'_>, source: &str, name: &str) -> bool {
+    element
+        .attributes
+        .iter()
+        .any(|attr| matches!(attr.kind, AttributeKind::Plain) && attr.name.slice(source) == name)
 }
 
 fn block_content_span(element: &Element<'_>, source_len: usize) -> Span {
@@ -134,9 +179,10 @@ fn plain_attr_value<'a>(element: &Element<'_>, source: &'a str, name: &str) -> O
 /// `<template>` block.
 fn scan_top_level_blocks_fallback(
     source: &str,
-) -> (Option<TemplateBlock<'_>>, Vec<StyleBlock<'_>>) {
+) -> (Option<TemplateBlock<'_>>, Vec<ScriptBlock<'_>>, Vec<StyleBlock<'_>>) {
     let bytes = source.as_bytes();
     let mut template = None;
+    let mut scripts = Vec::new();
     let mut styles = Vec::new();
     let mut i = 0;
 
@@ -170,8 +216,20 @@ fn scan_top_level_blocks_fallback(
         if tag.eq_ignore_ascii_case("script") {
             if self_closing {
                 i = body_start;
+            } else if let Some((body_end, after_end)) =
+                find_raw_end_tag(bytes, body_start, b"script")
+            {
+                let attrs = &source[tag_end..open_close];
+                let content_span = Span::new(to_u32(body_start), to_u32(body_end));
+                scripts.push(ScriptBlock {
+                    content_span,
+                    content: &source[body_start..body_end],
+                    setup: attrs.split_whitespace().any(|tok| tok == "setup"),
+                    lang: extract_lang_from_open_tag(attrs),
+                });
+                i = after_end;
             } else {
-                i = find_raw_end_tag(bytes, body_start, b"script").map_or(bytes.len(), |(_, e)| e);
+                i = bytes.len();
             }
             continue;
         }
@@ -219,7 +277,7 @@ fn scan_top_level_blocks_fallback(
         i = body_start;
     }
 
-    (template, styles)
+    (template, scripts, styles)
 }
 
 fn skip_html_comment(bytes: &[u8], start: usize) -> usize {

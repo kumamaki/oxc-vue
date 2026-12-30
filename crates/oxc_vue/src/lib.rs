@@ -7,6 +7,7 @@ pub mod expr;
 pub mod html_entities;
 pub mod html_errors;
 pub mod options;
+pub mod regex_match;
 pub mod rules;
 pub mod sfc;
 pub mod suppressions;
@@ -98,7 +99,7 @@ impl VueLinter {
         let mut findings = Vec::new();
 
         if is_vue && !self.native_rules.is_empty() {
-            rules::run_native_rules(source, &self.native_rules, &mut findings);
+            rules::run_native_sfc_rules(source, &self.native_rules, &mut findings);
         }
 
         if let Some(fallback) = &self.fallback {
@@ -209,6 +210,34 @@ mod tests {
         );
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].rule, "vue/valid-v-bind-sync");
+    }
+
+    #[test]
+    fn no_dollar_el_catches_assignment_destructuring_and_skips_plain_js() {
+        let linter = VueLinter::new(vec!["vue/no-dollar-el".to_string()], &[]);
+        let sfc = r"<script>
+export default {
+  mounted() {
+    ;({ ['$el']: this.root } = this)
+  }
+}
+</script>";
+        let findings = linter.lint(sfc, "App.vue");
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].rule, "vue/no-dollar-el");
+
+        let js = "export default defineComponent({ mounted() { this.$el.focus() } })";
+        assert!(linter.lint(js, "App.js").is_empty());
+    }
+
+    #[test]
+    fn static_class_names_order_sorts_and_emits_quoted_fix() {
+        let linter = VueLinter::new(vec!["vue/static-class-names-order".to_string()], &[]);
+        let sfc = r#"<template><div class="b a" /></template>"#;
+        let findings = linter.lint(sfc, "App.vue");
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].edits.len(), 1);
+        assert_eq!(findings[0].edits[0].text, "\"a b\"");
     }
 
     #[test]
