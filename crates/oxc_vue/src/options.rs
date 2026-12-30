@@ -1,7 +1,10 @@
-//! Translates ESLint positional rule options into Vize's [`ConfigLintRuleOptions`].
+//! Translates ESLint positional rule options into native `oxc_vue` configs
+//! or fallback [`ConfigLintRuleOptions`].
 
 use serde_json::{Map, Value};
 use vize_shared_lib::config::ConfigLintRuleOptions;
+
+use crate::rules;
 
 enum OptionShape {
     /// ESLint `[value]` -> Vize `value`.
@@ -40,7 +43,6 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/no-lone-template"
         | "vue/no-multiple-template-root"
         | "vue/no-mutating-props"
-        | "vue/no-parsing-error"
         | "script/no-potential-component-option-typo"
         | "vue/no-static-inline-styles"
         | "vue/no-undef-directives"
@@ -57,7 +59,6 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
         | "vue/sfc-element-order"
         | "vue/slot-name-casing"
         | "vue/this-in-template"
-        | "vue/v-for-delimiter-style"
         | "vue/v-on-style"
         | "vue/v-slot-style"
         | "vue/valid-v-on"
@@ -90,9 +91,9 @@ fn option_shape(vize_rule: &str) -> Option<OptionShape> {
     }
 }
 
-/// Whether `vize_rule` accepts configuration options through `oxc_vue`.
-pub fn supports_options(vize_rule: &str) -> bool {
-    option_shape(vize_rule).is_some()
+/// Whether `rule` accepts configuration options through `oxc_vue`.
+pub fn supports_options(rule: &str) -> bool {
+    rules::supports_native_options(rule) || option_shape(rule).is_some()
 }
 
 /// Translate one rule's ESLint options array into the JSON value expected under
@@ -167,19 +168,30 @@ fn translate_rule_options(vize_rule: &str, raw: &[Value]) -> Result<Option<Value
     }
 }
 
-/// Validate a single rule's ESLint options against Vize's typed schema.
-pub fn validate_options(vize_rule: &str, raw: &[Value]) -> Result<(), String> {
-    let Some(translated) = translate_rule_options(vize_rule, raw)? else {
+/// Validate a single rule's ESLint options against its typed schema.
+///
+/// # Errors
+///
+/// Returns an error string when the rule does not accept options or the options fail schema validation.
+pub fn validate_options(rule: &str, raw: &[Value]) -> Result<(), String> {
+    if rules::is_native_rule(rule) {
+        return rules::validate_native_options(rule, raw);
+    }
+    let Some(translated) = translate_rule_options(rule, raw)? else {
         return Ok(());
     };
     let mut map = Map::new();
-    map.insert(vize_rule.to_string(), translated);
+    map.insert(rule.to_string(), translated);
     serde_json::from_value::<ConfigLintRuleOptions>(Value::Object(map))
         .map(|_| ())
         .map_err(|error| error.to_string())
 }
 
 /// Build a [`ConfigLintRuleOptions`] for all configured Vize rules.
+///
+/// # Errors
+///
+/// Returns an error string when any rule option fails translation or schema deserialization.
 pub fn build_config_options(
     rule_options: &[(String, Vec<Value>)],
 ) -> Result<ConfigLintRuleOptions, String> {

@@ -8,7 +8,7 @@ license.workspace = true
 publish = false
 repository.workspace = true
 rust-version.workspace = true
-description = "Lints Vue single-file components with Vize"
+description = "Native Vue SFC & template linter for Oxc"
 
 [lints]
 workspace = true
@@ -17,8 +17,18 @@ workspace = true
 doctest = false
 
 [dependencies]
-# A sibling checkout with its own OXC version, so only text and byte offsets cross this boundary.
-# Needs <https://github.com/ubugeeei-prod/vize> at 8bdcb688.
+cow-utils = { workspace = true }
+memchr = { workspace = true }
+oxc_allocator = { workspace = true }
+oxc_ast = { workspace = true }
+oxc-htmlish-parser = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_span = { workspace = true }
+phf = { workspace = true, features = ["macros"] }
+rustc-hash = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
+
+# Temporary strangler fallback while rules migrate into native `oxc_vue` and `oxc_linter`.
 vize_linter = { path = "../../../vize/linter/core" }
 vize_shared_lib = { path = "../../../vize/shared/lib" }

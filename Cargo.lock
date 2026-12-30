@@ -3668,6 +3668,16 @@ dependencies = [
 name = "oxc_vue"
 version = "0.165.1"
 dependencies = [
+ "cow-utils",
+ "memchr",
+ "oxc-htmlish-parser",
+ "oxc_allocator 0.165.1",
+ "oxc_ast 0.165.1",
+ "oxc_parser",
+ "oxc_span 0.165.1",
+ "phf 0.14.0",
+ "rustc-hash",
+ "serde",
  "serde_json",
  "vize_linter",
  "vize_shared_lib",

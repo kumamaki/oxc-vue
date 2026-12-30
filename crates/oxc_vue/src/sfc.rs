@@ -1,0 +1,347 @@
+//! Native Vue Single-File Component block extraction backed by `oxc-htmlish-parser`.
+
+use oxc_allocator::Allocator;
+use oxc_htmlish_parser::{
+    Dialect, Parser, Span,
+    ast::{AttributeKind, Element, ElementKind, NodeId, NodeKind, Root},
+};
+
+/// A parsed Vue SFC document with direct access to its `oxc-htmlish-parser` AST
+/// (when parseable) plus extracted top-level blocks.
+pub struct SfcDocument<'a> {
+    pub source: &'a str,
+    pub root: Option<Root<'a>>,
+    pub template: Option<TemplateBlock<'a>>,
+    pub styles: Vec<StyleBlock<'a>>,
+}
+
+/// Top-level `<template>` block metadata.
+pub struct TemplateBlock<'a> {
+    pub node_id: Option<NodeId>,
+    /// Span of the inner template content (between `>` of `<template>` and `</template>` or EOF).
+    pub content_span: Span,
+    pub content: &'a str,
+    pub lang: Option<&'a str>,
+}
+
+/// Top-level `<style>` block metadata.
+pub struct StyleBlock<'a> {
+    pub content_span: Span,
+    pub content: &'a str,
+}
+
+impl<'a> SfcDocument<'a> {
+    /// Parse a `.vue` SFC using `oxc-htmlish-parser`'s `Dialect::Vue`.
+    ///
+    /// When the template has malformed markup that `oxc-htmlish-parser` stops on,
+    /// `root` is `None` and we fall back to a lightweight top-level block scanner
+    /// (skipping `<script>` / `<style>` bodies and HTML comments) so rules like
+    /// `vue/no-parsing-error` still receive the `<template>` and `<style>` slices.
+    pub fn parse(allocator: &'a Allocator, source: &'a str) -> Self {
+        if let Ok(root) = Parser::new(allocator, source, Dialect::Vue).parse()
+            && root.vue.sfc
+        {
+            let mut template = None;
+            let mut styles = Vec::new();
+
+            for (id, node) in root.children(NodeId::DOCUMENT) {
+                let NodeKind::Element(element) = &node.kind else {
+                    continue;
+                };
+                if element.kind != ElementKind::RootBlock {
+                    continue;
+                }
+                let content_span = block_content_span(element, source.len());
+                let content = content_span.slice(source);
+                match element.key {
+                    "template" if template.is_none() => {
+                        let lang = plain_attr_value(element, source, "lang");
+                        template =
+                            Some(TemplateBlock { node_id: Some(id), content_span, content, lang });
+                    }
+                    "style" => {
+                        styles.push(StyleBlock { content_span, content });
+                    }
+                    _ => {}
+                }
+            }
+
+            return Self { source, root: Some(root), template, styles };
+        }
+
+        // Fallback block scan for malformed SFCs (e.g. unclosed `<tr>` before `</template>` or `<!-->`).
+        let (mut template, styles) = scan_top_level_blocks_fallback(source);
+
+        // If `oxc-htmlish-parser` only failed because `</template>` closed over an unclosed
+        // child element (e.g. `<tr>`), reparsing the prefix up to `</template>` lets the parser
+        // close open tags at EOF while preserving exact SFC byte offsets.
+        let mut root = None;
+        if let Some(tmpl) = &mut template
+            && tmpl.lang.is_none_or(|lang| lang.eq_ignore_ascii_case("html"))
+            && let prefix = &source[..tmpl.content_span.end as usize]
+            && let Ok(partial_root) = Parser::new(allocator, prefix, Dialect::Vue).parse()
+            && partial_root.vue.sfc
+        {
+            let found_id = partial_root.children(NodeId::DOCUMENT).find_map(|(id, node)| {
+                matches!(
+                    &node.kind,
+                    NodeKind::Element(el)
+                        if el.kind == ElementKind::RootBlock && el.key == "template"
+                )
+                .then_some(id)
+            });
+            if let Some(id) = found_id {
+                tmpl.node_id = Some(id);
+                root = Some(partial_root);
+            }
+        }
+
+        Self { source, root, template, styles }
+    }
+}
+
+/// Whether `element` carries a `v-pre` directive (disabling Vue compilation on its subtree).
+pub fn has_v_pre(element: &Element<'_>, source: &str) -> bool {
+    element.attributes.iter().any(|attr| {
+        matches!(&attr.kind, AttributeKind::Vue(dir) if dir.name.slice(source) == "pre")
+            || (matches!(attr.kind, AttributeKind::Plain) && attr.name.slice(source) == "v-pre")
+    })
+}
+
+fn block_content_span(element: &Element<'_>, source_len: usize) -> Span {
+    let start = element.start_tag.end;
+    let end = match element.end_tag {
+        Some(tag) => tag.span.start,
+        None if element.self_closing => start,
+        None => to_u32(source_len),
+    };
+    Span::new(start, end.max(start))
+}
+
+fn plain_attr_value<'a>(element: &Element<'_>, source: &'a str, name: &str) -> Option<&'a str> {
+    element.attributes.iter().find_map(|attr| {
+        if !matches!(attr.kind, AttributeKind::Plain) {
+            return None;
+        }
+        (attr.name.slice(source) == name).then(|| attr.value.map(|val| val.span.slice(source)))?
+    })
+}
+
+/// Top-level SFC block scanner used when `oxc-htmlish-parser` bails on a syntax error.
+///
+/// Properly skips HTML comments, `<script>...</script>`, and `<style>...</style>` so
+/// strings like `<script>const s = "<template><"</script>` are never mistaken for a
+/// `<template>` block.
+fn scan_top_level_blocks_fallback(
+    source: &str,
+) -> (Option<TemplateBlock<'_>>, Vec<StyleBlock<'_>>) {
+    let bytes = source.as_bytes();
+    let mut template = None;
+    let mut styles = Vec::new();
+    let mut i = 0;
+
+    while i < bytes.len() {
+        if bytes[i..].starts_with(b"<!--") {
+            i = skip_html_comment(bytes, i);
+            continue;
+        }
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let tag_start = i + 1;
+        let mut tag_end = tag_start;
+        while tag_end < bytes.len()
+            && (bytes[tag_end].is_ascii_alphanumeric() || bytes[tag_end] == b'-')
+        {
+            tag_end += 1;
+        }
+        let tag = &source[tag_start..tag_end];
+        if tag.is_empty() {
+            i += 1;
+            continue;
+        }
+        let Some(open_close) = find_tag_close(bytes, tag_end) else {
+            break;
+        };
+        let body_start = open_close + 1;
+        let self_closing = open_close > tag_end && bytes[open_close - 1] == b'/';
+
+        if tag.eq_ignore_ascii_case("script") {
+            if self_closing {
+                i = body_start;
+            } else {
+                i = find_raw_end_tag(bytes, body_start, b"script").map_or(bytes.len(), |(_, e)| e);
+            }
+            continue;
+        }
+
+        if tag.eq_ignore_ascii_case("style") {
+            if self_closing {
+                i = body_start;
+            } else if let Some((body_end, after_end)) =
+                find_raw_end_tag(bytes, body_start, b"style")
+            {
+                let content_span = Span::new(to_u32(body_start), to_u32(body_end));
+                styles.push(StyleBlock { content_span, content: &source[body_start..body_end] });
+                i = after_end;
+            } else {
+                i = bytes.len();
+            }
+            continue;
+        }
+
+        if tag.eq_ignore_ascii_case("template") && template.is_none() {
+            if self_closing {
+                let content_span = Span::new(to_u32(body_start), to_u32(body_start));
+                template = Some(TemplateBlock {
+                    node_id: None,
+                    content_span,
+                    content: "",
+                    lang: extract_lang_from_open_tag(&source[tag_end..open_close]),
+                });
+                i = body_start;
+                continue;
+            }
+            let lang = extract_lang_from_open_tag(&source[tag_end..open_close]);
+            let (body_end, after_end) = find_matching_template_end(source, body_start);
+            let content_span = Span::new(to_u32(body_start), to_u32(body_end));
+            template = Some(TemplateBlock {
+                node_id: None,
+                content_span,
+                content: &source[body_start..body_end],
+                lang,
+            });
+            i = after_end;
+            continue;
+        }
+
+        i = body_start;
+    }
+
+    (template, styles)
+}
+
+fn skip_html_comment(bytes: &[u8], start: usize) -> usize {
+    if bytes.get(start + 4) == Some(&b'>') {
+        return start + 5;
+    }
+    if bytes.get(start + 4..start + 6) == Some(b"->") {
+        return start + 6;
+    }
+    let mut i = start + 4;
+    while i < bytes.len() {
+        if bytes[i..].starts_with(b"-->") {
+            return i + 3;
+        }
+        if bytes[i..].starts_with(b"--!>") {
+            return i + 4;
+        }
+        i += 1;
+    }
+    bytes.len()
+}
+
+fn find_tag_close(bytes: &[u8], mut i: usize) -> Option<usize> {
+    let mut quote: Option<u8> = None;
+    while i < bytes.len() {
+        match (quote, bytes[i]) {
+            (None, q @ (b'\'' | b'"')) => quote = Some(q),
+            (Some(q), b) if b == q => quote = None,
+            (None, b'>') => return Some(i),
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+fn find_raw_end_tag(bytes: &[u8], mut i: usize, tag_lower: &[u8]) -> Option<(usize, usize)> {
+    while i + 2 + tag_lower.len() < bytes.len() {
+        if bytes[i] == b'<'
+            && bytes[i + 1] == b'/'
+            && bytes
+                .get(i + 2..i + 2 + tag_lower.len())
+                .is_some_and(|s| s.eq_ignore_ascii_case(tag_lower))
+        {
+            let after_name = i + 2 + tag_lower.len();
+            if let Some(gt_rel) = bytes[after_name..].iter().position(|&b| b == b'>')
+                && bytes[after_name..after_name + gt_rel].iter().all(u8::is_ascii_whitespace)
+            {
+                return Some((i, after_name + gt_rel + 1));
+            }
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Find the closing `</template>` matching a top-level `<template>`, tracking nested
+/// `<template>` elements while respecting malformed comments (`<!-->`, `--!>`).
+/// Returns `(body_end, next_cursor)` — falling back to `(source.len(), source.len())`
+/// when `<template>` is unclosed.
+fn find_matching_template_end(source: &str, body_start: usize) -> (usize, usize) {
+    let bytes = source.as_bytes();
+    let mut depth = 1usize;
+    let mut i = body_start;
+    while i < bytes.len() {
+        if bytes[i..].starts_with(b"<!--") {
+            i = skip_html_comment(bytes, i);
+            continue;
+        }
+        if bytes[i..].starts_with(b"<![CDATA[") {
+            i = bytes[i + 9..]
+                .windows(3)
+                .position(|w| w == b"]]>")
+                .map_or(bytes.len(), |end| i + 9 + end + 3);
+            continue;
+        }
+        if bytes[i] == b'<' {
+            if bytes.get(i + 1) == Some(&b'/')
+                && bytes.get(i + 2..i + 10).is_some_and(|s| s.eq_ignore_ascii_case(b"template"))
+                && bytes.get(i + 10).is_some_and(|&b| b == b'>' || b.is_ascii_whitespace())
+                && let Some(gt_rel) = bytes[i + 10..].iter().position(|&b| b == b'>')
+            {
+                depth -= 1;
+                if depth == 0 {
+                    return (i, i + 10 + gt_rel + 1);
+                }
+                i += 10 + gt_rel + 1;
+                continue;
+            }
+            if bytes.get(i + 1..i + 9).is_some_and(|s| s.eq_ignore_ascii_case(b"template"))
+                && bytes
+                    .get(i + 9)
+                    .is_some_and(|&b| b == b'>' || b.is_ascii_whitespace() || b == b'/')
+                && let Some(close) = find_tag_close(bytes, i + 9)
+            {
+                if bytes[close - 1] != b'/' {
+                    depth += 1;
+                }
+                i = close + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    (source.len(), source.len())
+}
+
+fn extract_lang_from_open_tag(attrs: &str) -> Option<&str> {
+    let idx = attrs.find("lang")?;
+    let rest = attrs[idx + 4..].trim_start();
+    let rest = rest.strip_prefix('=')?.trim_start();
+    if let Some(q) = rest.chars().next().filter(|&c| c == '"' || c == '\'') {
+        let inner = &rest[1..];
+        inner.find(q).map(|end| &inner[..end])
+    } else {
+        let end = rest
+            .find(|c: char| c.is_ascii_whitespace() || c == '/' || c == '>')
+            .unwrap_or(rest.len());
+        Some(&rest[..end])
+    }
+}
+
+fn to_u32(value: usize) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
+}
