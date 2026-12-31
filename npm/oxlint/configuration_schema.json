@@ -1921,7 +1921,6 @@
       "enum": [
         "script-setup",
         "composition",
-        "composition-vue2",
         "options"
       ]
     },
@@ -1956,7 +1955,7 @@
           }
         },
         "registeredComponentsOnly": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
@@ -2681,7 +2680,7 @@
       "type": "object",
       "properties": {
         "allowKeywords": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "allowPattern": {
@@ -11309,13 +11308,10 @@
                   "$ref": "#/definitions/AllowWarnDeny"
                 },
                 {
-                  "$ref": "#/definitions/EqeqeqMode"
-                },
-                {
-                  "$ref": "#/definitions/EqeqeqOptions2"
+                  "$ref": "#/definitions/EqeqeqConfig"
                 }
               ],
-              "maxItems": 3,
+              "maxItems": 2,
               "minItems": 2
             }
           ]
@@ -11678,9 +11674,6 @@
         "vue/no-content-outside-block": {
           "$ref": "#/definitions/RuleNoConfig"
         },
-        "vue/no-custom-modifiers-on-v-model": {
-          "$ref": "#/definitions/RuleNoConfig"
-        },
         "vue/no-define-model-default": {
           "$ref": "#/definitions/RuleNoConfig"
         },
@@ -12031,26 +12024,6 @@
         "vue/no-multiple-slot-args": {
           "$ref": "#/definitions/RuleNoConfig"
         },
-        "vue/no-multiple-template-root": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleNoConfig"
-            },
-            {
-              "type": "array",
-              "items": [
-                {
-                  "$ref": "#/definitions/AllowWarnDeny"
-                },
-                {
-                  "$ref": "#/definitions/NoMultipleTemplateRootConfig"
-                }
-              ],
-              "maxItems": 2,
-              "minItems": 2
-            }
-          ]
-        },
         "vue/no-mutating-props": {
           "anyOf": [
             {
@@ -12089,7 +12062,7 @@
                   "$ref": "#/definitions/AllowWarnDeny"
                 },
                 {
-                  "$ref": "#/definitions/NoParsingErrorConfig"
+                  "$ref": "#/definitions/NoParsingErrorOptions"
                 }
               ],
               "maxItems": 2,
@@ -12187,24 +12160,7 @@
           ]
         },
         "vue/no-reserved-props": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleNoConfig"
-            },
-            {
-              "type": "array",
-              "items": [
-                {
-                  "$ref": "#/definitions/AllowWarnDeny"
-                },
-                {
-                  "$ref": "#/definitions/NoReservedProps"
-                }
-              ],
-              "maxItems": 2,
-              "minItems": 2
-            }
-          ]
+          "$ref": "#/definitions/RuleNoConfig"
         },
         "vue/no-restricted-block": {
           "anyOf": [
@@ -12750,9 +12706,6 @@
             }
           ]
         },
-        "vue/no-v-for-template-key": {
-          "$ref": "#/definitions/RuleNoConfig"
-        },
         "vue/no-v-for-template-key-on-child": {
           "$ref": "#/definitions/RuleNoConfig"
         },
@@ -12775,9 +12728,6 @@
               "minItems": 2
             }
           ]
-        },
-        "vue/no-v-model-argument": {
-          "$ref": "#/definitions/RuleNoConfig"
         },
         "vue/no-v-text": {
           "$ref": "#/definitions/RuleNoConfig"
@@ -13207,7 +13157,7 @@
                   "$ref": "#/definitions/AllowWarnDeny"
                 },
                 {
-                  "$ref": "#/definitions/AlwaysNever2"
+                  "$ref": "#/definitions/NeverAlways"
                 }
               ],
               "maxItems": 2,
@@ -13362,9 +13312,6 @@
         "vue/valid-define-props": {
           "$ref": "#/definitions/RuleNoConfig"
         },
-        "vue/valid-model-definition": {
-          "$ref": "#/definitions/RuleNoConfig"
-        },
         "vue/valid-next-tick": {
           "$ref": "#/definitions/RuleNoConfig"
         },
@@ -13372,9 +13319,6 @@
           "$ref": "#/definitions/RuleNoConfig"
         },
         "vue/valid-v-bind": {
-          "$ref": "#/definitions/RuleNoConfig"
-        },
-        "vue/valid-v-bind-sync": {
           "$ref": "#/definitions/RuleNoConfig"
         },
         "vue/valid-v-cloak": {
@@ -13638,25 +13582,30 @@
       "maxItems": 2,
       "minItems": 2
     },
-    "EqeqeqConfig": {
-      "type": "array",
-      "items": [
-        {
-          "$ref": "#/definitions/EqeqeqMode"
-        },
-        {
-          "$ref": "#/definitions/EqeqeqOptions2"
-        }
-      ],
-      "maxItems": 2,
-      "minItems": 2
-    },
-    "EqeqeqMode": {
+    "EqeqeqAlways": {
       "type": "string",
       "enum": [
-        "always",
-        "smart",
-        "allow-null"
+        "always"
+      ]
+    },
+    "EqeqeqConfig": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": [
+            {
+              "$ref": "#/definitions/EqeqeqAlways"
+            },
+            {
+              "$ref": "#/definitions/EqeqeqOptions2"
+            }
+          ],
+          "maxItems": 2,
+          "minItems": 2
+        },
+        {
+          "$ref": "#/definitions/EqeqeqSmart"
+        }
       ]
     },
     "EqeqeqOptions": {
@@ -13682,6 +13631,12 @@
         }
       },
       "additionalProperties": false
+    },
+    "EqeqeqSmart": {
+      "type": "string",
+      "enum": [
+        "smart"
+      ]
     },
     "ErrorClassName": {
       "anyOf": [
@@ -14558,15 +14513,15 @@
       "type": "object",
       "properties": {
         "button": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "reset": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "submit": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
@@ -16272,12 +16227,14 @@
     },
     "MaxTemplateDepthConfig": {
       "type": "object",
+      "required": [
+        "maxDepth"
+      ],
       "properties": {
         "maxDepth": {
-          "default": 0,
           "type": "integer",
           "format": "uint32",
-          "minimum": 0.0
+          "minimum": 1.0
         }
       },
       "additionalProperties": false
@@ -16601,6 +16558,13 @@
             "type": "string"
           }
         }
+      ]
+    },
+    "NeverAlways": {
+      "type": "string",
+      "enum": [
+        "always",
+        "never"
       ]
     },
     "NewCapConfig": {
@@ -17393,11 +17357,11 @@
       "type": "object",
       "properties": {
         "allowCoexistClass": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "allowCoexistStyle": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
@@ -17818,7 +17782,7 @@
           }
         },
         "boolean": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "disallowTemplateShorthand": {
@@ -17826,11 +17790,11 @@
           "type": "boolean"
         },
         "number": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "string": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
@@ -18103,7 +18067,7 @@
           "type": "boolean"
         },
         "skipStrings": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "skipTemplates": {
@@ -18422,16 +18386,6 @@
       },
       "additionalProperties": false
     },
-    "NoMultipleTemplateRootConfig": {
-      "type": "object",
-      "properties": {
-        "disallowComments": {
-          "default": false,
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": false
-    },
     "NoMutatingPropsConfig": {
       "type": "object",
       "properties": {
@@ -18641,91 +18595,92 @@
       },
       "additionalProperties": false
     },
-    "NoParsingErrorConfig": {
+    "NoParsingErrorOptions": {
+      "description": "Configuration for `vue/no-parsing-error` matching `eslint-plugin-vue`'s 36 flags.",
       "type": "object",
       "properties": {
         "abrupt-closing-of-empty-comment": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "absence-of-digits-in-numeric-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "cdata-in-html-content": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "character-reference-outside-unicode-range": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "control-character-in-input-stream": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "control-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "duplicate-attribute": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "end-tag-with-attributes": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "end-tag-with-trailing-solidus": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "eof-before-tag-name": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "eof-in-cdata": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "eof-in-comment": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "eof-in-tag": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "incorrectly-closed-comment": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "incorrectly-opened-comment": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "invalid-first-character-of-tag-name": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "missing-attribute-value": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "missing-end-tag-name": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "missing-semicolon-after-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "missing-whitespace-between-attributes": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "nested-comment": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "non-void-html-element-start-tag-with-trailing-solidus": {
@@ -18733,63 +18688,64 @@
           "type": "boolean"
         },
         "noncharacter-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "noncharacter-in-input-stream": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "null-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "surrogate-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "surrogate-in-input-stream": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unexpected-character-in-attribute-name": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unexpected-character-in-unquoted-attribute-value": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unexpected-equals-sign-before-attribute-name": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unexpected-null-character": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unexpected-question-mark-instead-of-tag-name": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unexpected-solidus-in-tag": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "unknown-named-character-reference": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "x-invalid-end-tag": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "x-invalid-namespace": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "markdownDescription": "Configuration for `vue/no-parsing-error` matching `eslint-plugin-vue`'s 36 flags."
     },
     "NoPlusplus": {
       "type": "object",
@@ -18977,23 +18933,6 @@
             "type": "string"
           },
           "markdownDescription": "Extra reserved key names to disallow, on top of the built-in list."
-        }
-      },
-      "additionalProperties": false
-    },
-    "NoReservedProps": {
-      "$ref": "#/definitions/NoReservedPropsConfig"
-    },
-    "NoReservedPropsConfig": {
-      "type": "object",
-      "properties": {
-        "vueVersion": {
-          "description": "Vue major version whose reserved attribute set is applied. Vue 2 reserves\nmore names (`is`, `slot`, `class`, `style`, ...) than Vue 3.",
-          "default": 3,
-          "type": "integer",
-          "format": "uint8",
-          "minimum": 0.0,
-          "markdownDescription": "Vue major version whose reserved attribute set is applied. Vue 2 reserves\nmore names (`is`, `slot`, `class`, `style`, ...) than Vue 3."
         }
       },
       "additionalProperties": false
@@ -19879,7 +19818,7 @@
       "type": "object",
       "properties": {
         "ignoreWhenBindingPresent": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
@@ -20453,6 +20392,16 @@
             "ignore"
           ],
           "markdownDescription": "Ignore null comparisons, allow either `== null`/`!= null` or `=== null`/`!== null`."
+        }
+      ]
+    },
+    "NullableString": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
         }
       ]
     },
@@ -22374,7 +22323,7 @@
           "type": "boolean"
         },
         "unnecessary": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         }
       },
@@ -23313,7 +23262,7 @@
           "type": "string"
         },
         {
-          "type": "boolean"
+          "$ref": "#/definitions/TrueOnly"
         }
       ]
     },
@@ -23376,7 +23325,7 @@
     "RestrictedVBindItem": {
       "anyOf": [
         {
-          "type": "string"
+          "$ref": "#/definitions/NullableString"
         },
         {
           "$ref": "#/definitions/RestrictedVBindObject"
@@ -23385,9 +23334,12 @@
     },
     "RestrictedVBindObject": {
       "type": "object",
+      "required": [
+        "argument"
+      ],
       "properties": {
         "argument": {
-          "type": "string"
+          "$ref": "#/definitions/NullableString"
         },
         "element": {
           "type": "string"
@@ -23407,7 +23359,7 @@
     "RestrictedVOnItem": {
       "anyOf": [
         {
-          "type": "string"
+          "$ref": "#/definitions/NullableString"
         },
         {
           "$ref": "#/definitions/RestrictedVOnObject"
@@ -23416,9 +23368,12 @@
     },
     "RestrictedVOnObject": {
       "type": "object",
+      "required": [
+        "argument"
+      ],
       "properties": {
         "argument": {
-          "type": "string"
+          "$ref": "#/definitions/NullableString"
         },
         "element": {
           "type": "string"
@@ -23502,6 +23457,14 @@
           "maxItems": 1,
           "minItems": 1
         }
+      ]
+    },
+    "SameNameShorthandMode": {
+      "type": "string",
+      "enum": [
+        "always",
+        "never",
+        "ignore"
       ]
     },
     "SelfClosingComp": {
@@ -23691,7 +23654,7 @@
           "type": "boolean"
         },
         "caseSensitive": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "ignoreChildrenOf": {
@@ -23709,7 +23672,7 @@
           }
         },
         "minKeys": {
-          "default": 0,
+          "default": 2,
           "type": "integer",
           "format": "uint32",
           "minimum": 0.0
@@ -24066,6 +24029,9 @@
         true
       ]
     },
+    "TrueOnly": {
+      "const": true
+    },
     "TypeOrValueSpecifier": {
       "description": "Type or value specifier for matching specific declarations\n\nSupports four types of specifiers:\n\n1. **String specifier** (deprecated): Universal match by name\n```json\n\"Promise\"\n```\n\n2. **File specifier**: Match types/values declared in local files\n```json\n{ \"from\": \"file\", \"name\": \"MyType\" }\n{ \"from\": \"file\", \"name\": [\"Type1\", \"Type2\"] }\n{ \"from\": \"file\", \"name\": \"MyType\", \"path\": \"./types.ts\" }\n```\n\n3. **Lib specifier**: Match TypeScript built-in lib types\n```json\n{ \"from\": \"lib\", \"name\": \"Promise\" }\n{ \"from\": \"lib\", \"name\": [\"Promise\", \"PromiseLike\"] }\n```\n\n4. **Package specifier**: Match types/values from npm packages\n```json\n{ \"from\": \"package\", \"name\": \"Observable\", \"package\": \"rxjs\" }\n{ \"from\": \"package\", \"name\": [\"Observable\", \"Subject\"], \"package\": \"rxjs\" }\n```",
       "anyOf": [
@@ -24192,14 +24158,7 @@
     "UnsupportedVueFeature": {
       "type": "string",
       "enum": [
-        "slot-scope-attribute",
-        "dynamic-directive-arguments",
-        "v-slot",
-        "script-setup",
         "style-css-vars-injection",
-        "v-model-argument",
-        "v-model-custom-modifiers",
-        "v-is",
         "is-attribute-with-vue-prefix",
         "v-memo",
         "v-bind-prop-modifier-shorthand",
@@ -24266,7 +24225,7 @@
       "type": "object",
       "properties": {
         "sameNameShorthand": {
-          "$ref": "#/definitions/AlwaysNeverIgnore"
+          "$ref": "#/definitions/SameNameShorthandMode"
         }
       },
       "additionalProperties": false
@@ -24328,11 +24287,22 @@
       "maxItems": 2,
       "minItems": 2
     },
-    "VOnHandlerStyleFirst": {
+    "VOnHandlerStyleInlineFunctionOnly": {
       "type": "string",
       "enum": [
-        "method",
+        "inline-function"
+      ]
+    },
+    "VOnHandlerStyleInlineOnly": {
+      "type": "string",
+      "enum": [
         "inline"
+      ]
+    },
+    "VOnHandlerStyleMethodOnly": {
+      "type": "string",
+      "enum": [
+        "method"
       ]
     },
     "VOnHandlerStyleOptions": {
@@ -24354,10 +24324,23 @@
           "type": "array",
           "items": [
             {
-              "$ref": "#/definitions/VOnHandlerStyleFirst"
+              "$ref": "#/definitions/VOnHandlerStyleMethodOnly"
             },
             {
               "$ref": "#/definitions/VOnHandlerStyleSingle"
+            }
+          ],
+          "maxItems": 2,
+          "minItems": 2
+        },
+        {
+          "type": "array",
+          "items": [
+            {
+              "$ref": "#/definitions/VOnHandlerStyleInlineOnly"
+            },
+            {
+              "$ref": "#/definitions/VOnHandlerStyleInlineFunctionOnly"
             }
           ],
           "maxItems": 2,

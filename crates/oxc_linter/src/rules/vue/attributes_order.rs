@@ -15,7 +15,7 @@ declare_oxc_lint!(
     AttributesOrder,
     vue,
     style,
-    fix,
+    conditional_fix,
     config = oxc_vue::config_schemas::AttributesOrderConfig,
     version = "next",
     short_description = "Enforce order of attributes.",

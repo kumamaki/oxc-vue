@@ -1,6 +1,3 @@
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
-
 use oxc_ast::{
     AstKind, StaticPropertyName,
     ast::{
@@ -15,17 +12,15 @@ use crate::{
     AstNode,
     context::LintContext,
     frameworks::FrameworkOptions,
-    rule::{DefaultRuleConfig, Rule},
+    rule::Rule,
     utils::{
         for_each_define_props_type_signature, is_vue_component_options_object,
         vue_casing::kebab_case,
     },
 };
 
-/// Reserved attribute names that cannot be used as prop names, by Vue version.
-const RESERVED_VUE3: &[&str] = &["key", "ref"];
-const RESERVED_VUE2: &[&str] =
-    &["key", "ref", "is", "slot", "slot-scope", "slotScope", "class", "style"];
+/// Reserved attribute names in Vue 3 that cannot be used as prop names.
+const RESERVED_PROPS: &[&str] = &["key", "ref"];
 
 fn no_reserved_props_diagnostic(prop_name: &str, span: Span) -> OxcDiagnostic {
     OxcDiagnostic::warn(format!(
@@ -34,36 +29,20 @@ fn no_reserved_props_diagnostic(prop_name: &str, span: Span) -> OxcDiagnostic {
     .with_label(span)
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
-struct NoReservedPropsConfig {
-    /// Vue major version whose reserved attribute set is applied. Vue 2 reserves
-    /// more names (`is`, `slot`, `class`, `style`, ...) than Vue 3.
-    #[serde(deserialize_with = "deserialize_vue_version")]
-    vue_version: u8,
-}
-
-impl Default for NoReservedPropsConfig {
-    fn default() -> Self {
-        Self { vue_version: 3 }
-    }
-}
-
-#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema)]
-pub struct NoReservedProps(Box<NoReservedPropsConfig>);
+#[derive(Debug, Default, Clone)]
+pub struct NoReservedProps;
 
 declare_oxc_lint!(
     /// ### What it does
     ///
-    /// Disallow reserved attribute names (e.g. `key`, `ref`) from being used as
-    /// prop names.
+    /// Disallow reserved attribute names (`key`, `ref`) from being used as prop
+    /// names.
     ///
     /// ### Why is this bad?
     ///
-    /// Vue treats a number of attributes specially (`key` and `ref` in Vue 3;
-    /// additionally `is`, `slot`, `slot-scope`, `class` and `style` in Vue 2).
-    /// Declaring a prop with one of these names collides with the framework's
-    /// own handling and breaks the component.
+    /// Vue 3 reserves `key` and `ref` for internal component handling. Declaring
+    /// a prop with one of these names collides with the framework's own handling
+    /// and breaks the component.
     ///
     /// ### Examples
     ///
@@ -93,20 +72,15 @@ declare_oxc_lint!(
     vue,
     correctness,
     recommended,
-    config = NoReservedProps,
     version = "1.69.0",
     short_description =
-        "Disallow reserved attribute names (e.g. `key`, `ref`) from being used as prop names.",
+        "Disallow reserved attribute names (`key`, `ref`) from being used as prop names.",
 );
 
 impl Rule for NoReservedProps {
-    fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::error::Error> {
-        DefaultRuleConfig::<Self>::from_value(value).map(DefaultRuleConfig::into_inner)
-    }
-
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         match node.kind() {
-            AstKind::CallExpression(call) => self.check_define_props(call, ctx),
+            AstKind::CallExpression(call) => Self::check_define_props(call, ctx),
             AstKind::ObjectProperty(prop) => {
                 if !prop.key.is_specific_static_name("props") {
                     return;
@@ -116,8 +90,8 @@ impl Rule for NoReservedProps {
                     return;
                 }
                 match prop.value.get_inner_expression() {
-                    Expression::ArrayExpression(arr) => self.check_array_props(arr, ctx),
-                    Expression::ObjectExpression(obj) => self.check_object_props(obj, ctx),
+                    Expression::ArrayExpression(arr) => Self::check_array_props(arr, ctx),
+                    Expression::ObjectExpression(obj) => Self::check_object_props(obj, ctx),
                     _ => {}
                 }
             }
@@ -131,19 +105,18 @@ impl Rule for NoReservedProps {
 }
 
 impl NoReservedProps {
-    fn is_reserved(&self, name: &str) -> bool {
-        let reserved = if self.0.vue_version == 2 { RESERVED_VUE2 } else { RESERVED_VUE3 };
-        reserved.contains(&name)
+    fn is_reserved(name: &str) -> bool {
+        RESERVED_PROPS.contains(&name)
     }
 
-    fn report(&self, name: &str, span: Span, ctx: &LintContext) {
-        if self.is_reserved(name) {
+    fn report(name: &str, span: Span, ctx: &LintContext) {
+        if Self::is_reserved(name) {
             ctx.diagnostic(no_reserved_props_diagnostic(&kebab_case(name), span));
         }
     }
 
     /// `props: ['ref', `key`]` — array declaration.
-    fn check_array_props<'a>(&self, arr: &ArrayExpression<'a>, ctx: &LintContext<'a>) {
+    fn check_array_props<'a>(arr: &ArrayExpression<'a>, ctx: &LintContext<'a>) {
         for elem in &arr.elements {
             let Some(expr) = elem.as_expression() else { continue };
             let (name, span): (Option<&str>, Span) = match expr.get_inner_expression() {
@@ -157,12 +130,12 @@ impl NoReservedProps {
             let Some(name) = name else {
                 continue;
             };
-            self.report(name, span, ctx);
+            Self::report(name, span, ctx);
         }
     }
 
     /// `props: { ref: String }` — object declaration.
-    fn check_object_props<'a>(&self, obj: &ObjectExpression<'a>, ctx: &LintContext<'a>) {
+    fn check_object_props<'a>(obj: &ObjectExpression<'a>, ctx: &LintContext<'a>) {
         for prop_kind in &obj.properties {
             let Some(name) = prop_kind
                 .key()
@@ -172,12 +145,12 @@ impl NoReservedProps {
                 continue;
             };
             let span = prop_kind.key().map_or_else(|| prop_kind.span(), oxc_span::GetSpan::span);
-            self.report(&name, span, ctx);
+            Self::report(&name, span, ctx);
         }
     }
 
     /// `<script setup>` `defineProps(...)` — counterpart of upstream `onDefinePropsEnter`.
-    fn check_define_props<'a>(&self, call: &CallExpression<'a>, ctx: &LintContext<'a>) {
+    fn check_define_props<'a>(call: &CallExpression<'a>, ctx: &LintContext<'a>) {
         if ctx.frameworks_options() != FrameworkOptions::VueSetup {
             return;
         }
@@ -188,8 +161,8 @@ impl NoReservedProps {
         // Runtime declaration: `defineProps([...])` / `defineProps({...})`.
         if let Some(arg) = call.arguments.first().and_then(|arg| arg.as_expression()) {
             match arg.get_inner_expression() {
-                Expression::ArrayExpression(arr) => self.check_array_props(arr, ctx),
-                Expression::ObjectExpression(obj) => self.check_object_props(obj, ctx),
+                Expression::ArrayExpression(arr) => Self::check_array_props(arr, ctx),
+                Expression::ObjectExpression(obj) => Self::check_object_props(obj, ctx),
                 _ => {}
             }
             return;
@@ -200,12 +173,12 @@ impl NoReservedProps {
             && let Some(first) = type_args.params.first()
         {
             for_each_define_props_type_signature(first, ctx, &mut |sig| {
-                self.check_signature(sig, ctx);
+                Self::check_signature(sig, ctx);
             });
         }
     }
 
-    fn check_signature<'a>(&self, sig: &TSSignature<'a>, ctx: &LintContext<'a>) {
+    fn check_signature<'a>(sig: &TSSignature<'a>, ctx: &LintContext<'a>) {
         let key = match sig {
             TSSignature::TSPropertySignature(prop) => &prop.key,
             TSSignature::TSMethodSignature(method) => &method.key,
@@ -214,19 +187,7 @@ impl NoReservedProps {
         let Some(name) = key.static_name().and_then(StaticPropertyName::into_cow_str) else {
             return;
         };
-        self.report(&name, key.span(), ctx);
-    }
-}
-
-fn deserialize_vue_version<'de, D>(deserializer: D) -> Result<u8, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    let version = u8::deserialize(deserializer)?;
-    if matches!(version, 2 | 3) {
-        Ok(version)
-    } else {
-        Err(serde::de::Error::custom("vueVersion must be either 2 or 3"))
+        Self::report(&name, key.span(), ctx);
     }
 }
 
@@ -352,24 +313,6 @@ fn test() {
             "
             <script>
             export default {
-              props: {
-                ref: String,
-                key: String,
-                is: String,
-                slot: String,
-                \"slot-scope\": String,
-              }
-            }
-            </script>
-            ",
-            Some(serde_json::json!([{ "vueVersion": 3 }])),
-            None,
-            Some(PathBuf::from("test.vue")),
-        ),
-        (
-            "
-            <script>
-            export default {
               props: [
                 'ref',
                 'key',
@@ -433,58 +376,6 @@ fn test() {
             </script>
             ",
             None,
-            None,
-            Some(PathBuf::from("test.vue")),
-        ),
-        (
-            "
-            <script>
-            export default {
-              props: {
-                ref: String,
-                key: String,
-                is: String,
-                slot: String,
-                \"slot-scope\": String,
-              }
-            }
-            </script>
-            ",
-            Some(serde_json::json!([{ "vueVersion": 2 }])),
-            None,
-            Some(PathBuf::from("test.vue")),
-        ),
-        (
-            "
-            <script>
-            export default {
-              props: [
-                'ref',
-                'key',
-                'is',
-                'slot',
-                \"slot-scope\",
-              ]
-            }
-            </script>
-            ",
-            Some(serde_json::json!([{ "vueVersion": 2 }])),
-            None,
-            Some(PathBuf::from("test.vue")),
-        ),
-        (
-            "
-            <script>
-            export default {
-              props: [
-                \"slotScope\",
-                'class',
-                `style`
-              ]
-            }
-            </script>
-            ",
-            Some(serde_json::json!([{ "vueVersion": 2 }])),
             None,
             Some(PathBuf::from("test.vue")),
         ),

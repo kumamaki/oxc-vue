@@ -1,16 +1,24 @@
 //! Native Vue Single-File Component block extraction backed by `oxc-htmlish-parser`.
 
+use std::cell::OnceCell;
+
 use oxc_allocator::Allocator;
+use oxc_ast::ast::Program;
 use oxc_htmlish_parser::{
     Dialect, Parser, Span,
-    ast::{Attribute, AttributeKind, Element, ElementKind, Namespace, NodeId, NodeKind, Root},
+    ast::{
+        Attribute, AttributeKind, AttributeValue, Element, ElementKind, Namespace, NodeId,
+        NodeKind, Quote, Root, VueArgument,
+    },
 };
+use oxc_parser::Source;
 
 use crate::tags::{HTML_TAGS, MATHML_TAGS, SVG_TAGS};
 
 /// A parsed Vue SFC document with direct access to its `oxc-htmlish-parser` AST
 /// (when parseable) plus extracted top-level blocks.
 pub struct SfcDocument<'a> {
+    pub allocator: &'a Allocator,
     pub source: &'a str,
     pub root: Option<Root<'a>>,
     pub template: Option<TemplateBlock<'a>>,
@@ -30,6 +38,7 @@ pub struct ScriptBlock<'a> {
     pub content: &'a str,
     pub setup: bool,
     pub lang: Option<&'a str>,
+    parsed: OnceCell<Option<Program<'a>>>,
 }
 
 /// Top-level `<template>` block metadata.
@@ -87,6 +96,7 @@ impl<'a> SfcDocument<'a> {
                             content,
                             setup,
                             lang,
+                            parsed: OnceCell::new(),
                         });
                     }
                     "style" => {
@@ -97,6 +107,7 @@ impl<'a> SfcDocument<'a> {
             }
 
             return Self {
+                allocator,
                 source,
                 root: Some(root),
                 template,
@@ -151,7 +162,223 @@ impl<'a> SfcDocument<'a> {
             }
         }
 
-        Self { source, root, template, scripts, styles, has_invalid_eof, recovery_cut_offset }
+        Self {
+            allocator,
+            source,
+            root,
+            template,
+            scripts,
+            styles,
+            has_invalid_eof,
+            recovery_cut_offset,
+        }
+    }
+
+    /// Lazily parse `script` at most once into this SFC's shared bump allocator.
+    /// Returns `None` when `script.content` fails to parse cleanly.
+    pub fn parse_script<'s>(&self, script: &'s ScriptBlock<'a>) -> Option<&'s Program<'a>> {
+        script
+            .parsed
+            .get_or_init(|| {
+                let parsed = Source::from_str(
+                    script.content,
+                    crate::expr::script_source_type(script.lang),
+                    self.allocator,
+                )
+                .parse();
+                parsed.diagnostics.is_empty().then_some(parsed.program)
+            })
+            .as_ref()
+    }
+}
+
+/// Extract the inner expression span and slice from a dynamic directive argument (`[expr]`),
+/// safely stopping at the matching `]` so trailing modifiers or non-ASCII text cannot panic.
+pub fn dynamic_argument_inner(arg: VueArgument, source: &str) -> Option<(Span, &str)> {
+    if !arg.dynamic {
+        return None;
+    }
+    let raw = arg.span.slice(source);
+    let rest = raw.strip_prefix('[')?;
+    let mut depth = 1usize;
+    let mut quote: Option<u8> = None;
+    let bytes = rest.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if let Some(q) = quote {
+            if b == b'\\' {
+                i += 2;
+                continue;
+            }
+            if b == q {
+                quote = None;
+            }
+            i += 1;
+            continue;
+        }
+        match b {
+            b'\'' | b'"' | b'`' => quote = Some(b),
+            b'[' => depth += 1,
+            b']' => {
+                depth -= 1;
+                if depth == 0 {
+                    let start = arg.span.start + 1;
+                    let end = start + to_u32(i);
+                    return Some((Span::new(start, end), &rest[..i]));
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Return the span of an attribute value including its surrounding quotes (when quoted).
+pub fn quoted_value_span(val: AttributeValue) -> Span {
+    let q = u32::from(!matches!(val.quote, Quote::None));
+    Span::new(val.span.start.saturating_sub(q), val.span.end + q)
+}
+
+/// Extract all `v-bind(...)` expression spans inside a `<style>` block, skipping CSS comments
+/// and quoted strings while balancing nested parentheses.
+///
+/// Each item is `(outer_v_bind_span, inner_expr_span, raw_inner_str)` with absolute SFC offsets.
+pub fn iter_style_v_bind_expressions<'a>(style: &StyleBlock<'a>) -> Vec<(Span, Span, &'a str)> {
+    let content = style.content;
+    let base = style.content_span.start;
+    let bytes = content.as_bytes();
+    let mut results = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'/' && bytes.get(i + 1) == Some(&b'*') {
+            if let Some(end) = content[i + 2..].find("*/") {
+                i += 2 + end + 2;
+                continue;
+            }
+            break;
+        }
+        if matches!(bytes[i], b'\'' | b'"') {
+            let q = bytes[i];
+            i += 1;
+            while i < bytes.len() {
+                if bytes[i] == b'\\' {
+                    i += 2;
+                    continue;
+                }
+                if bytes[i] == q {
+                    i += 1;
+                    break;
+                }
+                i += 1;
+            }
+            continue;
+        }
+        if bytes[i..].starts_with(b"v-bind(") {
+            let prev_ident = i > 0
+                && (bytes[i - 1].is_ascii_alphanumeric()
+                    || bytes[i - 1] == b'-'
+                    || bytes[i - 1] == b'_');
+            if !prev_ident {
+                let expr_start = i + "v-bind(".len();
+                let mut depth = 1usize;
+                let mut quote: Option<u8> = None;
+                let mut j = expr_start;
+                while j < bytes.len() && depth > 0 {
+                    let b = bytes[j];
+                    if let Some(q) = quote {
+                        if b == b'\\' {
+                            j += 2;
+                            continue;
+                        }
+                        if b == q {
+                            quote = None;
+                        }
+                        j += 1;
+                        continue;
+                    }
+                    match b {
+                        b'\'' | b'"' => quote = Some(b),
+                        b'(' => depth += 1,
+                        b')' => depth -= 1,
+                        _ => {}
+                    }
+                    if depth > 0 {
+                        j += 1;
+                    }
+                }
+                if depth == 0 {
+                    let outer = Span::new(base + to_u32(i), base + to_u32(j + 1));
+                    let inner = Span::new(base + to_u32(expr_start), base + to_u32(j));
+                    results.push((outer, inner, &content[expr_start..j]));
+                    i = j + 1;
+                    continue;
+                }
+            }
+        }
+        i += 1;
+    }
+    results
+}
+
+/// Collect `(comment_span, body_span)` for every HTML `<!-- ... -->` comment in an SFC,
+/// excluding `<script>` / `<style>` bodies and quoted attribute values.
+pub fn html_comment_spans(doc: &SfcDocument<'_>) -> Vec<(Span, Span)> {
+    let mut out = Vec::new();
+    if let Some(root) = &doc.root {
+        collect_ast_comments(root, NodeId::DOCUMENT, doc.source, &mut out);
+        return out;
+    }
+    // Fallback when `oxc-htmlish-parser` failed: scan only outside `<script>` and `<style>` blocks.
+    let bytes = doc.source.as_bytes();
+    let mut i = 0;
+    while i + 7 <= bytes.len() {
+        let in_raw_block = doc
+            .scripts
+            .iter()
+            .any(|s| i >= s.content_span.start as usize && i < s.content_span.end as usize)
+            || doc
+                .styles
+                .iter()
+                .any(|s| i >= s.content_span.start as usize && i < s.content_span.end as usize);
+        if in_raw_block {
+            i += 1;
+            continue;
+        }
+        if bytes[i..].starts_with(b"<!--")
+            && let Some(end_rel) = bytes[i + 4..].windows(3).position(|w| w == b"-->")
+        {
+            let comment_span = Span::new(to_u32(i), to_u32(i + 4 + end_rel + 3));
+            let body_span = Span::new(to_u32(i + 4), to_u32(i + 4 + end_rel));
+            out.push((comment_span, body_span));
+            i = comment_span.end as usize;
+            continue;
+        }
+        i += 1;
+    }
+    out
+}
+
+fn collect_ast_comments(root: &Root<'_>, parent: NodeId, source: &str, out: &mut Vec<(Span, Span)>) {
+    for (id, node) in root.children(parent) {
+        match &node.kind {
+            NodeKind::Comment(_) => {
+                let raw = node.span.slice(source);
+                if raw.starts_with("<!--") && raw.ends_with("-->") && raw.len() >= 7 {
+                    let body = Span::new(node.span.start + 4, node.span.end - 3);
+                    out.push((node.span, body));
+                }
+            }
+            NodeKind::Element(el) => {
+                // Skip raw `<script>` and `<style>` bodies.
+                if el.kind == ElementKind::RootBlock && matches!(el.key, "script" | "style") {
+                    continue;
+                }
+                collect_ast_comments(root, id, source, out);
+            }
+            _ => {}
+        }
     }
 }
 
@@ -394,8 +621,9 @@ fn scan_top_level_blocks_fallback(
                     block_span: Span::new(to_u32(i), to_u32(after_end)),
                     content_span,
                     content: &source[body_start..body_end],
-                    setup: attrs.split_whitespace().any(|tok| tok == "setup"),
+                    setup: has_attr_in_open_tag(attrs, "setup"),
                     lang: extract_lang_from_open_tag(attrs),
+                    parsed: OnceCell::new(),
                 });
                 i = after_end;
             }
@@ -405,14 +633,12 @@ fn scan_top_level_blocks_fallback(
         if tag.eq_ignore_ascii_case("style") {
             if self_closing {
                 i = body_start;
-            } else if let Some((body_end, after_end)) =
-                find_raw_end_tag(bytes, body_start, b"style")
-            {
+            } else {
+                let (body_end, after_end) = find_raw_end_tag(bytes, body_start, b"style")
+                    .unwrap_or((bytes.len(), bytes.len()));
                 let content_span = Span::new(to_u32(body_start), to_u32(body_end));
                 styles.push(StyleBlock { content_span, content: &source[body_start..body_end] });
                 i = after_end;
-            } else {
-                i = bytes.len();
             }
             continue;
         }
@@ -553,18 +779,77 @@ fn find_matching_template_end(source: &str, body_start: usize) -> (usize, usize)
     (source.len(), source.len())
 }
 
+enum OpenTagAttr<'a> {
+    PresentNoValue,
+    WithValue(&'a str),
+}
+
+fn find_attr_in_open_tag<'a>(attrs: &'a str, target: &str) -> Option<OpenTagAttr<'a>> {
+    let bytes = attrs.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        while i < bytes.len() && (bytes[i].is_ascii_whitespace() || bytes[i] == b'/') {
+            i += 1;
+        }
+        if i >= bytes.len() {
+            break;
+        }
+        let name_start = i;
+        while i < bytes.len()
+            && !bytes[i].is_ascii_whitespace()
+            && !matches!(bytes[i], b'=' | b'/' | b'>')
+        {
+            i += 1;
+        }
+        let name = &attrs[name_start..i];
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        let value = if i < bytes.len() && bytes[i] == b'=' {
+            i += 1;
+            while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+                i += 1;
+            }
+            if i < bytes.len() && matches!(bytes[i], b'"' | b'\'') {
+                let q = bytes[i];
+                i += 1;
+                let val_start = i;
+                while i < bytes.len() && bytes[i] != q {
+                    i += 1;
+                }
+                let val = &attrs[val_start..i];
+                if i < bytes.len() {
+                    i += 1;
+                }
+                OpenTagAttr::WithValue(val)
+            } else {
+                let val_start = i;
+                while i < bytes.len()
+                    && !bytes[i].is_ascii_whitespace()
+                    && !matches!(bytes[i], b'/' | b'>')
+                {
+                    i += 1;
+                }
+                OpenTagAttr::WithValue(&attrs[val_start..i])
+            }
+        } else {
+            OpenTagAttr::PresentNoValue
+        };
+        if name.eq_ignore_ascii_case(target) {
+            return Some(value);
+        }
+    }
+    None
+}
+
+fn has_attr_in_open_tag(attrs: &str, target: &str) -> bool {
+    find_attr_in_open_tag(attrs, target).is_some()
+}
+
 fn extract_lang_from_open_tag(attrs: &str) -> Option<&str> {
-    let idx = attrs.find("lang")?;
-    let rest = attrs[idx + 4..].trim_start();
-    let rest = rest.strip_prefix('=')?.trim_start();
-    if let Some(q) = rest.chars().next().filter(|&c| c == '"' || c == '\'') {
-        let inner = &rest[1..];
-        inner.find(q).map(|end| &inner[..end])
-    } else {
-        let end = rest
-            .find(|c: char| c.is_ascii_whitespace() || c == '/' || c == '>')
-            .unwrap_or(rest.len());
-        Some(&rest[..end])
+    match find_attr_in_open_tag(attrs, "lang") {
+        Some(OpenTagAttr::WithValue(val)) => Some(val),
+        _ => None,
     }
 }
 

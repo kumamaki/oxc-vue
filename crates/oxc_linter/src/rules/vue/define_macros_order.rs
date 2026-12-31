@@ -15,7 +15,7 @@ declare_oxc_lint!(
     DefineMacrosOrder,
     vue,
     restriction,
-    fix,
+    conditional_fix,
     config = oxc_vue::config_schemas::DefineMacrosOrderConfig,
     version = "next",
     short_description = "Enforce order of compiler macros (`defineProps`, `defineEmits`, etc.).",

@@ -1,16 +1,14 @@
 //! `vue/require-name-property` — require a `name` property in Vue components.
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     CallExpression, ExportDefaultDeclaration, ExportDefaultDeclarationKind, Expression,
     NewExpression, ObjectExpression, ObjectPropertyKind,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Source;
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_span::{GetSpan, Span};
 use serde::Deserialize;
 
-use crate::{Finding, expr::script_source_type, sfc::SfcDocument};
+use crate::{Finding, sfc::SfcDocument};
 
 pub const RULE_NAME: &str = "vue/require-name-property";
 const MESSAGE: &str = "Required name property is not set.";
@@ -52,32 +50,22 @@ pub fn check_sfc(
         let mut define_options_span: Option<Span> = None;
 
         // Check `defineOptions({ name: ... })` inside `<script setup>`.
-        let setup_alloc = Allocator::default();
-        let setup_parsed = Source::from_str(
-            script_setup.content,
-            script_source_type(script_setup.lang),
-            &setup_alloc,
-        )
-        .parse();
-        if setup_parsed.diagnostics.is_empty() {
+        if let Some(setup_program) = doc.parse_script(script_setup) {
             let mut finder = ScriptSetupNameFinder {
                 base: script_setup.content_span.start,
                 define_options_span: None,
                 has_name: false,
             };
-            finder.visit_program(&setup_parsed.program);
+            finder.visit_program(setup_program);
             define_options_span = finder.define_options_span;
             has_name |= finder.has_name;
         }
 
         // Check companion non-setup `<script>` `export default { name: ... }`.
         for script in doc.scripts.iter().filter(|s| !s.setup) {
-            let alloc = Allocator::default();
-            let parsed =
-                Source::from_str(script.content, script_source_type(script.lang), &alloc).parse();
-            if parsed.diagnostics.is_empty() {
+            if let Some(program) = doc.parse_script(script) {
                 let mut checker = CompanionScriptNameFinder { is_vue_file: true, has_name: false };
-                checker.visit_program(&parsed.program);
+                checker.visit_program(program);
                 has_name |= checker.has_name;
             }
         }
@@ -99,36 +87,21 @@ pub fn check_sfc(
     }
 
     for script in &doc.scripts {
-        check_script_components(
-            script.content,
-            script.content_span.start,
-            script_source_type(script.lang),
-            true,
-            out,
-        );
+        if let Some(program) = doc.parse_script(script) {
+            let mut visitor = OptionsComponentVisitor {
+                base: script.content_span.start,
+                is_vue_file: true,
+                out,
+            };
+            visitor.visit_program(program);
+        }
     }
 }
 
 /// Check `vue/require-name-property` on a standalone `.js`/`.ts`/`.jsx`/`.tsx` module.
-pub fn check_module(source: &str, filename: &str, out: &mut Vec<Finding>) {
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::ts());
-    check_script_components(source, 0, source_type, false, out);
-}
-
-fn check_script_components(
-    script_source: &str,
-    base_offset: u32,
-    source_type: SourceType,
-    is_vue_file: bool,
-    out: &mut Vec<Finding>,
-) {
-    let allocator = Allocator::default();
-    let parsed = Source::from_str(script_source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
-        return;
-    }
-    let mut visitor = OptionsComponentVisitor { base: base_offset, is_vue_file, out };
-    visitor.visit_program(&parsed.program);
+pub fn check_module(program: &oxc_ast::ast::Program<'_>, out: &mut Vec<Finding>) {
+    let mut visitor = OptionsComponentVisitor { base: 0, is_vue_file: false, out };
+    visitor.visit_program(program);
 }
 
 fn has_name_property(obj: &ObjectExpression<'_>) -> bool {

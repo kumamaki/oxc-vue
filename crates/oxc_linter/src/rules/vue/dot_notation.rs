@@ -15,7 +15,7 @@ declare_oxc_lint!(
     DotNotation,
     vue,
     restriction,
-    conditional_fix,
+    fix,
     config = oxc_vue::config_schemas::DotNotationConfig,
     version = "next",
     short_description = "Enforce dot notation whenever possible in `<template>`.",

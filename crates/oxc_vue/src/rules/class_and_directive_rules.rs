@@ -1,5 +1,4 @@
 //! Class, security, and directive template rules:
-//! - `vue/no-custom-modifiers-on-v-model`
 //! - `vue/no-v-html`
 //! - `vue/no-v-text`
 //! - `vue/no-template-target-blank`
@@ -33,7 +32,6 @@ use crate::{
     },
 };
 
-pub const RULE_NO_CUSTOM_MODIFIERS_ON_V_MODEL: &str = "vue/no-custom-modifiers-on-v-model";
 pub const RULE_NO_V_HTML: &str = "vue/no-v-html";
 pub const RULE_NO_V_TEXT: &str = "vue/no-v-text";
 pub const RULE_NO_TEMPLATE_TARGET_BLANK: &str = "vue/no-template-target-blank";
@@ -43,7 +41,6 @@ pub const RULE_PREFER_SEPARATE_STATIC_CLASS: &str = "vue/prefer-separate-static-
 pub const RULE_NO_ROOT_V_IF: &str = "vue/no-root-v-if";
 pub const RULE_USE_V_ON_EXACT: &str = "vue/use-v-on-exact";
 
-static VALID_V_MODEL_MODIFIERS: Set<&'static str> = phf_set! { "lazy", "number", "trim" };
 static SYSTEM_MODIFIERS: Set<&'static str> = phf_set! { "ctrl", "shift", "alt", "meta" };
 static GLOBAL_MODIFIERS: Set<&'static str> = phf_set! {
     "stop", "prevent", "capture", "self", "once", "passive", "native",
@@ -119,7 +116,6 @@ impl NoTemplateTargetBlankOptions {
 #[derive(Debug, Default)]
 #[expect(clippy::struct_excessive_bools, reason = "one enable field per template rule")]
 pub struct ClassAndDirectiveConfig {
-    pub no_custom_modifiers_on_v_model: bool,
     pub no_v_html: Option<NoVHtmlOptions>,
     pub no_v_text: bool,
     pub no_template_target_blank: Option<NoTemplateTargetBlankOptions>,
@@ -132,8 +128,7 @@ pub struct ClassAndDirectiveConfig {
 
 impl ClassAndDirectiveConfig {
     pub const fn any_enabled(&self) -> bool {
-        self.no_custom_modifiers_on_v_model
-            || self.no_v_html.is_some()
+        self.no_v_html.is_some()
             || self.no_v_text
             || self.no_template_target_blank.is_some()
             || self.no_multiple_objects_in_class
@@ -243,27 +238,6 @@ fn walk_children(
                 }
                 AttributeKind::Vue(dir) => {
                     let dir_name = dir.name.slice(source);
-
-                    if config.no_custom_modifiers_on_v_model
-                        && dir_name == "model"
-                        && is_custom_component(element, source)
-                    {
-                        for &modifier in &dir.modifiers {
-                            let m = modifier.slice(source);
-                            if !VALID_V_MODEL_MODIFIERS.contains(m) {
-                                let span = attr.span();
-                                out.push(Finding {
-                                    rule: RULE_NO_CUSTOM_MODIFIERS_ON_V_MODEL,
-                                    message: format!(
-                                        "'v-model' directives don't support the modifier '{m}'."
-                                    ),
-                                    start: span.start,
-                                    end: span.end,
-                                    edits: Vec::new(),
-                                });
-                            }
-                        }
-                    }
 
                     if let Some(opts) = &config.no_v_html
                         && dir_name == "html"

@@ -1,4 +1,4 @@
-//! Typed JSON Schema definitions for all 82 configurable `oxc_vue` rules.
+//! Typed JSON Schema definitions for all 81 configurable `oxc_vue` rules.
 //!
 //! Referenced by `declare_oxc_lint!(..., config = oxc_vue::config_schemas::...)`
 //! in `oxc_linter` so `npm/oxlint/configuration_schema.json` and
@@ -6,7 +6,7 @@
 //! Under default builds (without `feature = "ruledocs"`), these types are only
 //! referenced in compile-time `PhantomData` checks and emit zero runtime code.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, num::NonZeroU32};
 
 #[cfg(feature = "ruledocs")]
 use schemars::{
@@ -60,6 +60,50 @@ pub enum AlwaysNever {
     #[default]
     Always,
     Never,
+}
+
+#[derive(Debug, Default, Clone, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum NeverAlways {
+    Always,
+    #[default]
+    Never,
+}
+
+#[derive(Debug, Default, Clone, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum SameNameShorthandMode {
+    Always,
+    Never,
+    #[default]
+    Ignore,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
+#[serde(untagged)]
+pub enum NullableString {
+    String(String),
+    Null(()),
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub struct TrueOnly;
+
+#[cfg(feature = "ruledocs")]
+impl JsonSchema for TrueOnly {
+    fn schema_name() -> String {
+        "TrueOnly".to_string()
+    }
+
+    fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
+        Schema::Object(SchemaObject {
+            const_value: Some(serde_json::Value::Bool(true)),
+            ..Default::default()
+        })
+    }
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]
@@ -212,7 +256,6 @@ pub struct CamelcaseConfig {
 pub enum ComponentApiStyleKind {
     ScriptSetup,
     Composition,
-    CompositionVue2,
     Options,
 }
 
@@ -233,13 +276,19 @@ pub enum TemplateComponentCasing {
     KebabCase,
 }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct ComponentNameInTemplateCasingOptions {
     pub globals: Vec<String>,
     pub ignores: Vec<String>,
     pub registered_components_only: bool,
+}
+
+impl Default for ComponentNameInTemplateCasingOptions {
+    fn default() -> Self {
+        Self { globals: Vec::new(), ignores: Vec::new(), registered_components_only: true }
+    }
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]
@@ -292,12 +341,18 @@ pub struct DefineMacrosOrderConfig {
 // 10. dot-notation
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct DotNotationConfig {
     pub allow_keywords: bool,
     pub allow_pattern: Option<String>,
+}
+
+impl Default for DotNotationConfig {
+    fn default() -> Self {
+        Self { allow_keywords: true, allow_pattern: None }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -327,11 +382,16 @@ pub struct EnforceStyleAttributeConfig {
 #[derive(Debug, Default, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "kebab-case")]
-pub enum EqeqeqMode {
+pub enum EqeqeqAlways {
     #[default]
     Always,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum EqeqeqSmart {
     Smart,
-    AllowNull,
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]
@@ -341,22 +401,31 @@ pub struct EqeqeqOptions {
     pub null: AlwaysNeverIgnore,
 }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
-#[serde(default)]
-pub struct EqeqeqConfig(EqeqeqMode, EqeqeqOptions);
+#[serde(untagged)]
+pub enum EqeqeqConfig {
+    Always(EqeqeqAlways, #[serde(default)] EqeqeqOptions),
+    Smart(EqeqeqSmart),
+}
 
 // ---------------------------------------------------------------------------
 // 13. html-button-has-type
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct HtmlButtonHasTypeConfig {
     pub button: bool,
     pub submit: bool,
     pub reset: bool,
+}
+
+impl Default for HtmlButtonHasTypeConfig {
+    fn default() -> Self {
+        Self { button: true, submit: true, reset: true }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -388,13 +457,23 @@ pub struct HtmlQuotesConfig(HtmlQuoteStyle, HtmlQuotesOptions);
 // 15. html-self-closing
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct HtmlSelfClosingHtml {
     pub normal: AlwaysNeverAny,
     pub void: AlwaysNeverAny,
     pub component: AlwaysNeverAny,
+}
+
+impl Default for HtmlSelfClosingHtml {
+    fn default() -> Self {
+        Self {
+            normal: AlwaysNeverAny::Always,
+            void: AlwaysNeverAny::Never,
+            component: AlwaysNeverAny::Always,
+        }
+    }
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]
@@ -436,11 +515,11 @@ pub struct MaxLinesPerBlockConfig {
 // 18. max-template-depth
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
-#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MaxTemplateDepthConfig {
-    pub max_depth: u32,
+    pub max_depth: NonZeroU32,
 }
 
 // ---------------------------------------------------------------------------
@@ -572,12 +651,18 @@ pub struct NoDuplicateAttrInheritanceConfig {
 // 29. no-duplicate-attributes
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct NoDuplicateAttributesConfig {
     pub allow_coexist_class: bool,
     pub allow_coexist_style: bool,
+}
+
+impl Default for NoDuplicateAttributesConfig {
+    fn default() -> Self {
+        Self { allow_coexist_class: true, allow_coexist_style: true }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -612,7 +697,7 @@ pub enum ImplicitCoercionOperator {
     Star,
 }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct NoImplicitCoercionConfig {
@@ -623,11 +708,23 @@ pub struct NoImplicitCoercionConfig {
     pub allow: Vec<ImplicitCoercionOperator>,
 }
 
+impl Default for NoImplicitCoercionConfig {
+    fn default() -> Self {
+        Self {
+            boolean: true,
+            number: true,
+            string: true,
+            disallow_template_shorthand: false,
+            allow: Vec::new(),
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 32. no-irregular-whitespace
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct NoIrregularWhitespaceConfig {
@@ -639,6 +736,19 @@ pub struct NoIrregularWhitespaceConfig {
     pub skip_html_attribute_values: bool,
     #[serde(rename = "skipHTMLTextContents")]
     pub skip_html_text_contents: bool,
+}
+
+impl Default for NoIrregularWhitespaceConfig {
+    fn default() -> Self {
+        Self {
+            skip_comments: false,
+            skip_strings: true,
+            skip_templates: false,
+            skip_reg_exps: false,
+            skip_html_attribute_values: false,
+            skip_html_text_contents: false,
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -677,17 +787,6 @@ pub struct NoMultiSpacesConfig {
 }
 
 // ---------------------------------------------------------------------------
-// 36. no-multiple-template-root
-// ---------------------------------------------------------------------------
-
-#[derive(Debug, Default, Clone, Deserialize)]
-#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
-#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
-pub struct NoMultipleTemplateRootConfig {
-    pub disallow_comments: bool,
-}
-
-// ---------------------------------------------------------------------------
 // 37. no-mutating-props
 // ---------------------------------------------------------------------------
 
@@ -702,47 +801,7 @@ pub struct NoMutatingPropsConfig {
 // 38. no-parsing-error
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Default, Clone, Deserialize)]
-#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
-#[serde(rename_all = "kebab-case", default, deny_unknown_fields)]
-pub struct NoParsingErrorConfig {
-    pub abrupt_closing_of_empty_comment: bool,
-    pub absence_of_digits_in_numeric_character_reference: bool,
-    pub cdata_in_html_content: bool,
-    pub character_reference_outside_unicode_range: bool,
-    pub control_character_in_input_stream: bool,
-    pub control_character_reference: bool,
-    pub eof_before_tag_name: bool,
-    pub eof_in_cdata: bool,
-    pub eof_in_comment: bool,
-    pub eof_in_tag: bool,
-    pub incorrectly_closed_comment: bool,
-    pub incorrectly_opened_comment: bool,
-    pub invalid_first_character_of_tag_name: bool,
-    pub missing_attribute_value: bool,
-    pub missing_end_tag_name: bool,
-    pub missing_semicolon_after_character_reference: bool,
-    pub missing_whitespace_between_attributes: bool,
-    pub nested_comment: bool,
-    pub noncharacter_character_reference: bool,
-    pub noncharacter_in_input_stream: bool,
-    pub null_character_reference: bool,
-    pub surrogate_character_reference: bool,
-    pub surrogate_in_input_stream: bool,
-    pub unexpected_character_in_attribute_name: bool,
-    pub unexpected_character_in_unquoted_attribute_value: bool,
-    pub unexpected_equals_sign_before_attribute_name: bool,
-    pub unexpected_null_character: bool,
-    pub unexpected_question_mark_instead_of_tag_name: bool,
-    pub unexpected_solidus_in_tag: bool,
-    pub unknown_named_character_reference: bool,
-    pub end_tag_with_attributes: bool,
-    pub duplicate_attribute: bool,
-    pub end_tag_with_trailing_solidus: bool,
-    pub non_void_html_element_start_tag_with_trailing_solidus: bool,
-    pub x_invalid_end_tag: bool,
-    pub x_invalid_namespace: bool,
-}
+pub type NoParsingErrorConfig = crate::html_errors::NoParsingErrorOptions;
 
 // ---------------------------------------------------------------------------
 // 39–47. Variadic restriction rules
@@ -825,7 +884,7 @@ variadic_schema_type!(NoRestrictedHtmlElementsConfig, RestrictedHtmlElementItem,
 #[serde(untagged)]
 pub enum RestrictedStaticAttrValue {
     String(String),
-    Bool(bool),
+    True(TrueOnly),
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -884,7 +943,7 @@ pub enum VBindModifier {
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RestrictedVBindObject {
-    pub argument: Option<String>,
+    pub argument: NullableString,
     pub modifiers: Option<Vec<VBindModifier>>,
     pub element: Option<String>,
     pub message: Option<String>,
@@ -894,7 +953,7 @@ pub struct RestrictedVBindObject {
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(untagged)]
 pub enum RestrictedVBindItem {
-    Argument(Option<String>),
+    Argument(NullableString),
     Object(RestrictedVBindObject),
 }
 
@@ -917,7 +976,7 @@ pub enum VOnModifier {
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RestrictedVOnObject {
-    pub argument: Option<String>,
+    pub argument: NullableString,
     pub element: Option<String>,
     pub message: Option<String>,
     pub modifiers: Option<Vec<VOnModifier>>,
@@ -927,7 +986,7 @@ pub struct RestrictedVOnObject {
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(untagged)]
 pub enum RestrictedVOnItem {
-    Argument(Option<String>),
+    Argument(NullableString),
     Object(RestrictedVOnObject),
 }
 
@@ -984,14 +1043,7 @@ pub struct NoUndefPropertiesConfig {
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub enum UnsupportedVueFeature {
-    SlotScopeAttribute,
-    DynamicDirectiveArguments,
-    VSlot,
-    ScriptSetup,
     StyleCssVarsInjection,
-    VModelArgument,
-    VModelCustomModifiers,
-    VIs,
     IsAttributeWithVuePrefix,
     VMemo,
     VBindPropModifierShorthand,
@@ -1010,11 +1062,17 @@ pub struct NoUnsupportedFeaturesConfig {
     pub ignores: Vec<UnsupportedVueFeature>,
 }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct NoUnusedComponentsConfig {
     pub ignore_when_binding_present: bool,
+}
+
+impl Default for NoUnusedComponentsConfig {
+    fn default() -> Self {
+        Self { ignore_when_binding_present: true }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -1155,13 +1213,19 @@ pub enum QuotePropsMode {
     ConsistentAsNeeded,
 }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct QuotePropsOptions {
     pub keywords: bool,
     pub unnecessary: bool,
     pub numbers: bool,
+}
+
+impl Default for QuotePropsOptions {
+    fn default() -> Self {
+        Self { keywords: false, unnecessary: true, numbers: false }
+    }
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]
@@ -1201,9 +1265,9 @@ pub struct RestrictedComponentNamesConfig {
 #[derive(Debug, Default, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 pub enum SlotNameCasingConfig {
+    #[default]
     #[serde(rename = "camelCase")]
     CamelCase,
-    #[default]
     #[serde(rename = "kebab-case")]
     KebabCase,
     #[serde(rename = "singleword")]
@@ -1219,7 +1283,7 @@ pub enum SortKeysDirection {
     Desc,
 }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct SortKeysOptions {
@@ -1231,18 +1295,31 @@ pub struct SortKeysOptions {
     pub allow_line_separated_groups: bool,
 }
 
+impl Default for SortKeysOptions {
+    fn default() -> Self {
+        Self {
+            case_sensitive: true,
+            ignore_children_of: Vec::new(),
+            ignore_grandchildren_of: Vec::new(),
+            min_keys: 2,
+            natural: false,
+            allow_line_separated_groups: false,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(default)]
 pub struct SortKeysConfig(SortKeysDirection, SortKeysOptions);
 
-pub type ThisInTemplateConfig = AlwaysNever;
+pub type ThisInTemplateConfig = NeverAlways;
 
 #[derive(Debug, Default, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct VBindStyleOptions {
-    pub same_name_shorthand: AlwaysNeverIgnore,
+    pub same_name_shorthand: SameNameShorthandMode,
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]
@@ -1284,9 +1361,22 @@ pub enum VOnHandlerStyleSingle {
 #[derive(Debug, Clone, Deserialize)]
 #[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
 #[serde(rename_all = "kebab-case")]
-pub enum VOnHandlerStyleFirst {
+pub enum VOnHandlerStyleMethodOnly {
     Method,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum VOnHandlerStyleInlineOnly {
     Inline,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(JsonSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum VOnHandlerStyleInlineFunctionOnly {
+    InlineFunction,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -1294,12 +1384,13 @@ pub enum VOnHandlerStyleFirst {
 #[serde(untagged)]
 pub enum VOnHandlerStylePrimary {
     Single(VOnHandlerStyleSingle),
-    Pair(VOnHandlerStyleFirst, VOnHandlerStyleSingle),
+    MethodPair(VOnHandlerStyleMethodOnly, VOnHandlerStyleSingle),
+    InlinePair(VOnHandlerStyleInlineOnly, VOnHandlerStyleInlineFunctionOnly),
 }
 
 impl Default for VOnHandlerStylePrimary {
     fn default() -> Self {
-        Self::Pair(VOnHandlerStyleFirst::Method, VOnHandlerStyleSingle::Inline)
+        Self::MethodPair(VOnHandlerStyleMethodOnly::Method, VOnHandlerStyleSingle::InlineFunction)
     }
 }
 

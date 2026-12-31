@@ -21,8 +21,7 @@ use oxc_htmlish_parser::{
     Span as HtmlSpan,
     ast::{AttributeKind, Interpolation, NodeId, NodeKind, Root},
 };
-use oxc_parser::Source;
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_span::{GetSpan, Span};
 use phf::{Set, phf_set};
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Deserialize;
@@ -196,14 +195,11 @@ pub fn check_sfc(
     }
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         run_program_checks(
-            &parsed.program,
+            program,
             script.content,
             filename,
             script.content_span.start,
@@ -216,6 +212,7 @@ pub fn check_sfc(
 }
 
 pub fn check_module(
+    program: &Program<'_>,
     source: &str,
     filename: &str,
     config: &ScriptReactivityConfig,
@@ -224,13 +221,7 @@ pub fn check_module(
     if !config.any_enabled() {
         return;
     }
-    let allocator = Allocator::default();
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::jsx());
-    let parsed = Source::from_str(source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
-        return;
-    }
-    run_program_checks(&parsed.program, source, filename, 0, false, false, config, out);
+    run_program_checks(program, source, filename, 0, false, false, config, out);
 }
 
 #[expect(clippy::too_many_arguments)]
@@ -2166,15 +2157,6 @@ fn arg_is_string_lit(arg: &Argument<'_>) -> bool {
         Expression::StringLiteral(_) => true,
         Expression::TemplateLiteral(t) => t.expressions.is_empty(),
         _ => false,
-    }
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::ts(),
-        Some("tsx") => SourceType::tsx(),
-        Some("jsx") => SourceType::jsx(),
-        _ => SourceType::mjs(),
     }
 }
 

@@ -12,6 +12,7 @@ use crate::{
     },
     rules::{RULES, RuleEnum},
     utils::ReactCompilerEnvOptions,
+    vue_template::ResolvedVueLinter,
 };
 
 use super::{
@@ -31,6 +32,9 @@ pub struct ResolvedLinterState {
     /// Precomputed shared React Compiler environment additions for `rules`,
     /// avoiding per-file rule scans and option clones in `Linter::run`.
     pub(crate) react_compiler_env_options: Arc<ReactCompilerEnvOptions>,
+    /// Precomputed native `oxc_vue` linter for `rules`, avoiding per-file rule
+    /// scans, option serialization, and thread-local caches.
+    pub(crate) vue_linter: Option<Arc<ResolvedVueLinter>>,
 }
 
 #[derive(Debug, Default, Clone)]
@@ -154,6 +158,7 @@ impl Config {
         );
         let react_compiler_env_options =
             Arc::new(ReactCompilerEnvOptions::from_rules(&active_rules));
+        let vue_linter = ResolvedVueLinter::from_rules(&active_rules);
         Config {
             base: ResolvedLinterState {
                 rules: active_rules,
@@ -163,6 +168,7 @@ impl Config {
                     external_rules.into_boxed_slice()
                 }),
                 react_compiler_env_options,
+                vue_linter,
             },
             base_rules: rules,
             categories,
@@ -410,11 +416,13 @@ impl Config {
             .collect::<Vec<_>>();
 
         let react_compiler_env_options = Arc::new(ReactCompilerEnvOptions::from_rules(&rules));
+        let vue_linter = ResolvedVueLinter::from_rules(&rules);
         ResolvedLinterState {
             rules: Arc::from(rules.into_boxed_slice()),
             config,
             external_rules: Arc::from(external_rules.into_boxed_slice()),
             react_compiler_env_options,
+            vue_linter,
         }
     }
 }

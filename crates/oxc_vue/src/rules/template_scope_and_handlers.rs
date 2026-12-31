@@ -23,7 +23,7 @@ use crate::{
     Edit, Finding,
     expr::{
         collect_referenced_identifiers, extract_slot_binding_names, extract_v_for_binding_names,
-        parse_expression, script_source_type, split_v_for_raw, unwrap_parens,
+        parse_expression, split_v_for_raw, unwrap_parens,
     },
     sfc::{SfcDocument, has_v_pre},
 };
@@ -329,12 +329,12 @@ fn collect_script_template_vars(doc: &SfcDocument<'_>) -> FxHashSet<String> {
     let mut vars = FxHashSet::default();
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed =
-            Source::from_str(script.content, script_source_type(script.lang), &allocator).parse();
+        let Some(program) = doc.parse_script(script) else {
+            continue;
+        };
 
         if script.setup {
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 match stmt {
                     Statement::ImportDeclaration(import) => {
                         if import.import_kind.is_type() {
@@ -381,17 +381,17 @@ fn collect_script_template_vars(doc: &SfcDocument<'_>) -> FxHashSet<String> {
             }
             // Also collect `defineProps(...)` prop names (array/object/TS type literal).
             let mut prop_collector = SetupPropsCollector { vars: &mut vars };
-            prop_collector.visit_program(&parsed.program);
+            prop_collector.visit_program(program);
         } else {
             let mut opt_collector = OptionsVarCollector { vars: &mut vars };
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExportDefaultDeclaration(exp) = stmt
                     && let ExportDefaultDeclarationKind::ObjectExpression(obj) = &exp.declaration
                 {
                     opt_collector.collect_from_component_obj(obj);
                 }
             }
-            opt_collector.visit_program(&parsed.program);
+            opt_collector.visit_program(program);
         }
     }
 
@@ -1160,11 +1160,11 @@ fn collect_element_vars_flat(element: &Element<'_>, source: &str) -> Vec<String>
 fn collect_method_param_counts(doc: &SfcDocument<'_>) -> FxHashMap<String, Option<usize>> {
     let mut counts = FxHashMap::default();
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed =
-            Source::from_str(script.content, script_source_type(script.lang), &allocator).parse();
+        let Some(program) = doc.parse_script(script) else {
+            continue;
+        };
         if script.setup {
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 match stmt {
                     Statement::FunctionDeclaration(f) => {
                         if let Some(id) = &f.id {
@@ -1196,14 +1196,14 @@ fn collect_method_param_counts(doc: &SfcDocument<'_>) -> FxHashMap<String, Optio
             }
         } else {
             let mut collector = MethodsParamCollector { counts: &mut counts };
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExportDefaultDeclaration(exp) = stmt
                     && let ExportDefaultDeclarationKind::ObjectExpression(obj) = &exp.declaration
                 {
                     collector.collect_methods(obj);
                 }
             }
-            collector.visit_program(&parsed.program);
+            collector.visit_program(program);
         }
     }
     counts

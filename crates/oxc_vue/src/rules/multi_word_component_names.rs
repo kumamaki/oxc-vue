@@ -2,21 +2,19 @@
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, CallExpression, ExportDefaultDeclarationKind, Expression, ObjectExpression,
     ObjectPropertyKind, PropertyKey, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Source;
-use oxc_span::{GetSpan, SourceType};
+use oxc_span::GetSpan;
 use rustc_hash::FxHashSet;
 use serde::Deserialize;
 
 use crate::{
     Finding,
     casing::{is_pascal_case, kebab_case},
-    expr::{script_source_type, unwrap_parens},
+    expr::unwrap_parens,
     sfc::SfcDocument,
     tags::VUE_BUILTIN_COMPONENTS,
 };
@@ -89,18 +87,13 @@ pub fn check_sfc(
         if script.setup {
             has_vue = true;
         }
-        let source_type = script_source_type(script.lang);
-        let res = inspect_script(
-            script.content,
-            script.content_span.start,
-            source_type,
-            script.setup,
-            options,
-            out,
-        );
-        has_vue |= res.has_vue;
-        has_name |= res.has_name;
-        has_non_empty_script |= res.has_statements;
+        if let Some(program) = doc.parse_script(script) {
+            let res =
+                inspect_program(program, script.content_span.start, script.setup, options, out);
+            has_vue |= res.has_vue;
+            has_name |= res.has_name;
+            has_non_empty_script |= res.has_statements;
+        }
     }
 
     if !has_name && (has_vue || !has_non_empty_script) {
@@ -109,13 +102,11 @@ pub fn check_sfc(
 }
 
 pub fn check_module(
-    source: &str,
-    filename: &str,
+    program: &oxc_ast::ast::Program<'_>,
     options: &MultiWordComponentNamesOptions,
     out: &mut Vec<Finding>,
 ) {
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::ts());
-    inspect_script(source, 0, source_type, false, options, out);
+    inspect_program(program, 0, false, options, out);
 }
 
 struct ScriptCheckResult {
@@ -124,17 +115,14 @@ struct ScriptCheckResult {
     has_statements: bool,
 }
 
-fn inspect_script(
-    code: &str,
+fn inspect_program(
+    program: &oxc_ast::ast::Program<'_>,
     offset: u32,
-    source_type: SourceType,
     is_setup: bool,
     options: &MultiWordComponentNamesOptions,
     out: &mut Vec<Finding>,
 ) -> ScriptCheckResult {
-    let allocator = Allocator::default();
-    let parsed = Source::from_str(code, source_type, &allocator).parse();
-    let has_statements = !parsed.program.body.is_empty();
+    let has_statements = !program.body.is_empty();
 
     let mut visitor = ScriptVisitor {
         offset,
@@ -145,7 +133,7 @@ fn inspect_script(
         has_name: false,
     };
 
-    for stmt in &parsed.program.body {
+    for stmt in &program.body {
         if let Statement::ExportDefaultDeclaration(export_default) = stmt
             && let ExportDefaultDeclarationKind::ObjectExpression(obj) = &export_default.declaration
         {
@@ -154,7 +142,7 @@ fn inspect_script(
         }
     }
 
-    visitor.visit_program(&parsed.program);
+    visitor.visit_program(program);
 
     ScriptCheckResult {
         has_vue: visitor.has_vue,

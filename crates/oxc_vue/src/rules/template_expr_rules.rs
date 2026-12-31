@@ -31,7 +31,6 @@ use oxc_htmlish_parser::{
 };
 use oxc_parser::{ParseOptions, Source};
 use oxc_span::{GetSpan, SourceType};
-use phf::{Set, phf_set};
 use rustc_hash::FxHashSet;
 use serde::Deserialize;
 use serde_json::Value;
@@ -57,14 +56,6 @@ pub const RULE_NO_USELESS_CONCAT: &str = "vue/no-useless-concat";
 pub const RULE_OBJECT_SHORTHAND: &str = "vue/object-shorthand";
 pub const RULE_PREFER_TEMPLATE: &str = "vue/prefer-template";
 pub const RULE_QUOTE_PROPS: &str = "vue/quote-props";
-
-static JS_KEYWORDS: Set<&'static str> = phf_set! {
-    "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete",
-    "do", "else", "enum", "export", "extends", "false", "finally", "for", "function", "if",
-    "import", "in", "instanceof", "new", "null", "return", "super", "switch", "this", "throw",
-    "true", "try", "typeof", "var", "void", "while", "with", "yield", "implements", "interface",
-    "let", "package", "private", "protected", "public", "static", "await",
-};
 
 // ---------------------------------------------------------------------------
 // Options structs
@@ -259,6 +250,28 @@ impl NoConsoleOptions {
     }
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum CheckLoopsMode {
+    All,
+    AllExceptWhileTrue,
+    None,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+#[expect(dead_code, reason = "validated for ESLint schema parity; templates have no JS loops")]
+enum CheckLoopsOption {
+    Bool(bool),
+    Mode(CheckLoopsMode),
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
+struct RawNoConstantConditionOptions {
+    check_loops: Option<CheckLoopsOption>,
+}
+
 #[derive(Debug, Default, Clone, Copy)]
 pub struct NoConstantConditionOptions;
 
@@ -269,20 +282,7 @@ impl NoConstantConditionOptions {
     ///
     /// Returns an error if options fail schema validation.
     pub fn from_raw(raw: &[Value]) -> Result<Self, String> {
-        if raw.is_empty() {
-            return Ok(Self);
-        }
-        if raw.len() > 1 {
-            return Err(format!("Expected at most 1 option, received {}.", raw.len()));
-        }
-        let Some(obj) = raw[0].as_object() else {
-            return Err("Expected options object for no-constant-condition.".to_string());
-        };
-        for key in obj.keys() {
-            if key != "checkLoops" {
-                return Err(format!("Unknown option '{key}'."));
-            }
-        }
+        let _: RawNoConstantConditionOptions = parse_single_object(raw)?;
         Ok(Self)
     }
 }
@@ -589,90 +589,40 @@ pub fn check(doc: &SfcDocument<'_>, config: &TemplateExprConfig, out: &mut Vec<F
         walk_children(root, template_id, doc.source, config, out);
     }
     for style in &doc.styles {
-        check_style_v_bind_expressions(style.content, style.content_span.start, config, out);
+        check_style_v_bind_expressions(style, config, out);
     }
 }
 
 fn check_style_v_bind_expressions(
-    content: &str,
-    base: u32,
+    style: &crate::sfc::StyleBlock<'_>,
     config: &TemplateExprConfig,
     out: &mut Vec<Finding>,
 ) {
-    let bytes = content.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        // Skip CSS block comments `/* ... */`.
-        if bytes[i] == b'/' && i + 1 < bytes.len() && bytes[i + 1] == b'*' {
-            if let Some(end) = content[i + 2..].find("*/") {
-                i += 2 + end + 2;
-                continue;
-            }
-            break;
-        }
-        if bytes[i..].starts_with(b"v-bind(") {
-            let prev_ident = i > 0
-                && (bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'-' || bytes[i - 1] == b'_');
-            if !prev_ident {
-                let inner_start = i + "v-bind(".len();
-                let mut depth = 1usize;
-                let mut j = inner_start;
-                let mut quote: Option<u8> = None;
-                while j < bytes.len() && depth > 0 {
-                    let b = bytes[j];
-                    if let Some(q) = quote {
-                        if b == b'\\' && j + 1 < bytes.len() {
-                            j += 2;
-                            continue;
-                        }
-                        if b == q {
-                            quote = None;
-                        }
-                    } else {
-                        match b {
-                            b'\'' | b'"' | b'`' => quote = Some(b),
-                            b'(' => depth += 1,
-                            b')' => depth -= 1,
-                            _ => {}
-                        }
-                    }
-                    if depth > 0 {
-                        j += 1;
-                    }
-                }
-                if depth == 0 {
-                    let raw = &content[inner_start..j];
-                    let trimmed = raw.trim();
-                    let rel = trimmed.as_ptr() as usize - raw.as_ptr() as usize;
-                    let (expr_str, expr_offset, html_quote) = if trimmed.len() >= 2
-                        && ((trimmed.starts_with('\'') && trimmed.ends_with('\''))
-                            || (trimmed.starts_with('"') && trimmed.ends_with('"')))
-                    {
-                        let q = if trimmed.starts_with('\'') { '\'' } else { '"' };
-                        (&trimmed[1..trimmed.len() - 1], inner_start + rel + 1, Some(q))
-                    } else {
-                        (trimmed, inner_start + rel, None)
-                    };
-                    let expr_base = base + u32::try_from(expr_offset).unwrap_or(0);
-                    run_on_str_expression(
-                        expr_str,
-                        expr_base,
-                        ExprContext {
-                            html_quote,
-                            is_dynamic_arg: false,
-                            is_conditional_directive: false,
-                            is_mustache: false,
-                        },
-                        false,
-                        config,
-                        out,
-                    );
-                    i = j + 1;
-                    continue;
-                }
-            }
-        }
-        i += 1;
+    for (_, inner_span, raw) in crate::sfc::iter_style_v_bind_expressions(style) {
+        let trimmed = raw.trim();
+        let rel = u32::try_from(trimmed.as_ptr() as usize - raw.as_ptr() as usize).unwrap_or(0);
+        let (expr_str, expr_base, html_quote) = if trimmed.len() >= 2
+            && ((trimmed.starts_with('\'') && trimmed.ends_with('\''))
+                || (trimmed.starts_with('"') && trimmed.ends_with('"')))
+        {
+            let q = if trimmed.starts_with('\'') { '\'' } else { '"' };
+            (&trimmed[1..trimmed.len() - 1], inner_span.start + rel + 1, Some(q))
+        } else {
+            (trimmed, inner_span.start + rel, None)
+        };
+        run_on_str_expression(
+            expr_str,
+            expr_base,
+            ExprContext {
+                html_quote,
+                is_dynamic_arg: false,
+                is_conditional_directive: false,
+                is_mustache: false,
+            },
+            false,
+            config,
+            out,
+        );
     }
 }
 
@@ -1836,7 +1786,7 @@ impl TemplateExprVisitor<'_> {
                         });
                     } else if opts.mode == QuotePropsMode::AsNeeded
                         && opts.flags.keywords
-                        && JS_KEYWORDS.contains(name)
+                        && oxc_syntax::keyword::is_reserved_keyword(name)
                     {
                         let (start, end) = self.map_span(id.span);
                         self.out.push(Finding {
@@ -1882,7 +1832,8 @@ impl TemplateExprVisitor<'_> {
                 }
                 PropertyKey::StaticIdentifier(id) => {
                     let name = id.name.as_str();
-                    let needs_quotes = opts.flags.keywords && JS_KEYWORDS.contains(name);
+                    let needs_quotes =
+                        opts.flags.keywords && oxc_syntax::keyword::is_reserved_keyword(name);
                     props_info.push((id.span, name.to_string(), false, needs_quotes));
                 }
                 PropertyKey::StaticNumericLiteral(num) => {
@@ -2017,17 +1968,10 @@ fn is_valid_dot_ident(name: &str, allow_keywords: bool) -> bool {
     if name.is_empty() {
         return false;
     }
-    if !allow_keywords && JS_KEYWORDS.contains(name) {
+    if !allow_keywords && oxc_syntax::keyword::is_reserved_keyword(name) {
         return false;
     }
-    let mut chars = name.chars();
-    let Some(first) = chars.next() else {
-        return false;
-    };
-    if !(first.is_ascii_alphabetic() || first == '_' || first == '$') {
-        return false;
-    }
-    chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+    oxc_syntax::identifier::is_identifier_name(name)
 }
 
 fn prop_name_needs_quotes(name: &str, flags: QuotePropsFlags) -> bool {

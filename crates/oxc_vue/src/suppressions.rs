@@ -2,7 +2,7 @@
 
 use rustc_hash::FxHashSet;
 
-use crate::Finding;
+use crate::{Finding, HtmlCommentSpan};
 
 /// Parsed template disable-comment directives for one SFC.
 pub struct SuppressionMap {
@@ -12,13 +12,14 @@ pub struct SuppressionMap {
 }
 
 impl SuppressionMap {
-    /// Scan HTML comments in `source` for ESLint/Oxlint disable directives.
-    /// Returns `None` when the file contains no disable directive comments at all.
-    pub fn parse(source: &str) -> Option<Self> {
-        if !source.contains("eslint-disable")
-            && !source.contains("oxlint-disable")
-            && !source.contains("eslint-enable")
-            && !source.contains("oxlint-enable")
+    /// Build a suppression map from AST-verified HTML comments in `source`.
+    /// Returns `None` when no comment contains an ESLint/Oxlint disable/enable directive.
+    pub fn from_comments(source: &str, comments: &[HtmlCommentSpan]) -> Option<Self> {
+        if comments.is_empty()
+            || (!source.contains("eslint-disable")
+                && !source.contains("oxlint-disable")
+                && !source.contains("eslint-enable")
+                && !source.contains("oxlint-enable"))
         {
             return None;
         }
@@ -37,25 +38,16 @@ impl SuppressionMap {
         let mut block_rules: FxHashSet<String> = FxHashSet::default();
         let mut block_cursor_line = 0usize;
 
-        let bytes = source.as_bytes();
-        let mut i = 0usize;
-        while i + 7 <= bytes.len() {
-            if !bytes[i..].starts_with(b"<!--") {
-                i += 1;
+        for comment in comments {
+            let Some(raw_body) =
+                source.get(comment.body_start as usize..comment.body_end as usize)
+            else {
                 continue;
-            }
-            let Some(end_rel) = bytes[i + 4..].windows(3).position(|w| w == b"-->") else {
-                break;
             };
-            let comment_start = i;
-            let comment_end = i + 4 + end_rel + 3;
-            let body = source[i + 4..i + 4 + end_rel].trim();
-            let comment_line =
-                offset_to_line(&line_starts, u32::try_from(comment_start).unwrap_or(u32::MAX));
-            let comment_end_line = offset_to_line(
-                &line_starts,
-                u32::try_from(comment_end.saturating_sub(1)).unwrap_or(u32::MAX),
-            );
+            let body = raw_body.trim();
+            let comment_line = offset_to_line(&line_starts, comment.comment_start);
+            let comment_end_line =
+                offset_to_line(&line_starts, comment.comment_end.saturating_sub(1));
 
             // Flush any active block disables up to this comment line.
             flush_block_range(
@@ -112,8 +104,6 @@ impl SuppressionMap {
                     }
                 }
             }
-
-            i = comment_end;
         }
 
         flush_block_range(

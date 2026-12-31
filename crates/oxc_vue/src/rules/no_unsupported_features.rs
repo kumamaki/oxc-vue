@@ -1,14 +1,11 @@
 //! Native `vue/no-unsupported-features` rule with built-in semver range subset checking.
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{CallExpression, Expression, Program};
 use oxc_ast_visit::{Visit, walk};
 use oxc_htmlish_parser::{
     Span,
     ast::{AttributeKind, Element, NodeId, NodeKind, Quote, Root},
 };
-use oxc_parser::Source;
-use oxc_span::SourceType;
 use phf::{Set, phf_set};
 use rustc_hash::FxHashSet;
 use serde::Deserialize;
@@ -23,14 +20,7 @@ use crate::{
 pub const RULE_NAME: &str = "vue/no-unsupported-features";
 
 static VALID_SYNTAX_NAMES: Set<&'static str> = phf_set! {
-    "slot-scope-attribute",
-    "dynamic-directive-arguments",
-    "v-slot",
-    "script-setup",
     "style-css-vars-injection",
-    "v-model-argument",
-    "v-model-custom-modifiers",
-    "v-is",
     "is-attribute-with-vue-prefix",
     "v-memo",
     "v-bind-prop-modifier-shorthand",
@@ -41,11 +31,9 @@ static VALID_SYNTAX_NAMES: Set<&'static str> = phf_set! {
     "v-bind-same-name-shorthand",
 };
 
-static BUILTIN_V_MODEL_MODIFIERS: Set<&'static str> = phf_set! { "lazy", "number", "trim" };
-
 #[derive(Debug, Clone, Default)]
 pub struct NoUnsupportedFeaturesOptions {
-    pub version: Option<String>,
+    pub version_range: Option<Vec<Interval>>,
     pub ignores: FxHashSet<String>,
 }
 
@@ -72,6 +60,13 @@ impl NoUnsupportedFeaturesOptions {
         }
         let parsed: RawNoUnsupportedFeatures =
             serde_json::from_value(raw[0].clone()).map_err(|error| error.to_string())?;
+        let version_range = match parsed.version {
+            Some(ver) => Some(
+                parse_semver_range(&ver)
+                    .ok_or_else(|| format!("Invalid Vue.js semver range '{ver}'."))?,
+            ),
+            None => None,
+        };
         let mut ignores = FxHashSet::default();
         for name in parsed.ignores {
             if !VALID_SYNTAX_NAMES.contains(name.as_str()) {
@@ -81,7 +76,7 @@ impl NoUnsupportedFeaturesOptions {
                 return Err(format!("Duplicate ignored syntax '{name}'."));
             }
         }
-        Ok(Self { version: parsed.version, ignores })
+        Ok(Self { version_range, ignores })
     }
 }
 
@@ -89,11 +84,11 @@ impl NoUnsupportedFeaturesOptions {
 // Lightweight semver range subset check (mirrors `semver.subset(userRange, featureRange)`)
 // ---------------------------------------------------------------------------
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Ver(u32, u32, u32);
 
-#[derive(Clone, Copy)]
-struct Interval {
+#[derive(Debug, Clone, Copy)]
+pub struct Interval {
     /// Inclusive lower bound (`None` = -inf).
     lo: Option<Ver>,
     /// Exclusive upper bound (`None` = +inf).
@@ -103,8 +98,6 @@ struct Interval {
 impl Interval {
     fn is_subset_of(self, allowed: &[Interval]) -> bool {
         // Every version in `self` must fall inside the union of `allowed`.
-        // Since `allowed` has at most 2 disjoint intervals (e.g. `>=2.7.0 <3.0.0 || >=3.0.3`),
-        // sort and merge `allowed` then check containment.
         let mut merged: Vec<Interval> = allowed.to_vec();
         merged.sort_by_key(|iv| iv.lo);
         let mut combined: Vec<Interval> = Vec::new();
@@ -159,28 +152,42 @@ fn parse_semver_range(range: &str) -> Option<Vec<Interval>> {
     for branch in range.split("||") {
         let mut lo: Option<Ver> = None;
         let mut hi: Option<Ver> = None;
-        let tokens: Vec<&str> = branch.split_whitespace().collect();
-        if tokens.is_empty() {
+        let raw_tokens: Vec<&str> = branch.split_whitespace().collect();
+        if raw_tokens.is_empty() {
             continue;
+        }
+        // Merge standalone comparator operators with their following version token (e.g. `>= 3.2.0`).
+        let mut tokens: Vec<String> = Vec::with_capacity(raw_tokens.len());
+        let mut k = 0;
+        while k < raw_tokens.len() {
+            if matches!(raw_tokens[k], ">=" | ">" | "<=" | "<" | "^" | "~" | "=")
+                && k + 1 < raw_tokens.len()
+            {
+                tokens.push(format!("{}{}", raw_tokens[k], raw_tokens[k + 1]));
+                k += 2;
+            } else {
+                tokens.push(raw_tokens[k].to_string());
+                k += 1;
+            }
         }
         let mut i = 0;
         while i < tokens.len() {
             // Hyphen range: `A - B`
             if i + 2 < tokens.len() && tokens[i + 1] == "-" {
-                let (a_maj, a_min, a_pat) = parse_ver_parts(tokens[i])?;
-                let (b_maj, b_min, b_pat) = parse_ver_parts(tokens[i + 2])?;
+                let (a_maj, a_min, a_pat) = parse_ver_parts(&tokens[i])?;
+                let (b_maj, b_min, b_pat) = parse_ver_parts(&tokens[i + 2])?;
                 let low = Ver(a_maj, a_min.unwrap_or(0), a_pat.unwrap_or(0));
                 let high = match (b_min, b_pat) {
-                    (None, _) => Ver(b_maj + 1, 0, 0),
-                    (Some(m), None) => Ver(b_maj, m + 1, 0),
-                    (Some(m), Some(p)) => Ver(b_maj, m, p + 1),
+                    (None, _) => Ver(b_maj.saturating_add(1), 0, 0),
+                    (Some(m), None) => Ver(b_maj, m.saturating_add(1), 0),
+                    (Some(m), Some(p)) => Ver(b_maj, m, p.saturating_add(1)),
                 };
                 lo = Some(lo.map_or(low, |cur| cur.max(low)));
                 hi = Some(hi.map_or(high, |cur| cur.min(high)));
                 i += 3;
                 continue;
             }
-            let tok = tokens[i];
+            let tok = tokens[i].as_str();
             i += 1;
             if tok == "*" || tok == "x" || tok == "X" {
                 continue;
@@ -192,17 +199,17 @@ fn parse_semver_range(range: &str) -> Option<Vec<Interval>> {
             } else if let Some(rest) = tok.strip_prefix('>') {
                 let (maj, min, pat) = parse_ver_parts(rest)?;
                 let v = match (min, pat) {
-                    (None, _) => Ver(maj + 1, 0, 0),
-                    (Some(m), None) => Ver(maj, m + 1, 0),
-                    (Some(m), Some(p)) => Ver(maj, m, p + 1),
+                    (None, _) => Ver(maj.saturating_add(1), 0, 0),
+                    (Some(m), None) => Ver(maj, m.saturating_add(1), 0),
+                    (Some(m), Some(p)) => Ver(maj, m, p.saturating_add(1)),
                 };
                 lo = Some(lo.map_or(v, |cur| cur.max(v)));
             } else if let Some(rest) = tok.strip_prefix("<=") {
                 let (maj, min, pat) = parse_ver_parts(rest)?;
                 let v = match (min, pat) {
-                    (None, _) => Ver(maj + 1, 0, 0),
-                    (Some(m), None) => Ver(maj, m + 1, 0),
-                    (Some(m), Some(p)) => Ver(maj, m, p + 1),
+                    (None, _) => Ver(maj.saturating_add(1), 0, 0),
+                    (Some(m), None) => Ver(maj, m.saturating_add(1), 0),
+                    (Some(m), Some(p)) => Ver(maj, m, p.saturating_add(1)),
                 };
                 hi = Some(hi.map_or(v, |cur| cur.min(v)));
             } else if let Some(rest) = tok.strip_prefix('<') {
@@ -215,11 +222,11 @@ fn parse_semver_range(range: &str) -> Option<Vec<Interval>> {
                 let p = pat.unwrap_or(0);
                 let low = Ver(maj, m, p);
                 let high = if maj > 0 {
-                    Ver(maj + 1, 0, 0)
+                    Ver(maj.saturating_add(1), 0, 0)
                 } else if m > 0 {
-                    Ver(0, m + 1, 0)
+                    Ver(0, m.saturating_add(1), 0)
                 } else {
-                    Ver(0, 0, p + 1)
+                    Ver(0, 0, p.saturating_add(1))
                 };
                 lo = Some(lo.map_or(low, |cur| cur.max(low)));
                 hi = Some(hi.map_or(high, |cur| cur.min(high)));
@@ -227,8 +234,8 @@ fn parse_semver_range(range: &str) -> Option<Vec<Interval>> {
                 let (maj, min, pat) = parse_ver_parts(rest)?;
                 let low = Ver(maj, min.unwrap_or(0), pat.unwrap_or(0));
                 let high = match min {
-                    None => Ver(maj + 1, 0, 0),
-                    Some(m) => Ver(maj, m + 1, 0),
+                    None => Ver(maj.saturating_add(1), 0, 0),
+                    Some(m) => Ver(maj, m.saturating_add(1), 0),
                 };
                 lo = Some(lo.map_or(low, |cur| cur.max(low)));
                 hi = Some(hi.map_or(high, |cur| cur.min(high)));
@@ -237,9 +244,9 @@ fn parse_semver_range(range: &str) -> Option<Vec<Interval>> {
                 let (maj, min, pat) = parse_ver_parts(rest)?;
                 let low = Ver(maj, min.unwrap_or(0), pat.unwrap_or(0));
                 let high = match (min, pat) {
-                    (None, _) => Ver(maj + 1, 0, 0),
-                    (Some(m), None) => Ver(maj, m + 1, 0),
-                    (Some(m), Some(p)) => Ver(maj, m, p + 1),
+                    (None, _) => Ver(maj.saturating_add(1), 0, 0),
+                    (Some(m), None) => Ver(maj, m.saturating_add(1), 0),
+                    (Some(m), Some(p)) => Ver(maj, m, p.saturating_add(1)),
                 };
                 lo = Some(lo.map_or(low, |cur| cur.max(low)));
                 hi = Some(hi.map_or(high, |cur| cur.min(high)));
@@ -271,14 +278,7 @@ fn is_feature_unsupported(
 
 #[expect(clippy::struct_excessive_bools)]
 struct ForbiddenFlags {
-    slot_scope_attribute: bool,
-    dynamic_directive_arguments: bool,
-    v_slot: bool,
-    script_setup: bool,
     style_css_vars_injection: bool,
-    v_model_argument: bool,
-    v_model_custom_modifiers: bool,
-    v_is: bool,
     is_attribute_with_vue_prefix: bool,
     v_memo: bool,
     v_bind_prop_modifier_shorthand: bool,
@@ -291,20 +291,12 @@ struct ForbiddenFlags {
 
 impl ForbiddenFlags {
     fn from_options(opts: &NoUnsupportedFeaturesOptions) -> Option<Self> {
-        let ver = opts.version.as_deref()?;
-        let user_range = parse_semver_range(ver)?;
+        let user_range = opts.version_range.as_deref()?;
         let f = |name: &str, spec: &str| {
-            is_feature_unsupported(&user_range, name, spec, &opts.ignores)
+            is_feature_unsupported(user_range, name, spec, &opts.ignores)
         };
         Some(Self {
-            slot_scope_attribute: f("slot-scope-attribute", ">=2.5.0 <3.0.0"),
-            dynamic_directive_arguments: f("dynamic-directive-arguments", ">=2.6.0"),
-            v_slot: f("v-slot", ">=2.6.0"),
-            script_setup: f("script-setup", ">=2.7.0"),
-            style_css_vars_injection: f("style-css-vars-injection", ">=3.0.3 || >=2.7.0 <3.0.0"),
-            v_model_argument: f("v-model-argument", ">=3.0.0"),
-            v_model_custom_modifiers: f("v-model-custom-modifiers", ">=3.0.0"),
-            v_is: f("v-is", ">=3.0.0"),
+            style_css_vars_injection: f("style-css-vars-injection", ">=3.0.3"),
             is_attribute_with_vue_prefix: f("is-attribute-with-vue-prefix", ">=3.1.0"),
             v_memo: f("v-memo", ">=3.2.0"),
             v_bind_prop_modifier_shorthand: f("v-bind-prop-modifier-shorthand", ">=3.2.0"),
@@ -326,47 +318,39 @@ pub fn check(
         return;
     };
 
-    // Script block checks (`script-setup`, `define-options`, `define-slots`, `define-model`)
+    // Script block checks (`define-options`, `define-slots`, `define-model`)
     let has_normal_script = doc.scripts.iter().any(|s| !s.setup);
     for script in &doc.scripts {
-        if script.setup {
-            if flags.script_setup {
-                // Report on the `setup` attribute inside `<script setup>` start tag.
-                let start_tag_str = script.start_tag.slice(doc.source);
-                let (s, e) = find_attr_span_in_tag(start_tag_str, script.start_tag.start, "setup")
-                    .unwrap_or((script.start_tag.start, script.start_tag.end));
-                out.push(Finding {
-                    rule: RULE_NAME,
-                    message: "`<script setup>` is not supported until Vue.js \"2.7.0\".".to_string(),
-                    start: s,
-                    end: e,
-                    edits: Vec::new(),
-                });
-            }
-            if flags.define_options || flags.define_slots || flags.define_model {
-                let allocator = Allocator::default();
-                let parsed =
-                    Source::from_str(script.content, script_source_type(script.lang), &allocator)
-                        .parse();
-                if parsed.diagnostics.is_empty() {
-                    check_script_setup_macros(
-                        &parsed.program,
-                        script.content,
-                        script.content_span.start,
-                        script.block_span.start,
-                        has_normal_script,
-                        &flags,
-                        out,
-                    );
-                }
-            }
+        if script.setup
+            && (flags.define_options || flags.define_slots || flags.define_model)
+            && let Some(program) = doc.parse_script(script)
+        {
+            check_script_setup_macros(
+                program,
+                script.content,
+                script.content_span.start,
+                script.block_span.start,
+                has_normal_script,
+                &flags,
+                out,
+            );
         }
     }
 
     // Style block checks (`style-css-vars-injection`)
     if flags.style_css_vars_injection {
         for style in &doc.styles {
-            check_style_css_v_bind(style.content, style.content_span.start, out);
+            for (outer_span, _, _) in crate::sfc::iter_style_v_bind_expressions(style) {
+                out.push(Finding {
+                    rule: RULE_NAME,
+                    message:
+                        "SFC CSS variable injection is not supported until Vue.js \"3.0.3\"."
+                            .to_string(),
+                    start: outer_span.start,
+                    end: outer_span.end,
+                    edits: Vec::new(),
+                });
+            }
         }
     }
 
@@ -377,25 +361,6 @@ pub fn check(
     {
         walk_template(root, tmpl_id, doc.source, &flags, out);
     }
-}
-
-fn find_attr_span_in_tag(tag_str: &str, tag_start: u32, name: &str) -> Option<(u32, u32)> {
-    let mut i = 0;
-    while let Some(rel) = tag_str[i..].find(name) {
-        let abs = i + rel;
-        let before_ok = abs > 0 && tag_str.as_bytes()[abs - 1].is_ascii_whitespace();
-        let after_idx = abs + name.len();
-        let after_ok = after_idx >= tag_str.len()
-            || matches!(tag_str.as_bytes()[after_idx], b' ' | b'\t' | b'\n' | b'\r' | b'>' | b'=' | b'/');
-        if before_ok && after_ok {
-            return Some((
-                tag_start + u32::try_from(abs).unwrap_or(0),
-                tag_start + u32::try_from(after_idx).unwrap_or(0),
-            ));
-        }
-        i = abs + 1;
-    }
-    None
 }
 
 fn check_script_setup_macros(
@@ -486,52 +451,6 @@ fn check_script_setup_macros(
     v.visit_program(program);
 }
 
-fn check_style_css_v_bind(content: &str, base: u32, out: &mut Vec<Finding>) {
-    let bytes = content.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'/' && i + 1 < bytes.len() && bytes[i + 1] == b'*' {
-            if let Some(end) = content[i + 2..].find("*/") {
-                i += 2 + end + 2;
-                continue;
-            }
-            break;
-        }
-        if bytes[i..].starts_with(b"v-bind(") {
-            let prev_ident = i > 0
-                && (bytes[i - 1].is_ascii_alphanumeric()
-                    || bytes[i - 1] == b'-'
-                    || bytes[i - 1] == b'_');
-            if !prev_ident {
-                let mut depth = 1usize;
-                let mut j = i + "v-bind(".len();
-                while j < bytes.len() && depth > 0 {
-                    match bytes[j] {
-                        b'(' => depth += 1,
-                        b')' => depth -= 1,
-                        _ => {}
-                    }
-                    if depth > 0 {
-                        j += 1;
-                    }
-                }
-                if depth == 0 {
-                    out.push(Finding {
-                        rule: RULE_NAME,
-                        message: "SFC CSS variable injection is not supported until Vue.js \">=3.0.3 || >=2.7.0 <3.0.0\".".to_string(),
-                        start: base + u32::try_from(i).unwrap_or(0),
-                        end: base + u32::try_from(j + 1).unwrap_or(0),
-                        edits: Vec::new(),
-                    });
-                    i = j + 1;
-                    continue;
-                }
-            }
-        }
-        i += 1;
-    }
-}
-
 fn walk_template(
     root: &Root<'_>,
     parent: NodeId,
@@ -560,16 +479,7 @@ fn check_element_unsupported(
         match &attr.kind {
             AttributeKind::Plain => {
                 let name = attr.name.slice(source);
-                if flags.slot_scope_attribute && name == "slot-scope" {
-                    out.push(Finding {
-                        rule: RULE_NAME,
-                        message: "`slot-scope` is not supported outside Vue.js \">=2.5.0 <3.0.0\"."
-                            .to_string(),
-                        start: attr.name.start,
-                        end: attr.name.end,
-                        edits: Vec::new(),
-                    });
-                } else if flags.is_attribute_with_vue_prefix
+                if flags.is_attribute_with_vue_prefix
                     && name == "is"
                     && let Some(val) = attr.value
                     && val.span.slice(source).starts_with("vue:")
@@ -588,76 +498,6 @@ fn check_element_unsupported(
             AttributeKind::Vue(dir) => {
                 let raw_name = dir.name.slice(source);
                 let canon = canonical_directive_name(raw_name);
-
-                if flags.dynamic_directive_arguments
-                    && let Some(arg) = dir.argument
-                    && arg.dynamic
-                {
-                    out.push(Finding {
-                        rule: RULE_NAME,
-                        message: "Dynamic arguments are not supported until Vue.js \"2.6.0\"."
-                            .to_string(),
-                        start: arg.span.start,
-                        end: arg.span.end,
-                        edits: Vec::new(),
-                    });
-                }
-
-                if flags.v_slot && canon == "slot" {
-                    let attr_span = attr.span();
-                    let edits = if el.key == "template" {
-                        build_v_slot_downgrade_edits(attr_span, dir, attr.value, source)
-                    } else {
-                        Vec::new()
-                    };
-                    out.push(Finding {
-                        rule: RULE_NAME,
-                        message: "`v-slot` is not supported until Vue.js \"2.6.0\".".to_string(),
-                        start: attr.name.start,
-                        end: attr.name.end,
-                        edits,
-                    });
-                }
-
-                if flags.v_model_argument
-                    && canon == "model"
-                    && let Some(arg) = dir.argument
-                {
-                    out.push(Finding {
-                        rule: RULE_NAME,
-                        message: "Argument on `v-model` is not supported until Vue.js \"3.0.0\"."
-                            .to_string(),
-                        start: arg.span.start,
-                        end: arg.span.end,
-                        edits: Vec::new(),
-                    });
-                }
-
-                if flags.v_model_custom_modifiers && canon == "model" {
-                    for &m in &dir.modifiers {
-                        if !BUILTIN_V_MODEL_MODIFIERS.contains(m.slice(source)) {
-                            out.push(Finding {
-                                rule: RULE_NAME,
-                                message:
-                                    "Custom modifiers on `v-model` are not supported until Vue.js \"3.0.0\"."
-                                        .to_string(),
-                                start: m.start,
-                                end: m.end,
-                                edits: Vec::new(),
-                            });
-                        }
-                    }
-                }
-
-                if flags.v_is && canon == "is" {
-                    out.push(Finding {
-                        rule: RULE_NAME,
-                        message: "`v-is` is not supported until Vue.js \"3.0.0\".".to_string(),
-                        start: attr.name.start,
-                        end: attr.name.end,
-                        edits: Vec::new(),
-                    });
-                }
 
                 if flags.v_memo && canon == "memo" {
                     out.push(Finding {
@@ -737,47 +577,5 @@ fn check_element_unsupported(
             }
             _ => {}
         }
-    }
-}
-
-fn build_v_slot_downgrade_edits(
-    attr_span: Span,
-    dir: &oxc_htmlish_parser::ast::VueDirective,
-    value: Option<oxc_htmlish_parser::ast::AttributeValue>,
-    source: &str,
-) -> Vec<Edit> {
-    if !dir.modifiers.is_empty() {
-        return Vec::new();
-    }
-    let mut parts = Vec::new();
-    if let Some(arg) = dir.argument {
-        let raw = arg.span.slice(source);
-        if raw.contains('.') && !arg.dynamic {
-            return Vec::new();
-        }
-        if arg.dynamic {
-            let inner = raw.strip_prefix('[').and_then(|s| s.strip_suffix(']')).unwrap_or(raw);
-            parts.push(format!(":slot=\"{inner}\""));
-        } else {
-            parts.push(format!("slot=\"{raw}\""));
-        }
-    }
-    if let Some(val) = value {
-        let q = u32::from(val.quote != Quote::None);
-        let vs = Span::new(val.span.start.saturating_sub(q), val.span.end + q);
-        parts.push(format!("slot-scope={}", vs.slice(source)));
-    }
-    if parts.is_empty() {
-        parts.push("slot".to_string());
-    }
-    vec![Edit { start: attr_span.start, end: attr_span.end, text: parts.join(" ") }]
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::ts(),
-        Some("tsx") => SourceType::tsx(),
-        Some("jsx") => SourceType::jsx(),
-        _ => SourceType::mjs(),
     }
 }

@@ -10,26 +10,27 @@ use oxc_parser::{ParseOptions, ParserReturn, Source};
 use oxc_span::{GetSpan, SourceType};
 use rustc_hash::FxHashSet;
 
+/// Returned when a Vue template snippet does not parse cleanly as a single JS/TS expression.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ParseExpressionError;
+
 /// Parse a template expression (`{{ expr }}`, `:prop="expr"`, `v-if="expr"`) as TypeScript,
 /// returning `Ok(expr)` only when the entire trimmed input parses cleanly as a single expression.
 ///
 /// # Errors
 ///
-/// Returns `Err(offset)` with the first syntax error's relative byte offset when parsing fails.
+/// Returns `Err(ParseExpressionError)` when parsing fails or trailing non-comment tokens remain.
 pub fn parse_expression<'a>(
     allocator: &'a Allocator,
     source: &'a str,
-) -> Result<Expression<'a>, Option<u32>> {
+) -> Result<Expression<'a>, ParseExpressionError> {
     let trimmed = source.trim();
     if let Ok(expr) = Source::from_str(trimmed, SourceType::ts(), allocator).parse_expression()
         && is_empty_js(&trimmed[expr.span().end as usize..])
     {
         return Ok(expr);
     }
-    let wrapped = format!("({source}\n);");
-    let err_alloc = Allocator::default();
-    let parsed = Source::from_str(&wrapped, SourceType::ts(), &err_alloc).parse();
-    Err(first_diagnostic_offset(&parsed, 1))
+    Err(ParseExpressionError)
 }
 
 /// Validate a template expression (expression mode, or statement mode for `v-on` handlers),
@@ -142,29 +143,8 @@ pub fn extract_v_for_binding_names(aliases: &str, out: &mut Vec<String>) {
 }
 
 fn collect_binding_pattern_names(pattern: &BindingPattern<'_>, out: &mut Vec<String>) {
-    match pattern {
-        BindingPattern::BindingIdentifier(id) => out.push(id.name.to_string()),
-        BindingPattern::ObjectPattern(obj) => {
-            for prop in &obj.properties {
-                collect_binding_pattern_names(&prop.value, out);
-            }
-            if let Some(rest) = &obj.rest {
-                collect_binding_pattern_names(&rest.argument, out);
-            }
-        }
-        BindingPattern::ArrayPattern(arr) => {
-            for elem in &arr.elements {
-                if let Some(binding) = elem.as_binding_pattern() {
-                    collect_binding_pattern_names(binding, out);
-                }
-            }
-            if let Some(rest) = &arr.rest {
-                collect_binding_pattern_names(&rest.argument, out);
-            }
-        }
-        BindingPattern::AssignmentPattern(assign) => {
-            collect_binding_pattern_names(&assign.left, out);
-        }
+    for ident in pattern.get_binding_identifiers() {
+        out.push(ident.name.to_string());
     }
 }
 
@@ -486,25 +466,61 @@ pub fn is_empty_js(source: &str) -> bool {
 }
 
 /// Unwrap enclosing parentheses only.
-pub fn unwrap_parens<'a>(mut expression: &'a Expression<'a>) -> &'a Expression<'a> {
-    while let Expression::ParenthesizedExpression(paren) = expression {
-        expression = &paren.expression;
-    }
-    expression
+pub fn unwrap_parens<'a>(expression: &'a Expression<'a>) -> &'a Expression<'a> {
+    expression.without_parentheses()
 }
 
 /// Unwrap enclosing parentheses and TypeScript type assertions (`!`, `as`, `satisfies`, `<T>`).
-pub fn unwrap_parens_and_ts<'a>(mut expression: &'a Expression<'a>) -> &'a Expression<'a> {
-    loop {
-        expression = match expression {
-            Expression::ParenthesizedExpression(paren) => &paren.expression,
-            Expression::TSNonNullExpression(non_null) => &non_null.expression,
-            Expression::TSAsExpression(ts_as) => &ts_as.expression,
-            Expression::TSSatisfiesExpression(sat) => &sat.expression,
-            Expression::TSTypeAssertion(assert) => &assert.expression,
-            _ => return expression,
-        };
+pub fn unwrap_parens_and_ts<'a>(expression: &'a Expression<'a>) -> &'a Expression<'a> {
+    expression.get_inner_expression()
+}
+
+/// Extract a static string value from a string literal or no-substitution template literal.
+pub fn string_literal_value<'a>(expr: &'a Expression<'a>) -> Option<&'a str> {
+    match expr.without_parentheses() {
+        Expression::StringLiteral(s) => s.value.as_str(),
+        Expression::TemplateLiteral(t) => t.single_quasi()?.as_str(),
+        _ => None,
     }
+}
+
+/// Split `input` on top-level commas, respecting balanced `()[]{}`, quotes, and escapes.
+pub fn split_top_level_commas(input: &str) -> Vec<&str> {
+    let bytes = input.as_bytes();
+    let mut parts = Vec::new();
+    let mut start = 0usize;
+    let mut depth = 0i32;
+    let mut quote: Option<u8> = None;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if let Some(q) = quote {
+            if b == b'\\' {
+                i += 2;
+                continue;
+            }
+            if b == q {
+                quote = None;
+            }
+            i += 1;
+            continue;
+        }
+        match b {
+            b'\'' | b'"' | b'`' => quote = Some(b),
+            b'(' | b'[' | b'{' => depth += 1,
+            b')' | b']' | b'}' => depth -= 1,
+            b',' if depth == 0 => {
+                parts.push(input[start..i].trim());
+                start = i + 1;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    if start <= input.len() {
+        parts.push(input[start..].trim());
+    }
+    parts
 }
 
 /// Whether `expression` is a valid left-hand side target for `v-model` or `:prop.sync`.
@@ -573,14 +589,19 @@ pub fn script_source_type(lang: Option<&str>) -> SourceType {
         Some(l) if l.eq_ignore_ascii_case("tsx") => SourceType::tsx(),
         Some(l) if l.eq_ignore_ascii_case("jsx") => SourceType::jsx(),
         Some(l)
-            if l.eq_ignore_ascii_case("js")
-                || l.eq_ignore_ascii_case("mjs")
-                || l.eq_ignore_ascii_case("cjs") =>
+            if l.eq_ignore_ascii_case("ts")
+                || l.eq_ignore_ascii_case("mts")
+                || l.eq_ignore_ascii_case("cts") =>
         {
-            SourceType::mjs()
+            SourceType::ts()
         }
-        _ => SourceType::ts(),
+        _ => SourceType::mjs(),
     }
+}
+
+/// Map a standalone JS/TS module filename to an OXC [`SourceType`].
+pub fn module_source_type(filename: &str) -> SourceType {
+    SourceType::from_path(filename).unwrap_or_else(|_| SourceType::mjs())
 }
 
 /// Extract the byte offset of the primary diagnostic label relative to a wrapper prefix.

@@ -17,8 +17,7 @@ use oxc_htmlish_parser::{
     Span as HtmlSpan,
     ast::{AttributeKind, Interpolation, NodeId, NodeKind, Root},
 };
-use oxc_parser::Source;
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_span::{GetSpan, Span};
 use phf::{Set, phf_set};
 use rustc_hash::FxHashSet;
 use serde::Deserialize;
@@ -226,14 +225,11 @@ pub fn check_sfc(
     let mut setup_emit_var_name: Option<String> = None;
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         analyze_program(
-            &parsed.program,
+            program,
             filename,
             script.content_span.start,
             true,
@@ -263,18 +259,12 @@ pub fn check_sfc(
 }
 
 pub fn check_module(
-    source: &str,
+    program: &Program<'_>,
     filename: &str,
     config: &CrossBlockEmitConfig,
     out: &mut Vec<Finding>,
 ) {
     if !config.any_enabled() {
-        return;
-    }
-    let allocator = Allocator::default();
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::jsx());
-    let parsed = Source::from_str(source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
         return;
     }
     let mut components: Vec<ComponentEmitInfo> = Vec::new();
@@ -283,7 +273,7 @@ pub fn check_module(
     let mut setup_emit_var_name: Option<String> = None;
 
     analyze_program(
-        &parsed.program,
+        program,
         filename,
         0,
         false,
@@ -469,7 +459,13 @@ fn check_setup_macro_expr(
             } else if let Some(type_args) = &call.type_arguments
                 && let Some(first_ty) = type_args.params.first()
             {
-                extract_emits_from_ts_type(first_ty, program, base, info);
+                extract_emits_from_ts_type(
+                    first_ty,
+                    program,
+                    base,
+                    info,
+                    &mut FxHashSet::default(),
+                );
             }
         }
         "defineProps" => {
@@ -648,11 +644,12 @@ fn extract_emits_from_expr(
     }
 }
 
-fn extract_emits_from_ts_type(
-    ty: &TSType<'_>,
-    program: &Program<'_>,
+fn extract_emits_from_ts_type<'a>(
+    ty: &TSType<'a>,
+    program: &Program<'a>,
     base: u32,
     info: &mut ComponentEmitInfo,
+    visited: &mut FxHashSet<&'a str>,
 ) {
     match ty {
         TSType::TSTypeLiteral(lit) => {
@@ -687,7 +684,16 @@ fn extract_emits_from_ts_type(
                 for stmt in &program.body {
                     match stmt {
                         Statement::TSTypeAliasDeclaration(ta) if ta.id.name == id.name => {
-                            extract_emits_from_ts_type(&ta.type_annotation, program, base, info);
+                            if visited.insert(ta.id.name.as_str()) {
+                                extract_emits_from_ts_type(
+                                    &ta.type_annotation,
+                                    program,
+                                    base,
+                                    info,
+                                    visited,
+                                );
+                                visited.remove(ta.id.name.as_str());
+                            }
                             resolved = true;
                         }
                         Statement::TSInterfaceDeclaration(iface) if iface.id.name == id.name => {
@@ -698,7 +704,16 @@ fn extract_emits_from_ts_type(
                             oxc_ast::ast::Declaration::TSTypeAliasDeclaration(ta)
                                 if ta.id.name == id.name =>
                             {
-                                extract_emits_from_ts_type(&ta.type_annotation, program, base, info);
+                                if visited.insert(ta.id.name.as_str()) {
+                                    extract_emits_from_ts_type(
+                                        &ta.type_annotation,
+                                        program,
+                                        base,
+                                        info,
+                                        visited,
+                                    );
+                                    visited.remove(ta.id.name.as_str());
+                                }
                                 resolved = true;
                             }
                             oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface)
@@ -721,11 +736,11 @@ fn extract_emits_from_ts_type(
         }
         TSType::TSIntersectionType(inter) => {
             for t in &inter.types {
-                extract_emits_from_ts_type(t, program, base, info);
+                extract_emits_from_ts_type(t, program, base, info, visited);
             }
         }
         TSType::TSParenthesizedType(p) => {
-            extract_emits_from_ts_type(&p.type_annotation, program, base, info);
+            extract_emits_from_ts_type(&p.type_annotation, program, base, info, visited);
         }
         _ => info.has_unknown_emit = true,
     }
@@ -1424,20 +1439,5 @@ fn prop_static_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 }
 
 fn string_literal_value<'a>(expr: &'a Expression<'a>) -> Option<&'a str> {
-    match unwrap_parens(expr) {
-        Expression::StringLiteral(s) => s.value.as_str(),
-        Expression::TemplateLiteral(t) if t.expressions.is_empty() => {
-            t.quasis.first().and_then(|q| q.value.cooked.as_ref().and_then(|c| c.as_str()))
-        }
-        _ => None,
-    }
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::ts(),
-        Some("tsx") => SourceType::tsx(),
-        Some("jsx") => SourceType::jsx(),
-        _ => SourceType::mjs(),
-    }
+    crate::expr::string_literal_value(expr)
 }

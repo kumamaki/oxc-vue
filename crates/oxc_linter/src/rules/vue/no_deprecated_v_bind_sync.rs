@@ -15,7 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedVBindSync,
     vue,
     correctness,
-    fix,
+    conditional_fix,
     version = "next",
     short_description =
         "Disallow use of deprecated `.sync` modifier on `v-bind` directive (in Vue.js 3.0.0+).",

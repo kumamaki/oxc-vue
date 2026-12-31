@@ -1,7 +1,7 @@
 //! Component-structure and script-level Vue rules:
 //! - `vue/component-api-style`
-//! - `script/define-macros-order`
-//! - `script/order-in-components`
+//! - `vue/define-macros-order`
+//! - `vue/order-in-components`
 //! - `vue/match-component-file-name`
 //! - `vue/require-expose`
 //! - `vue/sort-keys`
@@ -10,15 +10,13 @@
 use std::path::Path;
 
 use cow_utils::CowUtils;
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, ArrowFunctionBody, ArrowFunctionExpression, BinaryOperator, BindingPattern,
     CallExpression, ExportDefaultDeclarationKind, Expression, Function, ObjectExpression,
     ObjectProperty, ObjectPropertyKind, Program, PropertyKey, Statement, UnaryOperator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Source;
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_span::{GetSpan, Span};
 use phf::{Set, phf_set};
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Deserialize;
@@ -47,7 +45,6 @@ pub const RULE_JSX_USES_VARS: &str = "vue/jsx-uses-vars";
 pub struct ComponentApiAllows {
     pub script_setup: bool,
     pub composition: bool,
-    pub composition_vue2: bool,
     pub options: bool,
 }
 
@@ -60,16 +57,10 @@ pub struct ComponentApiStyleOptions {
 impl Default for ComponentApiStyleOptions {
     fn default() -> Self {
         Self {
-            allows_sfc: ComponentApiAllows {
-                script_setup: true,
-                composition: true,
-                composition_vue2: false,
-                options: false,
-            },
+            allows_sfc: ComponentApiAllows { script_setup: true, composition: true, options: false },
             allows_other: ComponentApiAllows {
                 script_setup: false,
                 composition: true,
-                composition_vue2: false,
                 options: false,
             },
         }
@@ -94,12 +85,8 @@ impl ComponentApiStyleOptions {
         if styles.is_empty() {
             return Err("Expected at least 1 API style.".to_string());
         }
-        let mut sfc = ComponentApiAllows {
-            script_setup: false,
-            composition: false,
-            composition_vue2: false,
-            options: false,
-        };
+        let mut sfc =
+            ComponentApiAllows { script_setup: false, composition: false, options: false };
         let mut other = sfc;
         let mut seen = FxHashSet::default();
         for s in styles {
@@ -112,10 +99,6 @@ impl ComponentApiStyleOptions {
                     sfc.composition = true;
                     other.composition = true;
                 }
-                "composition-vue2" => {
-                    sfc.composition_vue2 = true;
-                    other.composition_vue2 = true;
-                }
                 "options" => {
                     sfc.options = true;
                     other.options = true;
@@ -123,9 +106,8 @@ impl ComponentApiStyleOptions {
                 _ => return Err(format!("Unknown API style '{s}'.")),
             }
         }
-        if !other.composition && !other.composition_vue2 && !other.options {
+        if !other.composition && !other.options {
             other.composition = true;
-            other.composition_vue2 = true;
             other.options = true;
         }
         Ok(Self { allows_sfc: sfc, allows_other: other })
@@ -525,14 +507,11 @@ pub fn check_sfc(
         .and_then(|opts| MatchFileNameState::new(filename, opts));
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let source_type = script_source_type(script.lang);
-        let parsed = Source::from_str(script.content, source_type, &allocator).parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         run_program_checks(
-            &parsed.program,
+            program,
             script.content,
             doc.source,
             filename,
@@ -552,6 +531,7 @@ pub fn check_sfc(
 }
 
 pub fn check_module(
+    program: &Program<'_>,
     source: &str,
     filename: &str,
     config: &ScriptComponentConfig,
@@ -560,19 +540,13 @@ pub fn check_module(
     if !config.any_enabled() {
         return;
     }
-    let allocator = Allocator::default();
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::jsx());
-    let parsed = Source::from_str(source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
-        return;
-    }
     let mut match_file_ctx = config
         .match_component_file_name
         .as_ref()
         .and_then(|opts| MatchFileNameState::new(filename, opts));
 
     run_program_checks(
-        &parsed.program,
+        program,
         source,
         source,
         filename,
@@ -989,10 +963,6 @@ static OPTIONS_API_OPTIONS: Set<&'static str> = phf_set! {
 
 static COMPOSITION_API_OPTIONS: Set<&'static str> = phf_set! { "setup" };
 
-static COMPOSITION_API_VUE2_OPTIONS: Set<&'static str> = phf_set! {
-    "setup", "render", "renderTracked", "renderTriggered",
-};
-
 static LIFECYCLE_HOOK_OPTIONS: Set<&'static str> = phf_set! {
     "beforeCreate", "created", "beforeMount", "mounted", "beforeUpdate", "updated",
     "activated", "deactivated", "beforeDestroy", "beforeUnmount", "destroyed", "unmounted",
@@ -1007,9 +977,6 @@ fn build_allowed_phrase(allows: ComponentApiAllows) -> String {
     if allows.composition {
         phrases.push("Composition API");
     }
-    if allows.composition_vue2 {
-        phrases.push("Composition API (Vue 2)");
-    }
     if allows.options {
         phrases.push("Options API");
     }
@@ -1022,7 +989,7 @@ fn build_allowed_phrase(allows: ComponentApiAllows) -> String {
 }
 
 fn is_prefer_script_setup(allows: ComponentApiAllows) -> bool {
-    allows.script_setup && !allows.composition && !allows.composition_vue2 && !allows.options
+    allows.script_setup && !allows.composition && !allows.options
 }
 
 fn build_option_phrase(name: &str) -> String {
@@ -1042,13 +1009,12 @@ fn check_component_api_style_obj(
     allows: ComponentApiAllows,
     out: &mut Vec<Finding>,
 ) {
-    if (allows.composition || allows.composition_vue2) && allows.options {
+    if allows.composition && allows.options {
         return;
     }
-    let apis: [(bool, &Set<&'static str>, &'static str); 3] = [
+    let apis: [(bool, &Set<&'static str>, &'static str); 2] = [
         (allows.composition, &COMPOSITION_API_OPTIONS, "Composition API"),
         (allows.options, &OPTIONS_API_OPTIONS, "Options API"),
-        (allows.composition_vue2, &COMPOSITION_API_VUE2_OPTIONS, "Composition API (Vue 2)"),
     ];
     for prop in &obj.properties {
         let key = match prop {
@@ -1535,29 +1501,26 @@ fn find_token_after_comma(src: &str, after: usize) -> Option<usize> {
             i += 1;
             continue;
         }
+        if bytes[i] == b'/' && bytes.get(i + 1) == Some(&b'/') {
+            i += 2;
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if bytes[i] == b'/' && bytes.get(i + 1) == Some(&b'*') {
+            if let Some(end) = src[i + 2..].find("*/") {
+                i += 2 + end + 2;
+                continue;
+            }
+            return None;
+        }
         if bytes[i] == b',' {
             return Some(i + 1);
         }
         return None;
     }
     None
-}
-
-fn find_prev_token_end_and_start(src: &str, obj_start: usize, before: usize) -> (usize, usize) {
-    let bytes = src.as_bytes();
-    let mut i = before;
-    while i > obj_start {
-        i -= 1;
-        if bytes[i].is_ascii_whitespace() {
-            continue;
-        }
-        if bytes[i] == b',' || bytes[i] == b'{' {
-            return (i, i + 1);
-        }
-        // Skip line/block comments conservatively by returning right after previous property.
-        return (i, i + 1);
-    }
-    (obj_start, obj_start + 1)
 }
 
 fn build_reorder_prop_edits(
@@ -1575,11 +1538,10 @@ fn build_reorder_prop_edits(
         obj.span.start as usize
     };
     let (before_tok_start, before_tok_end) = if curr_idx > 0 {
-        if let Some(comma_end) = find_token_after_comma(script_src, prev_end) {
-            (comma_end - 1, comma_end)
-        } else {
-            find_prev_token_end_and_start(script_src, obj.span.start as usize, curr_span.start as usize)
-        }
+        let Some(comma_end) = find_token_after_comma(script_src, prev_end) else {
+            return Vec::new();
+        };
+        (comma_end - 1, comma_end)
     } else {
         (obj.span.start as usize, obj.span.start as usize + 1)
     };
@@ -1587,6 +1549,13 @@ fn build_reorder_prop_edits(
     let code_start = before_tok_end;
     let code_end = after_comma.unwrap_or(curr_span.end as usize);
     let remove_start = if after_comma.is_some() { code_start } else { before_tok_start };
+    if code_start > code_end
+        || !script_src.is_char_boundary(remove_start)
+        || !script_src.is_char_boundary(code_start)
+        || !script_src.is_char_boundary(code_end)
+    {
+        return Vec::new();
+    }
 
     let mut prop_code = script_src[code_start..code_end].to_string();
     if after_comma.is_none() {
@@ -2142,13 +2111,4 @@ fn natural_compare(a: &str, b: &str) -> std::cmp::Ordering {
         }
     }
     ab.len().cmp(&bb.len())
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::ts(),
-        Some("tsx") => SourceType::tsx(),
-        Some("jsx") => SourceType::jsx(),
-        _ => SourceType::mjs(),
-    }
 }

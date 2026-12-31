@@ -1,12 +1,10 @@
 //! `vue/prefer-define-options` — enforce `defineOptions` instead of `export default` alongside `<script setup>`.
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{CallExpression, Statement};
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Source;
 use oxc_span::GetSpan;
 
-use crate::{Edit, Finding, expr::script_source_type, sfc::SfcDocument};
+use crate::{Edit, Finding, sfc::SfcDocument};
 
 pub const RULE_NAME: &str = "vue/prefer-define-options";
 
@@ -19,40 +17,29 @@ pub fn check(doc: &SfcDocument<'_>, out: &mut Vec<Finding>) {
     };
 
     // Parse `<script setup>` to locate `defineOptions(...)` and the last `import` declaration.
-    let setup_alloc = Allocator::default();
-    let setup_parsed =
-        Source::from_str(script_setup.content, script_source_type(script_setup.lang), &setup_alloc)
-            .parse();
-    if !setup_parsed.diagnostics.is_empty() {
+    let Some(setup_program) = doc.parse_script(script_setup) else {
         return;
-    }
+    };
 
     let mut has_define_options = false;
     let mut last_import_end: Option<u32> = None;
-    for stmt in &setup_parsed.program.body {
+    for stmt in &setup_program.body {
         if let Statement::ImportDeclaration(import_decl) = stmt {
             last_import_end = Some(script_setup.content_span.start + import_decl.span.end);
         }
     }
     let mut setup_finder = DefineOptionsFinder { found: false };
-    setup_finder.visit_program(&setup_parsed.program);
+    setup_finder.visit_program(setup_program);
     if setup_finder.found {
         has_define_options = true;
     }
 
     // Parse normal `<script>` to locate `export default ...`.
-    let normal_alloc = Allocator::default();
-    let normal_parsed = Source::from_str(
-        normal_script.content,
-        script_source_type(normal_script.lang),
-        &normal_alloc,
-    )
-    .parse();
-    if !normal_parsed.diagnostics.is_empty() {
+    let Some(normal_program) = doc.parse_script(normal_script) else {
         return;
-    }
+    };
 
-    let Some(export_default) = normal_parsed.program.body.iter().find_map(|stmt| match stmt {
+    let Some(export_default) = normal_program.body.iter().find_map(|stmt| match stmt {
         Statement::ExportDefaultDeclaration(decl) => Some(decl),
         _ => None,
     }) else {

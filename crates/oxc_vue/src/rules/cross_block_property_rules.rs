@@ -18,8 +18,7 @@ use oxc_htmlish_parser::{
     Span as HtmlSpan,
     ast::{AttributeKind, Element, Interpolation, NodeId, NodeKind, Root},
 };
-use oxc_parser::Source;
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_span::{GetSpan, Span};
 use phf::{Set, phf_set};
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Deserialize;
@@ -272,6 +271,7 @@ pub fn check_sfc(
 }
 
 pub fn check_module(
+    program: &Program<'_>,
     source: &str,
     filename: &str,
     config: &CrossBlockPropertyConfig,
@@ -280,28 +280,23 @@ pub fn check_module(
     if !config.any_enabled() {
         return;
     }
-    let allocator = Allocator::default();
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::jsx());
-    let parsed = Source::from_str(source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
-        return;
-    }
     let is_jsx = Path::new(filename)
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("jsx") || e.eq_ignore_ascii_case("tsx"));
+    let vue_objs = collect_vue_objects(program, false, is_jsx);
 
     if let Some(opts) = config.no_mutating_props {
-        for vo in collect_vue_objects(&parsed.program, false, is_jsx) {
+        for vo in &vue_objs {
             check_mutating_props_in_vue_obj(vo.obj, 0, opts, out);
         }
     }
     if let Some(opts) = &config.no_undef_properties {
-        for vo in collect_vue_objects(&parsed.program, false, is_jsx) {
+        for vo in &vue_objs {
             check_undef_properties_in_vue_obj(vo.obj, 0, opts, None, out);
         }
     }
     if let Some(opts) = &config.no_unused_properties {
-        for vo in collect_vue_objects(&parsed.program, false, is_jsx) {
+        for vo in &vue_objs {
             check_unused_properties_in_vue_obj(
                 vo.obj,
                 source,
@@ -317,7 +312,7 @@ pub fn check_module(
         }
     }
     if config.no_use_computed_like_method {
-        for vo in collect_vue_objects(&parsed.program, false, is_jsx) {
+        for vo in &vue_objs {
             check_computed_like_method_in_obj(vo.obj, 0, None, out);
         }
     }
@@ -342,20 +337,17 @@ fn check_no_mutating_props_sfc(
     let mut tmpl_props: Option<MutatingPropsInfo> = None;
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         let base = script.content_span.start;
         if script.setup {
             let mut info =
                 MutatingPropsInfo { props_obj_name: None, prop_names: FxHashSet::default() };
             let mut destructured_props: FxHashMap<String, String> = FxHashMap::default();
-            let top_level_vars = collect_top_level_var_names(&parsed.program);
+            let top_level_vars = collect_top_level_var_names(program);
 
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExpressionStatement(es) = stmt
                     && let Some(props) = extract_define_props_names(&es.expression)
                 {
@@ -406,7 +398,7 @@ fn check_no_mutating_props_sfc(
 
             // Check mutations of `props.x` and destructured props in `<script setup>`.
             check_prop_var_mutations_in_program(
-                &parsed.program,
+                program,
                 base,
                 info.props_obj_name.as_deref(),
                 &destructured_props,
@@ -415,7 +407,7 @@ fn check_no_mutating_props_sfc(
             );
             tmpl_props = Some(info);
         } else {
-            for vo in collect_vue_objects(&parsed.program, true, false) {
+            for vo in collect_vue_objects(program, true, false) {
                 check_mutating_props_in_vue_obj(vo.obj, base, opts, out);
                 if tmpl_props.is_none() || vo.is_sfc_export {
                     let prop_names = extract_options_prop_names(vo.obj);
@@ -991,7 +983,7 @@ fn check_no_undef_properties_sfc(
         collect_template_vm_refs(root, tmpl_id, doc.source, &mut scopes, &mut tmpl_refs);
     }
     for style in &doc.styles {
-        collect_style_v_bind_refs(style.content, style.content_span.start, &mut tmpl_refs);
+        collect_style_v_bind_refs(style, &mut tmpl_refs);
     }
 
     let has_script_setup = doc.scripts.iter().any(|s| s.setup);
@@ -1000,16 +992,13 @@ fn check_no_undef_properties_sfc(
     let mut checked_template = false;
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         let base = script.content_span.start;
         if script.setup {
-            setup_defined.extend(collect_top_level_var_names(&parsed.program));
-            for stmt in &parsed.program.body {
+            setup_defined.extend(collect_top_level_var_names(program));
+            for stmt in &program.body {
                 if let Statement::ExpressionStatement(es) = stmt {
                     if let Some(props) = extract_define_props_names(&es.expression) {
                         setup_defined.extend(props);
@@ -1039,7 +1028,7 @@ fn check_no_undef_properties_sfc(
             }
             checked_template = true;
         } else {
-            for vo in collect_vue_objects(&parsed.program, true, false) {
+            for vo in collect_vue_objects(program, true, false) {
                 let pass_tmpl = !has_script_setup && !checked_template && vo.is_sfc_export;
                 check_undef_properties_in_vue_obj(
                     vo.obj,
@@ -1260,19 +1249,16 @@ fn check_no_unused_properties_sfc(
     }
     for style in &doc.styles {
         let mut style_refs = Vec::new();
-        collect_style_v_bind_refs(style.content, style.content_span.start, &mut style_refs);
+        collect_style_v_bind_refs(style, &mut style_refs);
         for r in style_refs {
             tmpl_used_names.insert(r.name);
         }
     }
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         let base = script.content_span.start;
 
         if script.setup && opts.groups.contains("props") {
@@ -1280,7 +1266,7 @@ fn check_no_unused_properties_sfc(
             let mut props_var: Option<String> = None;
             let mut props_destructured_used: FxHashSet<String> = FxHashSet::default();
 
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExpressionStatement(es) = stmt {
                     collect_define_props_decls(&es.expression, base, &mut declared);
                     if let Some((m_name, m_span)) = extract_define_model_decl(&es.expression, base) {
@@ -1331,7 +1317,7 @@ fn check_no_unused_properties_sfc(
                         used.extend(nested.iter().cloned());
                     }
                     collect_obj_var_member_uses(
-                        &parsed.program,
+                        program,
                         pv,
                         opts.unknown_member_as_unreferenced,
                         opts.return_as_unreferenced,
@@ -1355,7 +1341,7 @@ fn check_no_unused_properties_sfc(
                 }
             }
         } else {
-            for vo in collect_vue_objects(&parsed.program, true, false) {
+            for vo in collect_vue_objects(program, true, false) {
                 check_unused_properties_in_vue_obj(
                     vo.obj,
                     script.content,
@@ -1496,14 +1482,11 @@ fn check_no_use_computed_like_method_sfc(doc: &SfcDocument<'_>, out: &mut Vec<Fi
         if script.setup {
             continue;
         }
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         let base = script.content_span.start;
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        for vo in collect_vue_objects(program, true, false) {
             let pass_tmpl = !checked_template && vo.is_sfc_export;
             check_computed_like_method_in_obj(
                 vo.obj,
@@ -3219,7 +3202,10 @@ fn collect_js_used_and_nested(
     }
 }
 
-fn collect_style_v_bind_refs(content: &str, base: u32, out: &mut Vec<TemplatePropRef>) {
+fn collect_style_v_bind_refs(
+    style: &crate::sfc::StyleBlock<'_>,
+    out: &mut Vec<TemplatePropRef>,
+) {
     struct StyleRefVisitor<'a> {
         base: u32,
         out: &'a mut Vec<TemplatePropRef>,
@@ -3233,33 +3219,22 @@ fn collect_style_v_bind_refs(content: &str, base: u32, out: &mut Vec<TemplatePro
         }
     }
 
-    let bytes = content.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i..].starts_with(b"v-bind(") {
-            let start = i + "v-bind(".len();
-            if let Some(close_rel) = content[start..].find(')') {
-                let raw = content[start..start + close_rel].trim();
-                let rel = raw.as_ptr() as usize - content.as_ptr() as usize;
-                let (expr_str, expr_off) = if raw.len() >= 2
-                    && ((raw.starts_with('\'') && raw.ends_with('\''))
-                        || (raw.starts_with('"') && raw.ends_with('"')))
-                {
-                    (&raw[1..raw.len() - 1], rel + 1)
-                } else {
-                    (raw, rel)
-                };
-                let allocator = Allocator::default();
-                if let Ok(expr) = parse_expression(&allocator, expr_str) {
-                    let expr_base = base + u32::try_from(expr_off).unwrap_or(0);
-                    let mut sv = StyleRefVisitor { base: expr_base, out };
-                    sv.visit_expression(&expr);
-                }
-                i = start + close_rel + 1;
-                continue;
-            }
+    for (_, inner_span, raw_slice) in crate::sfc::iter_style_v_bind_expressions(style) {
+        let raw = raw_slice.trim();
+        let rel = u32::try_from(raw.as_ptr() as usize - raw_slice.as_ptr() as usize).unwrap_or(0);
+        let (expr_str, expr_base) = if raw.len() >= 2
+            && ((raw.starts_with('\'') && raw.ends_with('\''))
+                || (raw.starts_with('"') && raw.ends_with('"')))
+        {
+            (&raw[1..raw.len() - 1], inner_span.start + rel + 1)
+        } else {
+            (raw, inner_span.start + rel)
+        };
+        let allocator = Allocator::default();
+        if let Ok(expr) = parse_expression(&allocator, expr_str) {
+            let mut sv = StyleRefVisitor { base: expr_base, out };
+            sv.visit_expression(&expr);
         }
-        i += 1;
     }
 }
 
@@ -3448,20 +3423,5 @@ fn prop_static_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 }
 
 fn string_literal_value<'a>(expr: &'a Expression<'a>) -> Option<&'a str> {
-    match unwrap_parens(expr) {
-        Expression::StringLiteral(s) => s.value.as_str(),
-        Expression::TemplateLiteral(t) if t.expressions.is_empty() => {
-            t.quasis.first().and_then(|q| q.value.cooked.as_ref().and_then(|c| c.as_str()))
-        }
-        _ => None,
-    }
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::ts(),
-        Some("tsx") => SourceType::tsx(),
-        Some("jsx") => SourceType::jsx(),
-        _ => SourceType::mjs(),
-    }
+    crate::expr::string_literal_value(expr)
 }

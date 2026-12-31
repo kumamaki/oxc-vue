@@ -15,7 +15,7 @@ use rustc_hash::FxHashSet;
 
 use crate::{
     Finding,
-    expr::{extract_v_for_binding_names, script_source_type, split_v_for_raw},
+    expr::{extract_v_for_binding_names, split_v_for_raw},
     sfc::{SfcDocument, has_v_pre},
 };
 
@@ -32,15 +32,18 @@ pub fn check_sfc(doc: &SfcDocument<'_>, out: &mut Vec<Finding>) {
     }
 
     for script in &doc.scripts {
-        let source_type = script_source_type(script.lang);
-        check_script_source(
-            script.content,
-            script.content_span.start,
-            source_type,
-            true,
-            script.setup,
-            out,
-        );
+        if !script.content.contains("$el") {
+            continue;
+        }
+        if let Some(program) = doc.parse_script(script) {
+            let mut visitor = ScriptVisitor {
+                base: script.content_span.start,
+                is_vue_file: true,
+                vue_depth: usize::from(script.setup),
+                out,
+            };
+            visitor.visit_program(program);
+        }
     }
 }
 
@@ -74,19 +77,16 @@ fn walk_template(
                         continue;
                     };
                     if let Some(arg) = dir.argument
-                        && arg.dynamic
+                        && let Some((inner_span, inner_text)) =
+                            crate::sfc::dynamic_argument_inner(arg, source)
                     {
-                        let inner_start = arg.span.start + 1;
-                        let inner_end = arg.span.end.saturating_sub(1);
-                        if inner_start < inner_end {
-                            check_template_expression(
-                                &source[inner_start as usize..inner_end as usize],
-                                inner_start,
-                                false,
-                                bound_vars,
-                                out,
-                            );
-                        }
+                        check_template_expression(
+                            inner_text,
+                            inner_span.start,
+                            false,
+                            bound_vars,
+                            out,
+                        );
                     }
 
                     let dir_name = dir.name.slice(source);
@@ -295,31 +295,6 @@ impl<'a> Visit<'a> for TemplateExprVisitor<'_> {
         let mut ignored = Vec::new();
         collect_pattern_names(&decl.id, &mut self.bound_vars, &mut ignored);
     }
-}
-
-fn check_script_source(
-    script_source: &str,
-    base_offset: u32,
-    source_type: SourceType,
-    is_vue_file: bool,
-    is_script_setup: bool,
-    out: &mut Vec<Finding>,
-) {
-    if !script_source.contains("$el") {
-        return;
-    }
-    let allocator = Allocator::default();
-    let parsed = Source::from_str(script_source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
-        return;
-    }
-    let mut visitor = ScriptVisitor {
-        base: base_offset,
-        is_vue_file,
-        vue_depth: usize::from(is_script_setup),
-        out,
-    };
-    visitor.visit_program(&parsed.program);
 }
 
 struct ScriptVisitor<'out> {

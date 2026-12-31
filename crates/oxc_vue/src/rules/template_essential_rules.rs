@@ -1,7 +1,6 @@
 //! Essential template structure & attribute rules:
 //! - `vue/no-duplicate-attributes`
 //! - `vue/no-lone-template`
-//! - `vue/no-multiple-template-root`
 //! - `vue/no-template-key`
 //! - `vue/no-textarea-mustache`
 //! - `vue/no-v-text-v-html-on-component`
@@ -28,7 +27,6 @@ use crate::{
 
 pub const RULE_NO_DUPLICATE_ATTRIBUTES: &str = "vue/no-duplicate-attributes";
 pub const RULE_NO_LONE_TEMPLATE: &str = "vue/no-lone-template";
-pub const RULE_NO_MULTIPLE_TEMPLATE_ROOT: &str = "vue/no-multiple-template-root";
 pub const RULE_NO_TEMPLATE_KEY: &str = "vue/no-template-key";
 pub const RULE_NO_TEXTAREA_MUSTACHE: &str = "vue/no-textarea-mustache";
 pub const RULE_NO_V_TEXT_V_HTML_ON_COMPONENT: &str = "vue/no-v-text-v-html-on-component";
@@ -68,23 +66,6 @@ pub struct NoLoneTemplateOptions {
 
 impl NoLoneTemplateOptions {
     /// Parse ESLint options `[{ ignoreAccessible?: boolean }]`.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if options fail schema validation.
-    pub fn from_raw(raw: &[serde_json::Value]) -> Result<Self, String> {
-        parse_single_object(raw)
-    }
-}
-
-#[derive(Debug, Default, Clone, Copy, Deserialize)]
-#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
-pub struct NoMultipleTemplateRootOptions {
-    pub disallow_comments: bool,
-}
-
-impl NoMultipleTemplateRootOptions {
-    /// Parse ESLint options `[{ disallowComments?: boolean }]`.
     ///
     /// # Errors
     ///
@@ -225,7 +206,6 @@ fn format_directive_list(directives: &[String]) -> String {
 pub struct TemplateEssentialConfig {
     pub no_duplicate_attributes: Option<NoDuplicateAttributesOptions>,
     pub no_lone_template: Option<NoLoneTemplateOptions>,
-    pub no_multiple_template_root: Option<NoMultipleTemplateRootOptions>,
     pub no_template_key: bool,
     pub no_textarea_mustache: bool,
     pub no_v_text_v_html_on_component: Option<NoVTextVHtmlOnComponentOptions>,
@@ -238,7 +218,6 @@ impl TemplateEssentialConfig {
     pub const fn any_enabled(&self) -> bool {
         self.no_duplicate_attributes.is_some()
             || self.no_lone_template.is_some()
-            || self.no_multiple_template_root.is_some()
             || self.no_template_key
             || self.no_textarea_mustache
             || self.no_v_text_v_html_on_component.is_some()
@@ -262,106 +241,7 @@ pub fn check(doc: &SfcDocument<'_>, config: &TemplateEssentialConfig, out: &mut 
         return;
     };
 
-    if let Some(opts) = config.no_multiple_template_root {
-        check_no_multiple_template_root(root, template_id, doc.source, opts, out);
-    }
-
     walk_children(root, template_id, template_id, doc.source, config, out);
-}
-
-fn check_no_multiple_template_root(
-    root: &Root<'_>,
-    template_id: NodeId,
-    source: &str,
-    options: NoMultipleTemplateRootOptions,
-    out: &mut Vec<Finding>,
-) {
-    let mut root_elements: Vec<&Element<'_>> = Vec::new();
-    let mut extra_text = None;
-    let mut extra_element = None;
-    let mut is_v_if = false;
-
-    for (_, node) in root.children(template_id) {
-        match &node.kind {
-            NodeKind::Comment(_) => {
-                if options.disallow_comments {
-                    out.push(Finding {
-                        rule: RULE_NO_MULTIPLE_TEMPLATE_ROOT,
-                        message: "The template root disallows comments.".to_string(),
-                        start: node.span.start,
-                        end: node.span.end,
-                        edits: Vec::new(),
-                    });
-                }
-            }
-            NodeKind::Element(element) => {
-                if root_elements.is_empty() {
-                    root_elements.push(element);
-                    is_v_if =
-                        !has_v_pre(element, source) && get_directive(element, source, "if").is_some();
-                } else if is_v_if
-                    && !has_v_pre(element, source)
-                    && get_directive(element, source, "else-if").is_some()
-                {
-                    root_elements.push(element);
-                } else if is_v_if
-                    && !has_v_pre(element, source)
-                    && get_directive(element, source, "else").is_some()
-                {
-                    root_elements.push(element);
-                    is_v_if = false;
-                } else {
-                    extra_element = Some(node.span);
-                }
-            }
-            NodeKind::Text(_) | NodeKind::Interpolation(_) | NodeKind::Cdata
-                if !node.span.slice(source).trim().is_empty() =>
-            {
-                extra_text = Some(node.span);
-            }
-            _ => {}
-        }
-    }
-
-    if let Some(span) = extra_text {
-        out.push(Finding {
-            rule: RULE_NO_MULTIPLE_TEMPLATE_ROOT,
-            message: "The template root requires an element rather than texts.".to_string(),
-            start: span.start,
-            end: span.end,
-            edits: Vec::new(),
-        });
-    } else if let Some(span) = extra_element {
-        out.push(Finding {
-            rule: RULE_NO_MULTIPLE_TEMPLATE_ROOT,
-            message: "The template root requires exactly one element.".to_string(),
-            start: span.start,
-            end: span.end,
-            edits: Vec::new(),
-        });
-    } else {
-        for element in root_elements {
-            let name = element.key;
-            if matches!(name, "template" | "slot") {
-                out.push(Finding {
-                    rule: RULE_NO_MULTIPLE_TEMPLATE_ROOT,
-                    message: format!("The template root disallows '<{name}>' elements."),
-                    start: element.start_tag.start,
-                    end: element.start_tag.end,
-                    edits: Vec::new(),
-                });
-            }
-            if !has_v_pre(element, source) && get_directive(element, source, "for").is_some() {
-                out.push(Finding {
-                    rule: RULE_NO_MULTIPLE_TEMPLATE_ROOT,
-                    message: "The template root disallows 'v-for' directives.".to_string(),
-                    start: element.start_tag.start,
-                    end: element.start_tag.end,
-                    edits: Vec::new(),
-                });
-            }
-        }
-    }
 }
 
 fn walk_children(

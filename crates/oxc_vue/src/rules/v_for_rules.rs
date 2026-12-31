@@ -2,7 +2,6 @@
 //! - `vue/require-v-for-key`
 //! - `vue/no-use-v-if-with-v-for`
 //! - `vue/no-use-v-else-with-v-for`
-//! - `vue/no-v-for-template-key`
 //! - `vue/no-v-for-template-key-on-child`
 
 use oxc_allocator::Allocator;
@@ -17,15 +16,14 @@ use crate::{
         split_v_for_raw, unwrap_parens,
     },
     sfc::{
-        SfcDocument, get_bind_directive, get_directive, get_plain_attr, has_bind_directive,
-        has_v_pre, is_custom_component,
+        SfcDocument, get_bind_directive, get_directive, has_bind_directive, has_v_pre,
+        is_custom_component,
     },
 };
 
 pub const RULE_REQUIRE_V_FOR_KEY: &str = "vue/require-v-for-key";
 pub const RULE_NO_USE_V_IF_WITH_V_FOR: &str = "vue/no-use-v-if-with-v-for";
 pub const RULE_NO_USE_V_ELSE_WITH_V_FOR: &str = "vue/no-use-v-else-with-v-for";
-pub const RULE_NO_V_FOR_TEMPLATE_KEY: &str = "vue/no-v-for-template-key";
 pub const RULE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD: &str = "vue/no-v-for-template-key-on-child";
 
 #[derive(Debug, Default, Clone, Copy, Deserialize)]
@@ -52,12 +50,10 @@ impl NoUseVIfWithVForOptions {
 }
 
 #[derive(Debug, Default, Clone, Copy)]
-#[expect(clippy::struct_excessive_bools, reason = "one enable bit per v-for rule")]
 pub struct VForRuleConfig {
     pub require_v_for_key: bool,
     pub no_use_v_if_with_v_for: Option<NoUseVIfWithVForOptions>,
     pub no_use_v_else_with_v_for: bool,
-    pub no_v_for_template_key: bool,
     pub no_v_for_template_key_on_child: bool,
 }
 
@@ -66,7 +62,6 @@ impl VForRuleConfig {
         self.require_v_for_key
             || self.no_use_v_if_with_v_for.is_some()
             || self.no_use_v_else_with_v_for
-            || self.no_v_for_template_key
             || self.no_v_for_template_key_on_child
     }
 }
@@ -133,24 +128,8 @@ fn walk_children(
                 }
             }
 
-            if element.key == "template" {
-                if config.no_v_for_template_key
-                    && let Some(key_attr) = get_plain_attr(element, source, "key")
-                        .or_else(|| get_bind_directive(element, source, "key"))
-                {
-                    let span = key_attr.span();
-                    out.push(Finding {
-                        rule: RULE_NO_V_FOR_TEMPLATE_KEY,
-                        message: "'<template v-for>' cannot be keyed. Place the key on real elements instead.".to_string(),
-                        start: span.start,
-                        end: span.end,
-                        edits: Vec::new(),
-                    });
-                }
-
-                if config.no_v_for_template_key_on_child {
-                    check_no_v_for_template_key_on_child(root, id, element, v_for_attr, source, out);
-                }
+            if element.key == "template" && config.no_v_for_template_key_on_child {
+                check_no_v_for_template_key_on_child(root, id, element, v_for_attr, source, out);
             }
         }
 

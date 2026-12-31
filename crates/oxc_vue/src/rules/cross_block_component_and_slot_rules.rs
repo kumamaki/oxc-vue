@@ -338,7 +338,7 @@ pub fn check_sfc(
 }
 
 pub fn check_module(
-    source: &str,
+    program: &Program<'_>,
     filename: &str,
     config: &CrossBlockMiscConfig,
     out: &mut Vec<Finding>,
@@ -350,18 +350,11 @@ pub fn check_module(
         return;
     }
 
-    let allocator = Allocator::default();
-    let source_type = SourceType::from_path(filename).unwrap_or_else(|_| SourceType::jsx());
-    let parsed = Source::from_str(source, source_type, &allocator).parse();
-    if !parsed.diagnostics.is_empty() {
-        return;
-    }
-
     if config.no_deprecated_dollar_listeners_api || config.no_deprecated_dollar_scopedslots_api {
         let is_jsx = Path::new(filename)
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("jsx") || e.eq_ignore_ascii_case("tsx"));
-        for vo in collect_vue_objects(&parsed.program, false, is_jsx) {
+        for vo in collect_vue_objects(program, false, is_jsx) {
             check_dollar_apis_in_obj(
                 vo.obj,
                 0,
@@ -380,7 +373,7 @@ pub fn check_module(
                 || e.eq_ignore_ascii_case("cts")
         })
     {
-        check_typed_object_props_in_program(&parsed.program, 0, false, false, filename, out);
+        check_typed_object_props_in_program(program, 0, false, false, filename, out);
     }
 }
 
@@ -410,13 +403,10 @@ fn check_deprecated_dollar_apis_sfc(
         );
     }
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        };
+        for vo in collect_vue_objects(program, true, false) {
             check_dollar_apis_in_obj(
                 vo.obj,
                 script.content_span.start,
@@ -714,19 +704,16 @@ fn check_no_duplicate_attr_inheritance(
     // Check if `inheritAttrs: false` is set in `<script>` or `defineOptions({ inheritAttrs: false })`.
     let mut should_inherit_attrs = true;
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        };
+        for vo in collect_vue_objects(program, true, false) {
             if let Some(val) = find_inherit_attrs_bool(vo.obj) {
                 should_inherit_attrs = val;
             }
         }
         if script.setup {
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExpressionStatement(es) = stmt
                     && let Expression::CallExpression(call) = unwrap_parens(&es.expression)
                     && matches!(unwrap_parens(&call.callee), Expression::Identifier(id) if id.name == "defineOptions")
@@ -899,19 +886,16 @@ fn check_no_undef_components(
     }
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         if script.setup {
             collect_top_level_value_and_type_names(
-                &parsed.program,
+                program,
                 &mut setup_names,
                 &mut type_only_names,
             );
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExpressionStatement(es) = stmt
                     && let Expression::CallExpression(call) = unwrap_parens(&es.expression)
                     && matches!(unwrap_parens(&call.callee), Expression::Identifier(id) if id.name == "defineOptions")
@@ -923,7 +907,7 @@ fn check_no_undef_components(
                 }
             }
         } else {
-            for vo in collect_vue_objects(&parsed.program, true, false) {
+            for vo in collect_vue_objects(program, true, false) {
                 for (name, _) in extract_registered_components(vo.obj, script.content_span.start) {
                     add_option_name(&name, &mut option_names, &mut option_kebab_names);
                 }
@@ -1074,16 +1058,13 @@ fn check_no_undef_directives(
     let mut option_directives = FxHashSet::default();
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         if script.setup {
-            collect_top_level_value_and_type_names(&parsed.program, &mut setup_names, &mut type_only);
+            collect_top_level_value_and_type_names(program, &mut setup_names, &mut type_only);
         }
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        for vo in collect_vue_objects(program, true, false) {
             for name in extract_registered_directives(vo.obj) {
                 option_directives.insert(name);
             }
@@ -1187,13 +1168,10 @@ fn check_no_unused_components(
         if script.setup {
             continue;
         }
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        };
+        for vo in collect_vue_objects(program, true, false) {
             registered = extract_registered_components(vo.obj, script.content_span.start);
         }
     }
@@ -1585,10 +1563,8 @@ fn collect_refs_in_js(raw: &str, out: &mut FxHashSet<String>) {
     if trimmed.is_empty() {
         return;
     }
-    // Strip Vue 2 filter syntax (`expr | filterName`) so filter names are not treated as variable references.
-    let expr_part = strip_vue_filters(trimmed);
     let allocator = Allocator::default();
-    if let Ok(expr) = parse_expression(&allocator, expr_part) {
+    if let Ok(expr) = parse_expression(&allocator, trimmed) {
         for name in collect_referenced_identifiers(&expr) {
             out.insert(name);
         }
@@ -1610,42 +1586,6 @@ fn collect_refs_in_js(raw: &str, out: &mut FxHashSet<String>) {
     }
 }
 
-fn strip_vue_filters(expr: &str) -> &str {
-    let bytes = expr.as_bytes();
-    let mut depth = 0i32;
-    let mut quote: Option<u8> = None;
-    let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
-        if let Some(q) = quote {
-            if b == b'\\' {
-                i += 2;
-                continue;
-            }
-            if b == q {
-                quote = None;
-            }
-            i += 1;
-            continue;
-        }
-        match b {
-            b'\'' | b'"' | b'`' => quote = Some(b),
-            b'(' | b'[' | b'{' => depth += 1,
-            b')' | b']' | b'}' => depth -= 1,
-            b'|' if depth == 0 => {
-                let prev_pipe = i > 0 && bytes[i - 1] == b'|';
-                let next_pipe = i + 1 < bytes.len() && bytes[i + 1] == b'|';
-                if !prev_pipe && !next_pipe {
-                    return expr[..i].trim_end();
-                }
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    expr
-}
-
 // ---------------------------------------------------------------------------
 // 8. `vue/require-explicit-slots`
 // ---------------------------------------------------------------------------
@@ -1658,17 +1598,14 @@ fn check_require_explicit_slots(doc: &SfcDocument<'_>, out: &mut Vec<Finding>) {
     let mut defined_slots: FxHashSet<String> = FxHashSet::default();
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         let base = script.content_span.start;
         if script.setup {
-            collect_define_slots(&parsed.program, base, &mut defined_slots, out);
+            collect_define_slots(program, base, &mut defined_slots, out);
         }
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        for vo in collect_vue_objects(program, true, false) {
             collect_options_slots_type(vo.obj, base, &mut defined_slots, out);
         }
     }
@@ -1699,7 +1636,14 @@ fn collect_define_slots(
                 && let Some(ta) = &call.type_arguments
                 && let Some(first_ty) = ta.params.first()
             {
-                collect_slot_ts_type(first_ty, self.program, self.base, self.defined, self.out);
+                collect_slot_ts_type(
+                    first_ty,
+                    self.program,
+                    self.base,
+                    self.defined,
+                    self.out,
+                    &mut FxHashSet::default(),
+                );
             }
             walk::walk_call_expression(self, call);
         }
@@ -1708,12 +1652,13 @@ fn collect_define_slots(
     v.visit_program(program);
 }
 
-fn collect_slot_ts_type(
-    ty: &TSType<'_>,
-    program: &Program<'_>,
+fn collect_slot_ts_type<'a>(
+    ty: &TSType<'a>,
+    program: &Program<'a>,
     base: u32,
     defined: &mut FxHashSet<String>,
     out: &mut Vec<Finding>,
+    visited: &mut FxHashSet<&'a str>,
 ) {
     match ty {
         TSType::TSTypeLiteral(lit) => collect_slot_type_members(&lit.members, base, defined, out),
@@ -1725,7 +1670,17 @@ fn collect_slot_ts_type(
                             collect_slot_type_members(&iface.body.body, base, defined, out);
                         }
                         Statement::TSTypeAliasDeclaration(ta) if ta.id.name == id.name => {
-                            collect_slot_ts_type(&ta.type_annotation, program, base, defined, out);
+                            if visited.insert(ta.id.name.as_str()) {
+                                collect_slot_ts_type(
+                                    &ta.type_annotation,
+                                    program,
+                                    base,
+                                    defined,
+                                    out,
+                                    visited,
+                                );
+                                visited.remove(ta.id.name.as_str());
+                            }
                         }
                         Statement::ExportDeclaration(ed) => match &ed.declaration {
                             oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface)
@@ -1736,13 +1691,17 @@ fn collect_slot_ts_type(
                             oxc_ast::ast::Declaration::TSTypeAliasDeclaration(ta)
                                 if ta.id.name == id.name =>
                             {
-                                collect_slot_ts_type(
-                                    &ta.type_annotation,
-                                    program,
-                                    base,
-                                    defined,
-                                    out,
-                                );
+                                if visited.insert(ta.id.name.as_str()) {
+                                    collect_slot_ts_type(
+                                        &ta.type_annotation,
+                                        program,
+                                        base,
+                                        defined,
+                                        out,
+                                        visited,
+                                    );
+                                    visited.remove(ta.id.name.as_str());
+                                }
                             }
                             _ => {}
                         },
@@ -1753,11 +1712,11 @@ fn collect_slot_ts_type(
         }
         TSType::TSIntersectionType(inter) => {
             for t in &inter.types {
-                collect_slot_ts_type(t, program, base, defined, out);
+                collect_slot_ts_type(t, program, base, defined, out, visited);
             }
         }
         TSType::TSParenthesizedType(p) => {
-            collect_slot_ts_type(&p.type_annotation, program, base, defined, out);
+            collect_slot_ts_type(&p.type_annotation, program, base, defined, out, visited);
         }
         _ => {}
     }
@@ -1883,14 +1842,11 @@ fn check_require_typed_object_prop_sfc(doc: &SfcDocument<'_>, out: &mut Vec<Find
         return;
     }
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         check_typed_object_props_in_program(
-            &parsed.program,
+            program,
             script.content_span.start,
             true,
             script.setup,
@@ -2049,17 +2005,14 @@ fn check_prefer_use_template_ref(doc: &SfcDocument<'_>, out: &mut Vec<Finding>) 
 
     let mut script_refs: FxHashMap<String, (String, Span)> = FxHashMap::default();
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         let base = script.content_span.start;
         if script.setup {
-            collect_script_ref_decls(&parsed.program.body, base, &mut script_refs);
+            collect_script_ref_decls(&program.body, base, &mut script_refs);
         } else {
-            for vo in collect_vue_objects(&parsed.program, true, false) {
+            for vo in collect_vue_objects(program, true, false) {
                 for prop in &vo.obj.properties {
                     let body = match prop {
                         ObjectPropertyKind::MethodProperty(m)
@@ -2158,20 +2111,17 @@ fn check_no_unused_refs(doc: &SfcDocument<'_>, out: &mut Vec<Finding>) {
     }
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed = Source::from_str(script.content, script_source_type(script.lang), &allocator)
-            .parse();
-        if !parsed.diagnostics.is_empty() {
+        let Some(program) = doc.parse_script(script) else {
             continue;
-        }
+        };
         if script.setup {
             let mut dummy_types = FxHashSet::default();
-            collect_top_level_value_and_type_names(&parsed.program, &mut used_refs, &mut dummy_types);
+            collect_top_level_value_and_type_names(program, &mut used_refs, &mut dummy_types);
         }
-        for vo in collect_vue_objects(&parsed.program, true, false) {
+        for vo in collect_vue_objects(program, true, false) {
             collect_setup_returned_keys(vo.obj, &mut used_refs);
         }
-        collect_script_refs_usages(&parsed.program, &mut used_refs, &mut has_unknown);
+        collect_script_refs_usages(program, &mut used_refs, &mut has_unknown);
         if has_unknown {
             return;
         }
@@ -2886,20 +2836,5 @@ fn prop_static_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 }
 
 fn string_literal_value<'a>(expr: &'a Expression<'a>) -> Option<&'a str> {
-    match unwrap_parens(expr) {
-        Expression::StringLiteral(s) => s.value.as_str(),
-        Expression::TemplateLiteral(t) if t.expressions.is_empty() => {
-            t.quasis.first().and_then(|q| q.value.cooked.as_ref().and_then(|c| c.as_str()))
-        }
-        _ => None,
-    }
-}
-
-fn script_source_type(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::ts(),
-        Some("tsx") => SourceType::tsx(),
-        Some("jsx") => SourceType::jsx(),
-        _ => SourceType::mjs(),
-    }
+    crate::expr::string_literal_value(expr)
 }

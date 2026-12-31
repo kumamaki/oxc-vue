@@ -14,7 +14,6 @@ pub mod no_dollar_el;
 pub mod no_dupe_v_else_if;
 pub mod no_parsing_error;
 pub mod no_unsupported_features;
-pub mod no_v_model_argument;
 pub mod prefer_define_options;
 pub mod require_name_property;
 pub mod restricted_component_names;
@@ -32,7 +31,6 @@ pub mod v_if_else_key;
 pub mod valid_attribute_name;
 pub mod valid_directives;
 pub mod valid_template_root;
-pub mod valid_v_bind_sync;
 pub mod valid_v_for;
 pub mod valid_v_model;
 pub mod valid_v_on;
@@ -42,14 +40,14 @@ use oxc_allocator::Allocator;
 use serde_json::Value;
 
 use crate::{
-    Finding, html_errors::NoParsingErrorOptions, sfc::SfcDocument, suppressions::SuppressionMap,
+    Finding, HtmlCommentSpan, html_errors::NoParsingErrorOptions, sfc::SfcDocument,
 };
 use attributes_order::AttributesOrderOptions;
 use class_and_directive_rules::{
     ClassAndDirectiveConfig, NoTemplateTargetBlankOptions, NoVHtmlOptions,
-    RULE_NO_CUSTOM_MODIFIERS_ON_V_MODEL, RULE_NO_DUPLICATE_CLASS_NAMES,
-    RULE_NO_MULTIPLE_OBJECTS_IN_CLASS, RULE_NO_ROOT_V_IF, RULE_NO_TEMPLATE_TARGET_BLANK,
-    RULE_NO_V_HTML, RULE_NO_V_TEXT, RULE_PREFER_SEPARATE_STATIC_CLASS, RULE_USE_V_ON_EXACT,
+    RULE_NO_DUPLICATE_CLASS_NAMES, RULE_NO_MULTIPLE_OBJECTS_IN_CLASS, RULE_NO_ROOT_V_IF,
+    RULE_NO_TEMPLATE_TARGET_BLANK, RULE_NO_V_HTML, RULE_NO_V_TEXT,
+    RULE_PREFER_SEPARATE_STATIC_CLASS, RULE_USE_V_ON_EXACT,
 };
 use cross_block_component_and_slot_rules::{
     CrossBlockMiscConfig, NoDuplicateAttrInheritanceOptions, NoUndefComponentsOptions,
@@ -119,11 +117,11 @@ use sfc_block_rules::{
 };
 use template_essential_rules::{
     NoChildContentOptions, NoDuplicateAttributesOptions, NoLoneTemplateOptions,
-    NoMultipleTemplateRootOptions, NoVTextVHtmlOnComponentOptions, RULE_NO_CHILD_CONTENT,
-    RULE_NO_DUPLICATE_ATTRIBUTES, RULE_NO_LONE_TEMPLATE, RULE_NO_MULTIPLE_TEMPLATE_ROOT,
-    RULE_NO_TEMPLATE_KEY, RULE_NO_TEXTAREA_MUSTACHE, RULE_NO_V_TEXT_V_HTML_ON_COMPONENT,
-    RULE_REQUIRE_COMPONENT_IS, RULE_REQUIRE_TOGGLE_INSIDE_TRANSITION,
-    RequireToggleInsideTransitionOptions, TemplateEssentialConfig,
+    NoVTextVHtmlOnComponentOptions, RULE_NO_CHILD_CONTENT, RULE_NO_DUPLICATE_ATTRIBUTES,
+    RULE_NO_LONE_TEMPLATE, RULE_NO_TEMPLATE_KEY, RULE_NO_TEXTAREA_MUSTACHE,
+    RULE_NO_V_TEXT_V_HTML_ON_COMPONENT, RULE_REQUIRE_COMPONENT_IS,
+    RULE_REQUIRE_TOGGLE_INSIDE_TRANSITION, RequireToggleInsideTransitionOptions,
+    TemplateEssentialConfig,
 };
 use template_expr_rules::{
     CamelcaseOptions, DotNotationOptions, EqeqeqOptions, NoConsoleOptions,
@@ -151,8 +149,7 @@ use template_scope_and_handlers::{
 use v_for_delimiter_style::VForDelimiterStyle;
 use v_for_rules::{
     NoUseVIfWithVForOptions, RULE_NO_USE_V_ELSE_WITH_V_FOR, RULE_NO_USE_V_IF_WITH_V_FOR,
-    RULE_NO_V_FOR_TEMPLATE_KEY, RULE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD, RULE_REQUIRE_V_FOR_KEY,
-    VForRuleConfig,
+    RULE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD, RULE_REQUIRE_V_FOR_KEY, VForRuleConfig,
 };
 use valid_directives::{
     RULE_VALID_V_BIND, RULE_VALID_V_CLOAK, RULE_VALID_V_ELSE, RULE_VALID_V_ELSE_IF,
@@ -171,7 +168,6 @@ pub fn is_native_rule(rule: &str) -> bool {
             | no_dollar_el::RULE_NAME
             | no_dupe_v_else_if::RULE_NAME
             | no_parsing_error::RULE_NAME
-            | no_v_model_argument::RULE_NAME
             | prefer_define_options::RULE_NAME
             | require_name_property::RULE_NAME
             | restricted_component_names::RULE_NAME
@@ -180,7 +176,6 @@ pub fn is_native_rule(rule: &str) -> bool {
             | v_if_else_key::RULE_NAME
             | valid_attribute_name::RULE_NAME
             | valid_template_root::RULE_NAME
-            | valid_v_bind_sync::RULE_NAME
             | valid_v_for::RULE_NAME
             | valid_v_model::RULE_NAME
             | valid_v_on::RULE_NAME
@@ -200,11 +195,9 @@ pub fn is_native_rule(rule: &str) -> bool {
             | RULE_REQUIRE_V_FOR_KEY
             | RULE_NO_USE_V_IF_WITH_V_FOR
             | RULE_NO_USE_V_ELSE_WITH_V_FOR
-            | RULE_NO_V_FOR_TEMPLATE_KEY
             | RULE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD
             | RULE_NO_DUPLICATE_ATTRIBUTES
             | RULE_NO_LONE_TEMPLATE
-            | RULE_NO_MULTIPLE_TEMPLATE_ROOT
             | RULE_NO_TEMPLATE_KEY
             | RULE_NO_TEXTAREA_MUSTACHE
             | RULE_NO_V_TEXT_V_HTML_ON_COMPONENT
@@ -223,7 +216,6 @@ pub fn is_native_rule(rule: &str) -> bool {
             | RULE_NO_DEPRECATED_V_IS
             | RULE_NO_DEPRECATED_V_ON_NATIVE_MODIFIER
             | RULE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS
-            | RULE_NO_CUSTOM_MODIFIERS_ON_V_MODEL
             | RULE_NO_V_HTML
             | RULE_NO_V_TEXT
             | RULE_NO_TEMPLATE_TARGET_BLANK
@@ -339,7 +331,6 @@ pub fn supports_native_options(rule: &str) -> bool {
             | RULE_NO_USE_V_IF_WITH_V_FOR
             | RULE_NO_DUPLICATE_ATTRIBUTES
             | RULE_NO_LONE_TEMPLATE
-            | RULE_NO_MULTIPLE_TEMPLATE_ROOT
             | RULE_NO_V_TEXT_V_HTML_ON_COMPONENT
             | RULE_NO_CHILD_CONTENT
             | RULE_REQUIRE_TOGGLE_INSIDE_TRANSITION
@@ -438,7 +429,6 @@ pub fn validate_native_options(rule: &str, raw: &[Value]) -> Result<(), String> 
         RULE_NO_USE_V_IF_WITH_V_FOR => NoUseVIfWithVForOptions::from_raw(raw).map(|_| ()),
         RULE_NO_DUPLICATE_ATTRIBUTES => NoDuplicateAttributesOptions::from_raw(raw).map(|_| ()),
         RULE_NO_LONE_TEMPLATE => NoLoneTemplateOptions::from_raw(raw).map(|_| ()),
-        RULE_NO_MULTIPLE_TEMPLATE_ROOT => NoMultipleTemplateRootOptions::from_raw(raw).map(|_| ()),
         RULE_NO_V_TEXT_V_HTML_ON_COMPONENT => {
             NoVTextVHtmlOnComponentOptions::from_raw(raw).map(|_| ())
         }
@@ -561,7 +551,6 @@ pub struct NativeRuleSet {
     pub no_parsing_error: Option<NoParsingErrorOptions>,
     pub no_template_shadow: Option<NoTemplateShadowOptions>,
     pub no_unsupported_features: Option<NoUnsupportedFeaturesOptions>,
-    pub no_v_model_argument: bool,
     pub prefer_define_options: bool,
     pub require_name_property: Option<RequireNamePropertyOptions>,
     pub restricted_component_names: Option<RestrictedComponentNamesOptions>,
@@ -579,7 +568,6 @@ pub struct NativeRuleSet {
     pub valid_attribute_name: bool,
     pub valid_directives: ValidDirectiveFlags,
     pub valid_template_root: bool,
-    pub valid_v_bind_sync: bool,
     pub valid_v_for: Option<ValidVForOptions>,
     pub valid_v_model: bool,
     pub valid_v_on: Option<ValidVOnOptions>,
@@ -612,7 +600,6 @@ impl NativeRuleSet {
                         .unwrap_or_default();
                     set.no_parsing_error = Some(opts);
                 }
-                no_v_model_argument::RULE_NAME => set.no_v_model_argument = true,
                 prefer_define_options::RULE_NAME => set.prefer_define_options = true,
                 require_name_property::RULE_NAME => {
                     let opts = find_options(rule_options, require_name_property::RULE_NAME)
@@ -639,7 +626,6 @@ impl NativeRuleSet {
                 v_if_else_key::RULE_NAME => set.v_if_else_key = true,
                 valid_attribute_name::RULE_NAME => set.valid_attribute_name = true,
                 valid_template_root::RULE_NAME => set.valid_template_root = true,
-                valid_v_bind_sync::RULE_NAME => set.valid_v_bind_sync = true,
                 valid_v_for::RULE_NAME => {
                     let opts = find_options(rule_options, valid_v_for::RULE_NAME)
                         .map(ValidVForOptions::from_raw)
@@ -671,7 +657,6 @@ impl NativeRuleSet {
                     set.v_for_rules.no_use_v_if_with_v_for = Some(opts);
                 }
                 RULE_NO_USE_V_ELSE_WITH_V_FOR => set.v_for_rules.no_use_v_else_with_v_for = true,
-                RULE_NO_V_FOR_TEMPLATE_KEY => set.v_for_rules.no_v_for_template_key = true,
                 RULE_NO_V_FOR_TEMPLATE_KEY_ON_CHILD => {
                     set.v_for_rules.no_v_for_template_key_on_child = true;
                 }
@@ -688,13 +673,6 @@ impl NativeRuleSet {
                         .transpose()?
                         .unwrap_or_default();
                     set.template_essential.no_lone_template = Some(opts);
-                }
-                RULE_NO_MULTIPLE_TEMPLATE_ROOT => {
-                    let opts = find_options(rule_options, RULE_NO_MULTIPLE_TEMPLATE_ROOT)
-                        .map(NoMultipleTemplateRootOptions::from_raw)
-                        .transpose()?
-                        .unwrap_or_default();
-                    set.template_essential.no_multiple_template_root = Some(opts);
                 }
                 RULE_NO_TEMPLATE_KEY => set.template_essential.no_template_key = true,
                 RULE_NO_TEXTAREA_MUSTACHE => set.template_essential.no_textarea_mustache = true,
@@ -760,9 +738,6 @@ impl NativeRuleSet {
                 }
                 RULE_NO_DEPRECATED_V_ON_NUMBER_MODIFIERS => {
                     set.deprecated_template.no_deprecated_v_on_number_modifiers = true;
-                }
-                RULE_NO_CUSTOM_MODIFIERS_ON_V_MODEL => {
-                    set.class_and_directive.no_custom_modifiers_on_v_model = true;
                 }
                 RULE_NO_V_HTML => {
                     let opts = find_options(rule_options, RULE_NO_V_HTML)
@@ -1294,8 +1269,13 @@ impl NativeRuleSet {
                 RULE_VALID_V_ELSE => set.valid_directives.valid_v_else = true,
                 RULE_VALID_V_IS => set.valid_directives.valid_v_is = true,
                 RULE_VALID_V_MEMO => set.valid_directives.valid_v_memo = true,
+                RULE_JSX_USES_VARS => {
+                    // Oxc tracks JSX variable usage natively; kept for ESLint config compatibility.
+                }
                 RULE_VALID_V_BIND => set.valid_directives.valid_v_bind = true,
-                _ => {}
+                unknown => {
+                    return Err(format!("Unknown native oxc_vue rule '{unknown}'."));
+                }
             }
         }
         Ok(set)
@@ -1317,7 +1297,6 @@ impl NativeRuleSet {
             && self.no_parsing_error.is_none()
             && self.no_template_shadow.is_none()
             && self.no_unsupported_features.is_none()
-            && !self.no_v_model_argument
             && !self.prefer_define_options
             && self.require_name_property.is_none()
             && self.restricted_component_names.is_none()
@@ -1335,23 +1314,38 @@ impl NativeRuleSet {
             && !self.valid_attribute_name
             && !self.valid_directives.any_enabled()
             && !self.valid_template_root
-            && !self.valid_v_bind_sync
             && self.valid_v_for.is_none()
             && !self.valid_v_model
             && self.valid_v_on.is_none()
             && self.valid_v_slot.is_none()
     }
+
+    pub const fn has_module_rules(&self) -> bool {
+        self.multi_word_component_names.is_some()
+            || self.require_name_property.is_some()
+            || self.template_restriction.no_irregular_whitespace.is_some()
+            || self.script_component.any_enabled()
+            || self.script_reactivity.any_enabled()
+            || self.cross_block_emit.any_enabled()
+            || self.cross_block_misc.no_deprecated_dollar_listeners_api
+            || self.cross_block_misc.no_deprecated_dollar_scopedslots_api
+            || self.cross_block_misc.require_typed_object_prop
+            || self.cross_block_property.any_enabled()
+    }
 }
 
 /// Run all enabled native `oxc_vue` rules on a single `.vue` source file.
+///
+/// Returns AST-verified HTML comment spans (`<!-- ... -->`) outside `<script>`/`<style>` blocks
+/// so callers (e.g. `oxc_linter`'s `DisableDirectives`) can handle suppressions uniformly.
 pub fn run_native_sfc_rules(
     source: &str,
     filename: &str,
     rule_set: &NativeRuleSet,
     out: &mut Vec<Finding>,
-) {
+) -> Vec<HtmlCommentSpan> {
     if rule_set.is_empty() {
-        return;
+        return Vec::new();
     }
 
     let allocator = Allocator::default();
@@ -1425,9 +1419,6 @@ pub fn run_native_sfc_rules(
     if let Some(options) = &rule_set.no_parsing_error {
         no_parsing_error::check(&doc, options, &mut findings);
     }
-    if rule_set.no_v_model_argument {
-        no_v_model_argument::check(&doc, &mut findings);
-    }
     if rule_set.prefer_define_options {
         prefer_define_options::check(&doc, &mut findings);
     }
@@ -1472,9 +1463,6 @@ pub fn run_native_sfc_rules(
     if rule_set.valid_template_root {
         valid_template_root::check(&doc, &mut findings);
     }
-    if rule_set.valid_v_bind_sync {
-        valid_v_bind_sync::check(&doc, &mut findings);
-    }
     if let Some(options) = rule_set.valid_v_for {
         valid_v_for::check(&doc, options, &mut findings);
     }
@@ -1488,13 +1476,18 @@ pub fn run_native_sfc_rules(
         valid_v_slot::check(&doc, options, &mut findings);
     }
 
-    if !findings.is_empty()
-        && let Some(suppressions) = SuppressionMap::parse(source)
-    {
-        suppressions.retain(&mut findings);
-    }
+    let html_comments = crate::sfc::html_comment_spans(&doc)
+        .into_iter()
+        .map(|(comment, body)| HtmlCommentSpan {
+            comment_start: comment.start,
+            comment_end: comment.end,
+            body_start: body.start,
+            body_end: body.end,
+        })
+        .collect();
 
     out.extend(findings);
+    html_comments
 }
 
 /// Run enabled native `oxc_vue` rules that also apply to standalone `.js`/`.ts` modules.
@@ -1504,13 +1497,10 @@ pub fn run_native_module_rules(
     rule_set: &NativeRuleSet,
     out: &mut Vec<Finding>,
 ) {
-    if let Some(options) = &rule_set.multi_word_component_names {
-        multi_word_component_names::check_module(source, filename, options, out);
+    if !rule_set.has_module_rules() {
+        return;
     }
-    if rule_set.require_name_property.is_some() {
-        require_name_property::check_module(source, filename, out);
-    }
-    if rule_set.template_restriction.any_enabled() {
+    if rule_set.template_restriction.no_irregular_whitespace.is_some() {
         template_restriction_rules::check_module(
             source,
             filename,
@@ -1518,11 +1508,47 @@ pub fn run_native_module_rules(
             out,
         );
     }
+
+    let needs_ast = rule_set.multi_word_component_names.is_some()
+        || rule_set.require_name_property.is_some()
+        || rule_set.script_component.any_enabled()
+        || rule_set.script_reactivity.any_enabled()
+        || rule_set.cross_block_emit.any_enabled()
+        || rule_set.cross_block_misc.no_deprecated_dollar_listeners_api
+        || rule_set.cross_block_misc.no_deprecated_dollar_scopedslots_api
+        || rule_set.cross_block_misc.require_typed_object_prop
+        || rule_set.cross_block_property.any_enabled();
+    if !needs_ast {
+        return;
+    }
+
+    let allocator = Allocator::default();
+    let parsed =
+        oxc_parser::Source::from_str(source, crate::expr::module_source_type(filename), &allocator)
+            .parse();
+    if !parsed.diagnostics.is_empty() {
+        return;
+    }
+    let program = &parsed.program;
+
+    if let Some(options) = &rule_set.multi_word_component_names {
+        multi_word_component_names::check_module(program, options, out);
+    }
+    if rule_set.require_name_property.is_some() {
+        require_name_property::check_module(program, out);
+    }
     if rule_set.script_component.any_enabled() {
-        script_component_rules::check_module(source, filename, &rule_set.script_component, out);
+        script_component_rules::check_module(
+            program,
+            source,
+            filename,
+            &rule_set.script_component,
+            out,
+        );
     }
     if rule_set.script_reactivity.any_enabled() {
         script_reactivity_and_calls::check_module(
+            program,
             source,
             filename,
             &rule_set.script_reactivity,
@@ -1530,11 +1556,11 @@ pub fn run_native_module_rules(
         );
     }
     if rule_set.cross_block_emit.any_enabled() {
-        cross_block_emit_rules::check_module(source, filename, &rule_set.cross_block_emit, out);
+        cross_block_emit_rules::check_module(program, filename, &rule_set.cross_block_emit, out);
     }
     if rule_set.cross_block_misc.any_enabled() {
         cross_block_component_and_slot_rules::check_module(
-            source,
+            program,
             filename,
             &rule_set.cross_block_misc,
             out,
@@ -1542,6 +1568,7 @@ pub fn run_native_module_rules(
     }
     if rule_set.cross_block_property.any_enabled() {
         cross_block_property_rules::check_module(
+            program,
             source,
             filename,
             &rule_set.cross_block_property,

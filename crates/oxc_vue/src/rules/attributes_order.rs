@@ -100,6 +100,29 @@ impl AttributesOrderOptions {
             })
             .collect();
 
+        for attr in groups.iter().flatten() {
+            if !matches!(
+                attr.as_str(),
+                "DEFINITION"
+                    | "LIST_RENDERING"
+                    | "CONDITIONALS"
+                    | "RENDER_MODIFIERS"
+                    | "GLOBAL"
+                    | "UNIQUE"
+                    | "SLOT"
+                    | "TWO_WAY_BINDING"
+                    | "OTHER_DIRECTIVES"
+                    | "ATTR_DYNAMIC"
+                    | "ATTR_STATIC"
+                    | "ATTR_SHORTHAND_BOOL"
+                    | "OTHER_ATTR"
+                    | "EVENTS"
+                    | "CONTENT"
+            ) {
+                return Err(format!("Unknown attribute order group '{attr}'."));
+            }
+        }
+
         let has_other_attr = groups.iter().flatten().any(|s| s == "OTHER_ATTR");
         if has_other_attr {
             for attr in groups.iter().flatten() {

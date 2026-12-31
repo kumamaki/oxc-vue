@@ -15,7 +15,7 @@ declare_oxc_lint!(
     NoNegatedVIfCondition,
     vue,
     restriction,
-    conditional_fix,
+    fix,
     version = "next",
     short_description = "Disallow negated conditions in v-if/v-else.",
 );

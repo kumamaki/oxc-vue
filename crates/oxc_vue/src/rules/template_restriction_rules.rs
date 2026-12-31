@@ -1724,12 +1724,12 @@ fn collect_registered_components(
     let mut registered = global_names.clone();
 
     for script in &doc.scripts {
-        let allocator = Allocator::default();
-        let parsed =
-            Source::from_str(script.content, script_source_type(script.lang), &allocator).parse();
+        let Some(program) = doc.parse_script(script) else {
+            continue;
+        };
 
         if script.setup {
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 match stmt {
                     Statement::ImportDeclaration(import) => {
                         if import.import_kind.is_type() {
@@ -1827,14 +1827,14 @@ fn collect_registered_components(
             }
 
             let mut collector = ComponentsCollector { registered: &mut registered };
-            for stmt in &parsed.program.body {
+            for stmt in &program.body {
                 if let Statement::ExportDefaultDeclaration(exp) = stmt
                     && let ExportDefaultDeclarationKind::ObjectExpression(obj) = &exp.declaration
                 {
                     collector.collect_from_options_obj(obj);
                 }
             }
-            collector.visit_program(&parsed.program);
+            collector.visit_program(program);
         }
     }
 

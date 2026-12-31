@@ -127,6 +127,7 @@ pub use crate::{
 use crate::{
     config::{LintConfig, OxlintEnv, OxlintGlobals, OxlintSettings},
     context::{ContextHost, MarkupUses},
+    disable_directives::DisableDirectivesBuilder,
     fixer::CompositeFix,
     loader::LINT_PARTIAL_LOADER_EXTENSIONS,
     rules::RuleEnum,
@@ -422,8 +423,13 @@ impl Linter {
         rule_timing_store: Option<&RuleTimingStore>,
         return_directives: bool,
     ) -> (Vec<Message>, Option<DisableDirectives>) {
-        let ResolvedLinterState { rules, config, external_rules, react_compiler_env_options } =
-            self.config.resolve(path);
+        let ResolvedLinterState {
+            rules,
+            config,
+            external_rules,
+            react_compiler_env_options,
+            vue_linter,
+        } = self.config.resolve(path);
         let mut timing_recorder = TIMINGS.then(|| RuleTimingRecorder::with_capacity(rules.len()));
 
         // If a language plugin parses the file, run JS plugin rules on the plugin's syntax tree first.
@@ -437,9 +443,10 @@ impl Linter {
         );
         // Directives in the comments of the markup, such as `<!-- eslint-disable -->`, and the uses
         // of top-level script variables in the markup.
-        let markup_directives = language_file.as_ref().zip(source_text).and_then(|(file, text)| {
-            file.markup_directives(text, self.respect_eslint_disable_directives())
-        });
+        let mut markup_directives =
+            language_file.as_ref().zip(source_text).and_then(|(file, text)| {
+                file.markup_directives(text, self.respect_eslint_disable_directives())
+            });
         let markup_uses =
             language_file.as_ref().and_then(|file| file.markup_references.as_deref()).map(
                 |references| markup_uses_of_file(path, source_text, &context_sub_hosts, references),
@@ -594,11 +601,30 @@ impl Linter {
         if let Some(error) = language_plugin_error {
             ctx_host.add_language_file_diagnostics(vec![(error, vec![])], None);
         }
-        if let Some(source_text) = source_text {
-            ctx_host.add_language_file_diagnostics(
-                vue_template::lint(path, source_text, &rules, self.options.fix),
-                markup_directives.as_ref(),
-            );
+        if let (Some(source_text), Some(vue_linter)) = (source_text, &vue_linter) {
+            let start_time = TIMINGS.then(std::time::Instant::now);
+            let vue_template::VueLintOutput { reports: vue_reports, mut html_comments } =
+                vue_linter.lint(path, source_text, self.options.fix);
+            if let Some(start_time) = start_time
+                && let Some(recorder) = timing_recorder.as_mut()
+            {
+                recorder.record_native(
+                    "vue",
+                    "vue-sfc-rules",
+                    RuleTimingStat { duration: start_time.elapsed(), calls: 1 },
+                );
+            }
+            if markup_directives.is_none() && !html_comments.is_empty() {
+                html_comments.sort_unstable_by_key(|(span, _)| span.start);
+                markup_directives = Some(
+                    DisableDirectivesBuilder::new()
+                        .with_respect_eslint_disable_directives(
+                            self.respect_eslint_disable_directives(),
+                        )
+                        .build_markup(source_text, html_comments),
+                );
+            }
+            ctx_host.add_language_file_diagnostics(vue_reports, markup_directives.as_ref());
         }
 
         // Partial loader files (Vue/Astro/Svelte) return their directives only if the type-aware
@@ -686,7 +712,8 @@ impl Linter {
         source_text: &str,
         rule_timing_store: Option<&RuleTimingStore>,
     ) -> Option<(Vec<Message>, Option<DisableDirectives>)> {
-        let ResolvedLinterState { rules, external_rules, config, .. } = self.config.resolve(path);
+        let ResolvedLinterState { external_rules, config, vue_linter, .. } =
+            self.config.resolve(path);
         let (language_file, error) = self.lint_with_language_plugin(
             path,
             Some(source_text),
@@ -694,16 +721,34 @@ impl Linter {
             &config,
             rule_timing_store,
         );
-        let vue_reports = vue_template::lint(path, source_text, &rules, self.options.fix);
-        if language_file.is_none() && error.is_none() && vue_reports.is_empty() {
+        let vue_template::VueLintOutput { reports: vue_reports, mut html_comments } =
+            vue_linter.as_ref().map_or_else(Default::default, |linter| {
+                linter.lint(path, source_text, self.options.fix)
+            });
+        if language_file.is_none()
+            && error.is_none()
+            && vue_reports.is_empty()
+            && html_comments.is_empty()
+        {
             return None;
         }
-        let markup_directives = language_file.as_ref().and_then(|file| {
+        let mut markup_directives = language_file.as_ref().and_then(|file| {
             file.markup_directives(source_text, self.respect_eslint_disable_directives())
         });
+        if markup_directives.is_none() && !html_comments.is_empty() {
+            html_comments.sort_unstable_by_key(|(span, _)| span.start);
+            markup_directives = Some(
+                DisableDirectivesBuilder::new()
+                    .with_respect_eslint_disable_directives(
+                        self.respect_eslint_disable_directives(),
+                    )
+                    .build_markup(source_text, html_comments),
+            );
+        }
         let mut messages: Vec<Message> = language_file
             .into_iter()
             .flat_map(|language_file| language_file.diagnostics)
+            .chain(vue_reports)
             .filter(|(message, rule_names)| {
                 !markup_directives
                     .as_ref()
@@ -712,7 +757,6 @@ impl Linter {
             .map(|(message, _rule_names)| message)
             .collect();
         messages.extend(error);
-        messages.extend(vue_reports.into_iter().map(|(message, _rule_names)| message));
 
         if self.options.type_aware_partial_loader_files {
             return Some((messages, markup_directives));

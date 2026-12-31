@@ -956,8 +956,11 @@ fn parse_block_selector(raw: &str) -> BlockSelector {
             }
             break;
         }
-        // Skip unrecognized token.
-        s = &s[1..];
+        // Skip unrecognized token without splitting multi-byte UTF-8 characters.
+        let Some(ch) = s.chars().next() else {
+            break;
+        };
+        s = &s[ch.len_utf8()..];
     }
 
     BlockSelector { tag, attrs, negated }

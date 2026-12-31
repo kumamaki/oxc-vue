@@ -15,7 +15,7 @@ declare_oxc_lint!(
     NoUselessVBind,
     vue,
     restriction,
-    fix,
+    conditional_fix,
     config = oxc_vue::config_schemas::NoUselessVBindConfig,
     version = "next",
     short_description = "Disallow unnecessary `v-bind` directives.",

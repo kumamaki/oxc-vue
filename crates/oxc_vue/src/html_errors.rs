@@ -25,6 +25,7 @@ const fn default_true() -> bool {
 
 /// Configuration for `vue/no-parsing-error` matching `eslint-plugin-vue`'s 36 flags.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[cfg_attr(feature = "ruledocs", derive(schemars::JsonSchema))]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
 pub struct NoParsingErrorOptions {
     #[serde(default = "default_true")]
@@ -178,6 +179,7 @@ enum Namespace {
 struct OpenElement {
     tag_lower: String,
     namespace: Namespace,
+    has_v_pre: bool,
 }
 
 struct TemplateErrorScanner<'a, 'out> {
@@ -188,7 +190,6 @@ struct TemplateErrorScanner<'a, 'out> {
     out: &'out mut Vec<HtmlParseError>,
     seen: FxHashSet<(u32, u32)>,
     stack: Vec<OpenElement>,
-    v_pre_depth: usize,
 }
 
 impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
@@ -206,8 +207,11 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
             out,
             seen: FxHashSet::default(),
             stack: Vec::new(),
-            v_pre_depth: 0,
         }
+    }
+
+    fn in_v_pre(&self) -> bool {
+        self.stack.iter().any(|el| el.has_v_pre)
     }
 
     fn emit(&mut self, rel_start: usize, rel_end: usize, message: &'static str) {
@@ -218,9 +222,14 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
         }
     }
 
-    /// Emit an input-stream preprocessor error at `base + rel - 1` (matching `vue-eslint-parser`).
+    /// Emit an input-stream preprocessor error stepped back one UTF-8 scalar (matching `vue-eslint-parser`).
     fn emit_input_stream(&mut self, rel_start: usize, rel_end: usize, message: &'static str) {
-        let abs_start = (self.base + u32::try_from(rel_start).unwrap_or(0)).saturating_sub(1);
+        let back = self
+            .source
+            .get(..rel_start)
+            .and_then(|prefix| prefix.chars().next_back())
+            .map_or(0, char::len_utf8);
+        let abs_start = self.base + u32::try_from(rel_start.saturating_sub(back)).unwrap_or(0);
         let abs_end = self.base + u32::try_from(rel_end).unwrap_or(0);
         if self.seen.insert((abs_start, abs_end)) {
             self.out.push(HtmlParseError { message, start: abs_start, end: abs_end });
@@ -263,7 +272,7 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
             }
 
             // Interpolation `{{ ... }}` (outside `v-pre`).
-            if self.v_pre_depth == 0 && self.bytes[i..].starts_with(b"{{") {
+            if !self.in_v_pre() && self.bytes[i..].starts_with(b"{{") {
                 if let Some(close_rel) = self.bytes[i + 2..].windows(2).position(|w| w == b"}}") {
                     let expr_start = i + 2;
                     let expr_end = expr_start + close_rel;
@@ -514,11 +523,13 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
                     i += 1;
                 }
                 _ => {
+                    let char_len =
+                        self.source.get(i..).and_then(|s| s.chars().next()).map_or(1, char::len_utf8);
                     if !reported_attrs && self.options.end_tag_with_attributes {
                         reported_attrs = true;
-                        self.emit(i, i + 1, "Parsing error: end-tag-with-attributes.");
+                        self.emit(i, i + char_len, "Parsing error: end-tag-with-attributes.");
                     }
-                    i += 1;
+                    i += char_len;
                 }
             }
         }
@@ -531,7 +542,6 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
 
     fn close_element(&mut self, tag_lower: &str, lt: usize, end: usize) {
         if let Some(pos) = self.stack.iter().rposition(|el| el.tag_lower == tag_lower) {
-            // Decrement v_pre_depth if we're popping a v-pre element (handled simply by stack length).
             self.stack.truncate(pos);
         } else if self.options.x_invalid_end_tag {
             self.emit(lt, end, "Parsing error: x-invalid-end-tag.");
@@ -724,7 +734,7 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
                             "Parsing error: x-invalid-namespace.",
                         );
                     }
-                } else if self.v_pre_depth == 0 && !has_v_pre && is_vue_directive_attr(attr_name) {
+                } else if !self.in_v_pre() && !has_v_pre && is_vue_directive_attr(attr_name) {
                     self.validate_directive_value(attr_name, val_start, val_end);
                 } else {
                     self.scan_entities_in_slice(val_start, val_end, true);
@@ -752,10 +762,7 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
                 );
             }
         } else if !(namespace == Namespace::Html && is_void_tag(&tag_lower)) {
-            if has_v_pre {
-                self.v_pre_depth += 1;
-            }
-            self.stack.push(OpenElement { tag_lower, namespace });
+            self.stack.push(OpenElement { tag_lower, namespace, has_v_pre });
         }
 
         i
@@ -943,37 +950,25 @@ fn find_raw_end_tag(bytes: &[u8], mut i: usize, tag_lower: &[u8]) -> Option<(usi
 fn scan_style_v_bind_errors(style: &StyleBlock<'_>, out: &mut Vec<HtmlParseError>) {
     let css = style.content;
     let base = style.content_span.start;
-    let bytes = css.as_bytes();
-    let needle = b"v-bind(";
-    let mut i = 0usize;
-    while i + needle.len() <= bytes.len() {
-        if &bytes[i..i + needle.len()] == needle {
-            let start = i + needle.len();
-            if let Some(close_rel) = css[start..].find(')') {
-                let raw = css[start..start + close_rel].trim();
-                let inner = raw
-                    .strip_prefix('\'')
-                    .and_then(|s| s.strip_suffix('\''))
-                    .or_else(|| raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')))
-                    .unwrap_or(raw);
-                if !inner.is_empty()
-                    && let Some(err_rel) = expression_syntax_error_offset(inner, false)
-                {
-                    let inner_offset =
-                        (inner.as_ptr() as usize).saturating_sub(css.as_ptr() as usize);
-                    let pos = base
-                        + u32::try_from(inner_offset).unwrap_or(0)
-                        + err_rel.min(u32::try_from(inner.len()).unwrap_or(0));
-                    out.push(HtmlParseError {
-                        message: "Error parsing JavaScript expression.",
-                        start: pos,
-                        end: pos,
-                    });
-                }
-                i = start + close_rel + 1;
-                continue;
-            }
+    for (_, _, raw_slice) in crate::sfc::iter_style_v_bind_expressions(style) {
+        let raw = raw_slice.trim();
+        let inner = raw
+            .strip_prefix('\'')
+            .and_then(|s| s.strip_suffix('\''))
+            .or_else(|| raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')))
+            .unwrap_or(raw);
+        if !inner.is_empty()
+            && let Some(err_rel) = expression_syntax_error_offset(inner, false)
+        {
+            let inner_offset = (inner.as_ptr() as usize).saturating_sub(css.as_ptr() as usize);
+            let pos = base
+                + u32::try_from(inner_offset).unwrap_or(0)
+                + err_rel.min(u32::try_from(inner.len()).unwrap_or(0));
+            out.push(HtmlParseError {
+                message: "Error parsing JavaScript expression.",
+                start: pos,
+                end: pos,
+            });
         }
-        i += 1;
     }
 }

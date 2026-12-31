@@ -993,7 +993,6 @@ pub(crate) mod vue {
     pub mod no_console;
     pub mod no_constant_condition;
     pub mod no_content_outside_block;
-    pub mod no_custom_modifiers_on_v_model;
     pub mod no_define_model_default;
     pub mod no_deprecated_data_object_declaration;
     pub mod no_deprecated_delete_set;
@@ -1037,7 +1036,6 @@ pub(crate) mod vue {
     pub mod no_multi_spaces;
     pub mod no_multiple_objects_in_class;
     pub mod no_multiple_slot_args;
-    pub mod no_multiple_template_root;
     pub mod no_mutating_props;
     pub mod no_negated_condition;
     pub mod no_negated_v_if_condition;
@@ -1090,10 +1088,8 @@ pub(crate) mod vue {
     pub mod no_useless_mustaches;
     pub mod no_useless_template_attributes;
     pub mod no_useless_v_bind;
-    pub mod no_v_for_template_key;
     pub mod no_v_for_template_key_on_child;
     pub mod no_v_html;
-    pub mod no_v_model_argument;
     pub mod no_v_text;
     pub mod no_v_text_v_html_on_component;
     pub mod no_watch_after_await;
@@ -1150,11 +1146,9 @@ pub(crate) mod vue {
     pub mod valid_define_emits;
     pub mod valid_define_options;
     pub mod valid_define_props;
-    pub mod valid_model_definition;
     pub mod valid_next_tick;
     pub mod valid_template_root;
     pub mod valid_v_bind;
-    pub mod valid_v_bind_sync;
     pub mod valid_v_cloak;
     pub mod valid_v_else;
     pub mod valid_v_else_if;

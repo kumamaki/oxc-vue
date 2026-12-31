@@ -474,7 +474,7 @@ export type AttributeOrderGroup =
   | "EVENTS"
   | "CONTENT";
 export type StringOrStringList = string | string[];
-export type ComponentApiStyleKind = "script-setup" | "composition" | "composition-vue2" | "options";
+export type ComponentApiStyleKind = "script-setup" | "composition" | "options";
 export type ComponentApiStyleConfig = ComponentApiStyleKind[];
 export type CaseType = "PascalCase" | "kebab-case";
 export type TemplateComponentCasing = "PascalCase" | "kebab-case";
@@ -484,8 +484,10 @@ export type DeclarationStyle = "type-based" | "type-literal" | "runtime";
 export type DeclarationStyle2 = "type-based" | "runtime";
 export type Destructure = "only-when-assigned" | "always" | "never";
 export type StyleAttributeKind = "plain" | "scoped" | "module";
-export type EqeqeqMode = "always" | "smart" | "allow-null";
+export type EqeqeqConfig = [EqeqeqAlways, EqeqeqOptions2] | EqeqeqSmart;
+export type EqeqeqAlways = "always";
 export type AlwaysNeverIgnore = "always" | "never" | "ignore";
+export type EqeqeqSmart = "smart";
 export type HtmlQuoteStyle = "double" | "single";
 export type AlwaysNeverAny = "always" | "never" | "any";
 export type NextTickOption = "promise" | "callback";
@@ -525,21 +527,16 @@ export type RawRestrictedProp =
     };
 export type NoRestrictedPropsConfig = RawRestrictedProp[];
 export type RestrictedStaticAttributeItem = string | RestrictedStaticAttributeObject;
-export type RestrictedStaticAttrValue = string | boolean;
+export type RestrictedStaticAttrValue = string | TrueOnly;
+export type TrueOnly = true;
 export type RestrictedSyntaxItem = string | RestrictedSyntaxObject;
-export type RestrictedVBindItem = string | RestrictedVBindObject;
+export type RestrictedVBindItem = NullableString | RestrictedVBindObject;
+export type NullableString = string | null;
 export type VBindModifier = "prop" | "camel" | "sync" | "attr";
-export type RestrictedVOnItem = string | RestrictedVOnObject;
+export type RestrictedVOnItem = NullableString | RestrictedVOnObject;
 export type VOnModifier = "prevent" | "stop" | "capture" | "self" | "once" | "passive";
 export type UnsupportedVueFeature =
-  | "slot-scope-attribute"
-  | "dynamic-directive-arguments"
-  | "v-slot"
-  | "script-setup"
   | "style-css-vars-injection"
-  | "v-model-argument"
-  | "v-model-custom-modifiers"
-  | "v-is"
   | "is-attribute-with-vue-prefix"
   | "v-memo"
   | "v-bind-prop-modifier-shorthand"
@@ -556,11 +553,18 @@ export type QuotePropsMode = "always" | "as-needed" | "consistent" | "consistent
 export type CommentType = "JSDoc" | "line" | "block" | "any";
 export type SlotNameCasingConfig = "camelCase" | "kebab-case" | "singleword";
 export type SortKeysDirection = "asc" | "desc";
+export type NeverAlways = "always" | "never";
 export type ShorthandLongform = "shorthand" | "longform";
+export type SameNameShorthandMode = "always" | "never" | "ignore";
 export type VForDelimiterStyleConfig = "in" | "of";
-export type VOnHandlerStylePrimary = VOnHandlerStyleSingle | [VOnHandlerStyleFirst, VOnHandlerStyleSingle];
+export type VOnHandlerStylePrimary =
+  | VOnHandlerStyleSingle
+  | [VOnHandlerStyleMethodOnly, VOnHandlerStyleSingle]
+  | [VOnHandlerStyleInlineOnly, VOnHandlerStyleInlineFunctionOnly];
 export type VOnHandlerStyleSingle = "inline" | "inline-function";
-export type VOnHandlerStyleFirst = "method" | "inline";
+export type VOnHandlerStyleMethodOnly = "method";
+export type VOnHandlerStyleInlineOnly = "inline";
+export type VOnHandlerStyleInlineFunctionOnly = "inline-function";
 export type VSlotStyleConfig = ShorthandLongform | VSlotStyleOptions;
 export type VSlotStyleKind = "shorthand" | "longform" | "v-slot";
 export type AllowYoda = "never" | "always";
@@ -1983,7 +1987,7 @@ export interface DummyRuleMap {
   "vue/define-props-destructuring"?: RuleNoConfig | [AllowWarnDeny, DefinePropsDestructuring];
   "vue/dot-notation"?: RuleNoConfig | [AllowWarnDeny, DotNotationConfig2];
   "vue/enforce-style-attribute"?: RuleNoConfig | [AllowWarnDeny, EnforceStyleAttributeConfig];
-  "vue/eqeqeq"?: RuleNoConfig | [AllowWarnDeny, EqeqeqMode] | [AllowWarnDeny, EqeqeqMode, EqeqeqOptions2];
+  "vue/eqeqeq"?: RuleNoConfig | [AllowWarnDeny, EqeqeqConfig];
   "vue/html-button-has-type"?: RuleNoConfig | [AllowWarnDeny, HtmlButtonHasTypeConfig];
   "vue/html-end-tags"?: RuleNoConfig;
   "vue/html-quotes"?:
@@ -2007,7 +2011,6 @@ export interface DummyRuleMap {
   "vue/no-console"?: RuleNoConfig | [AllowWarnDeny, NoConsoleConfig2];
   "vue/no-constant-condition"?: RuleNoConfig | [AllowWarnDeny, NoConstantConditionConfig];
   "vue/no-content-outside-block"?: RuleNoConfig;
-  "vue/no-custom-modifiers-on-v-model"?: RuleNoConfig;
   "vue/no-define-model-default"?: RuleNoConfig;
   "vue/no-deprecated-data-object-declaration"?: RuleNoConfig;
   "vue/no-deprecated-delete-set"?: RuleNoConfig;
@@ -2051,11 +2054,10 @@ export interface DummyRuleMap {
   "vue/no-multi-spaces"?: RuleNoConfig | [AllowWarnDeny, NoMultiSpacesConfig];
   "vue/no-multiple-objects-in-class"?: RuleNoConfig;
   "vue/no-multiple-slot-args"?: RuleNoConfig;
-  "vue/no-multiple-template-root"?: RuleNoConfig | [AllowWarnDeny, NoMultipleTemplateRootConfig];
   "vue/no-mutating-props"?: RuleNoConfig | [AllowWarnDeny, NoMutatingPropsConfig];
   "vue/no-negated-condition"?: RuleNoConfig;
   "vue/no-negated-v-if-condition"?: RuleNoConfig;
-  "vue/no-parsing-error"?: RuleNoConfig | [AllowWarnDeny, NoParsingErrorConfig];
+  "vue/no-parsing-error"?: RuleNoConfig | [AllowWarnDeny, NoParsingErrorOptions];
   "vue/no-potential-component-option-typo"?: RuleNoConfig | [AllowWarnDeny, NoPotentialComponentOptionTypoConfig];
   "vue/no-props-shadow"?: RuleNoConfig;
   "vue/no-ref-as-operand"?: RuleNoConfig;
@@ -2063,7 +2065,7 @@ export interface DummyRuleMap {
   "vue/no-required-prop-with-default"?: RuleNoConfig | [AllowWarnDeny, NoRequiredPropWithDefault];
   "vue/no-reserved-component-names"?: RuleNoConfig | [AllowWarnDeny, NoReservedComponentNames];
   "vue/no-reserved-keys"?: RuleNoConfig | [AllowWarnDeny, NoReservedKeysConfig];
-  "vue/no-reserved-props"?: RuleNoConfig | [AllowWarnDeny, NoReservedPropsConfig];
+  "vue/no-reserved-props"?: RuleNoConfig;
   "vue/no-restricted-block"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedBlockItem[]];
   "vue/no-restricted-call-after-await"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedCallAfterAwaitItem[]];
   "vue/no-restricted-class"?: RuleNoConfig | [AllowWarnDeny, ...string[]];
@@ -2104,10 +2106,8 @@ export interface DummyRuleMap {
   "vue/no-useless-mustaches"?: RuleNoConfig | [AllowWarnDeny, NoUselessMustachesConfig];
   "vue/no-useless-template-attributes"?: RuleNoConfig;
   "vue/no-useless-v-bind"?: RuleNoConfig | [AllowWarnDeny, NoUselessVBindConfig];
-  "vue/no-v-for-template-key"?: RuleNoConfig;
   "vue/no-v-for-template-key-on-child"?: RuleNoConfig;
   "vue/no-v-html"?: RuleNoConfig | [AllowWarnDeny, NoVHtmlConfig];
-  "vue/no-v-model-argument"?: RuleNoConfig;
   "vue/no-v-text"?: RuleNoConfig;
   "vue/no-v-text-v-html-on-component"?: RuleNoConfig | [AllowWarnDeny, NoVTextVHtmlOnComponentConfig];
   "vue/no-watch-after-await"?: RuleNoConfig;
@@ -2155,7 +2155,7 @@ export interface DummyRuleMap {
   "vue/sort-keys"?:
     RuleNoConfig | [AllowWarnDeny, SortKeysDirection] | [AllowWarnDeny, SortKeysDirection, SortKeysOptions2];
   "vue/static-class-names-order"?: RuleNoConfig;
-  "vue/this-in-template"?: RuleNoConfig | [AllowWarnDeny, AlwaysNever2];
+  "vue/this-in-template"?: RuleNoConfig | [AllowWarnDeny, NeverAlways];
   "vue/use-v-on-exact"?: RuleNoConfig;
   "vue/v-bind-style"?:
     RuleNoConfig | [AllowWarnDeny, ShorthandLongform] | [AllowWarnDeny, ShorthandLongform, VBindStyleOptions];
@@ -2173,11 +2173,9 @@ export interface DummyRuleMap {
   "vue/valid-define-emits"?: RuleNoConfig;
   "vue/valid-define-options"?: RuleNoConfig;
   "vue/valid-define-props"?: RuleNoConfig;
-  "vue/valid-model-definition"?: RuleNoConfig;
   "vue/valid-next-tick"?: RuleNoConfig;
   "vue/valid-template-root"?: RuleNoConfig;
   "vue/valid-v-bind"?: RuleNoConfig;
-  "vue/valid-v-bind-sync"?: RuleNoConfig;
   "vue/valid-v-cloak"?: RuleNoConfig;
   "vue/valid-v-else"?: RuleNoConfig;
   "vue/valid-v-else-if"?: RuleNoConfig;
@@ -2549,8 +2547,7 @@ export interface DummyRuleMap {
     | [AllowWarnDeny, DefinePropsDestructuring]
     | [AllowWarnDeny, DotNotationConfig2]
     | [AllowWarnDeny, EnforceStyleAttributeConfig]
-    | [AllowWarnDeny, EqeqeqMode]
-    | [AllowWarnDeny, EqeqeqMode, EqeqeqOptions2]
+    | [AllowWarnDeny, EqeqeqConfig]
     | [AllowWarnDeny, HtmlButtonHasTypeConfig]
     | [AllowWarnDeny, HtmlQuoteStyle]
     | [AllowWarnDeny, HtmlQuoteStyle, HtmlQuotesOptions]
@@ -2582,14 +2579,12 @@ export interface DummyRuleMap {
     | [AllowWarnDeny, NoLiteralsInTemplateConfig]
     | [AllowWarnDeny, NoLoneTemplateConfig]
     | [AllowWarnDeny, NoMultiSpacesConfig]
-    | [AllowWarnDeny, NoMultipleTemplateRootConfig]
     | [AllowWarnDeny, NoMutatingPropsConfig]
-    | [AllowWarnDeny, NoParsingErrorConfig]
+    | [AllowWarnDeny, NoParsingErrorOptions]
     | [AllowWarnDeny, NoPotentialComponentOptionTypoConfig]
     | [AllowWarnDeny, NoRequiredPropWithDefault]
     | [AllowWarnDeny, NoReservedComponentNames]
     | [AllowWarnDeny, NoReservedKeysConfig]
-    | [AllowWarnDeny, NoReservedPropsConfig]
     | [AllowWarnDeny, ...RestrictedBlockItem[]]
     | [AllowWarnDeny, ...RestrictedCallAfterAwaitItem[]]
     | [AllowWarnDeny, NoRestrictedComponentNamesConfig]
@@ -2636,6 +2631,7 @@ export interface DummyRuleMap {
     | [AllowWarnDeny, SlotNameCasingConfig]
     | [AllowWarnDeny, SortKeysDirection]
     | [AllowWarnDeny, SortKeysDirection, SortKeysOptions2]
+    | [AllowWarnDeny, NeverAlways]
     | [AllowWarnDeny, ShorthandLongform]
     | [AllowWarnDeny, ShorthandLongform, VBindStyleOptions]
     | [AllowWarnDeny, VForDelimiterStyleConfig]
@@ -7785,7 +7781,7 @@ export interface MaxProps {
   maxProps?: number;
 }
 export interface MaxTemplateDepthConfig {
-  maxDepth?: number;
+  maxDepth: number;
 }
 export interface MultiWordComponentNamesConfig {
   ignores?: string[];
@@ -7874,13 +7870,13 @@ export interface NoMultiSpacesConfig {
   ignoreEOLComments?: boolean;
   ignoreProperties?: boolean;
 }
-export interface NoMultipleTemplateRootConfig {
-  disallowComments?: boolean;
-}
 export interface NoMutatingPropsConfig {
   shallowOnly?: boolean;
 }
-export interface NoParsingErrorConfig {
+/**
+ * Configuration for `vue/no-parsing-error` matching `eslint-plugin-vue`'s 36 flags.
+ */
+export interface NoParsingErrorOptions {
   "abrupt-closing-of-empty-comment"?: boolean;
   "absence-of-digits-in-numeric-character-reference"?: boolean;
   "cdata-in-html-content"?: boolean;
@@ -7956,13 +7952,6 @@ export interface NoReservedKeysConfig {
    */
   reserved?: string[];
 }
-export interface NoReservedPropsConfig {
-  /**
-   * Vue major version whose reserved attribute set is applied. Vue 2 reserves
-   * more names (`is`, `slot`, `class`, `style`, ...) than Vue 3.
-   */
-  vueVersion?: number;
-}
 export interface RestrictedBlockObject {
   element: string;
   message?: string;
@@ -7992,13 +7981,13 @@ export interface RestrictedSyntaxObject {
   selector: string;
 }
 export interface RestrictedVBindObject {
-  argument?: string;
+  argument: NullableString;
   element?: string;
   message?: string;
   modifiers?: VBindModifier[];
 }
 export interface RestrictedVOnObject {
-  argument?: string;
+  argument: NullableString;
   element?: string;
   message?: string;
   modifiers?: VOnModifier[];
@@ -8127,7 +8116,7 @@ export interface SortKeysOptions2 {
   natural?: boolean;
 }
 export interface VBindStyleOptions {
-  sameNameShorthand?: AlwaysNeverIgnore;
+  sameNameShorthand?: SameNameShorthandMode;
 }
 export interface VOnEventHyphenationOptions {
   autofix?: boolean;

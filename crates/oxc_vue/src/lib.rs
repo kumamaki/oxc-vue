@@ -36,6 +36,23 @@ pub struct Edit {
     pub text: String,
 }
 
+/// Byte spans of an HTML `<!-- ... -->` comment outside `<script>`/`<style>` blocks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HtmlCommentSpan {
+    pub comment_start: u32,
+    pub comment_end: u32,
+    pub body_start: u32,
+    pub body_end: u32,
+}
+
+/// Unfiltered findings plus AST-verified HTML comments returned by [`VueLinter::lint_raw`].
+#[derive(Debug, Default)]
+pub struct LintResult {
+    pub findings: Vec<Finding>,
+    pub html_comments: Vec<HtmlCommentSpan>,
+}
+
+#[derive(Debug)]
 pub struct VueLinter {
     rules: NativeRuleSet,
 }
@@ -54,20 +71,41 @@ impl VueLinter {
         Self { rules }
     }
 
-    pub fn lint(&self, source: &str, filename: &str) -> Vec<Finding> {
+    /// Whether any enabled rule applies to standalone `.js`/`.ts`/`.jsx`/`.tsx` modules.
+    pub const fn has_module_rules(&self) -> bool {
+        self.rules.has_module_rules()
+    }
+
+    /// Lint a file without applying template disable comments, returning raw findings
+    /// and AST-verified HTML comments for downstream directive engines (such as Oxlint's
+    /// `DisableDirectives`).
+    pub fn lint_raw(&self, source: &str, filename: &str) -> LintResult {
         if self.rules.is_empty() {
-            return Vec::new();
+            return LintResult::default();
         }
         let is_vue = std::path::Path::new(filename)
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("vue"));
         let mut findings = Vec::new();
-        if is_vue {
-            rules::run_native_sfc_rules(source, filename, &self.rules, &mut findings);
+        let html_comments = if is_vue {
+            rules::run_native_sfc_rules(source, filename, &self.rules, &mut findings)
         } else {
             rules::run_native_module_rules(source, filename, &self.rules, &mut findings);
+            Vec::new()
+        };
+        LintResult { findings, html_comments }
+    }
+
+    /// Lint a file and filter findings against AST-verified HTML disable comments.
+    pub fn lint(&self, source: &str, filename: &str) -> Vec<Finding> {
+        let mut result = self.lint_raw(source, filename);
+        if !result.findings.is_empty()
+            && let Some(suppressions) =
+                suppressions::SuppressionMap::from_comments(source, &result.html_comments)
+        {
+            suppressions.retain(&mut result.findings);
         }
-        findings
+        result.findings
     }
 }
 
@@ -83,7 +121,7 @@ mod tests {
             &[
                 "vue/no-parsing-error".to_string(),
                 "vue/v-for-delimiter-style".to_string(),
-                "vue/valid-v-bind-sync".to_string(),
+                "vue/no-deprecated-v-bind-sync".to_string(),
             ],
             &[("vue/v-for-delimiter-style".to_string(), vec![json!("of")])],
         );
@@ -96,10 +134,10 @@ mod tests {
 </template>"#;
         let findings = linter.lint(sfc, "App.vue");
         assert_eq!(findings.len(), 2);
-        assert_eq!(findings[0].rule, "vue/v-for-delimiter-style");
-        assert_eq!(findings[0].edits.len(), 1);
-        assert_eq!(findings[0].edits[0].text, "of");
-        assert_eq!(findings[1].rule, "vue/valid-v-bind-sync");
+        assert_eq!(findings[0].rule, "vue/no-deprecated-v-bind-sync");
+        assert_eq!(findings[1].rule, "vue/v-for-delimiter-style");
+        assert_eq!(findings[1].edits.len(), 1);
+        assert_eq!(findings[1].edits[0].text, "of");
     }
 
     #[test]
@@ -132,13 +170,13 @@ mod tests {
         assert_eq!(findings.len(), 1);
         assert!(findings[0].message.contains("eof-before-tag-name"));
 
-        let sync_linter = VueLinter::new(&["vue/valid-v-bind-sync".to_string()], &[]);
+        let sync_linter = VueLinter::new(&["vue/no-deprecated-v-bind-sync".to_string()], &[]);
         let findings = sync_linter.lint(
             r#"<template><tr v-on:is="myRow" :some-prop.sync="val"></template>"#,
             "UnclosedTr.vue",
         );
         assert_eq!(findings.len(), 1);
-        assert_eq!(findings[0].rule, "vue/valid-v-bind-sync");
+        assert_eq!(findings[0].rule, "vue/no-deprecated-v-bind-sync");
     }
 
     #[test]
@@ -184,5 +222,76 @@ export default {
             options::validate_options("vue/no-parsing-error", &[json!({ "unknown-flag": true })])
                 .is_err()
         );
+    }
+
+    #[test]
+    fn v_pre_closes_properly_for_subsequent_parse_error_checks() {
+        let linter = VueLinter::new(&["vue/no-parsing-error".to_string()], &[]);
+        let sfc = "<template><div v-pre>{{ + }}</div><div>{{ + }}</div></template>";
+        let findings = linter.lint(sfc, "App.vue");
+        assert_eq!(findings.len(), 1, "expected parse error after v-pre closes: {findings:?}");
+        assert!(findings[0].start as usize > sfc.find("</div>").unwrap());
+    }
+
+    #[test]
+    fn handles_non_ascii_dynamic_args_selectors_comments_and_cyclic_types() {
+        // 1. Non-ASCII trailing text after dynamic directive argument in `no-dollar-el`.
+        let dollar_el = VueLinter::new(&["vue/no-dollar-el".to_string()], &[]);
+        let _ = dollar_el.lint("<template><Comp #[$el].日本語 /></template>", "App.vue");
+
+        // 2. Non-ASCII unrecognized characters in `block-order` selector config.
+        let block_order = VueLinter::new(
+            &["vue/block-order".to_string()],
+            &[(
+                "vue/block-order".to_string(),
+                vec![json!({ "order": ["script:日本語", "template"] })],
+            )],
+        );
+        let _ = block_order.lint("<template><div /></template><script setup></script>", "App.vue");
+
+        // 3. Cyclic TypeScript type aliases in `defineEmits` / `defineSlots`.
+        let cyclic = VueLinter::new(
+            &["vue/require-explicit-emits".to_string(), "vue/require-explicit-slots".to_string()],
+            &[],
+        );
+        let sfc = r#"<script setup lang="ts">
+type A = B
+type B = A
+const emit = defineEmits<A>()
+defineSlots<A>()
+emit('foo')
+</script>
+<template><slot /></template>"#;
+        let _ = cyclic.lint(sfc, "App.vue");
+
+        // 4. Non-ASCII comment before reorderable component property emits char-boundary edits or none.
+        let order = VueLinter::new(&["vue/order-in-components".to_string()], &[]);
+        let sfc = "<script>\nexport default {\n  methods: {} /* comment */, // 日本語\n  name: 'Foo'\n}\n</script>";
+        for finding in order.lint(sfc, "App.vue") {
+            for edit in &finding.edits {
+                assert!(sfc.is_char_boundary(edit.start as usize));
+                assert!(sfc.is_char_boundary(edit.end as usize));
+            }
+        }
+
+        // 5. `no-unsupported-features` rejects invalid semver and supports spaced comparators.
+        assert!(
+            options::validate_options(
+                "vue/no-unsupported-features",
+                &[json!({ "version": "not-a-semver" })],
+            )
+            .is_err()
+        );
+        let spaced = VueLinter::new(
+            &["vue/no-unsupported-features".to_string()],
+            &[("vue/no-unsupported-features".to_string(), vec![json!({ "version": ">= 3.1.0" })])],
+        );
+        let findings = spaced.lint("<template><div v-memo=\"[a]\" /></template>", "App.vue");
+        assert_eq!(findings.len(), 1);
+
+        // 6. `<!-- eslint-disable -->` inside a `<script>` string literal must not suppress template findings.
+        let v_html = VueLinter::new(&["vue/no-v-html".to_string()], &[]);
+        let sfc = "<script setup>\nconst s = '<!-- eslint-disable -->'\n</script>\n<template><div v-html=\"s\" /></template>";
+        assert_eq!(v_html.lint(sfc, "App.vue").len(), 1);
     }
 }
