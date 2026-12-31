@@ -30,7 +30,7 @@ This fork extends [Oxc](https://oxc.rs) with [`oxc_vue`](./crates/oxc_vue), a na
 
 - **All non-formatting Vue 3 `eslint-plugin-vue` rules in Rust.** `oxlint` runs 210 Vue 3 rules natively: 61 script rules in [`oxc_linter`](./crates/oxc_linter/src/rules/vue) and 149 template, SFC, and cross-block rules in [`oxc_vue`](./crates/oxc_vue), including all 22 `vue/no-deprecated-*` rules that catch legacy Vue 2 syntax. Every rule uses its canonical `vue/<name>` ID, ESLint option schema, autofixes, and `<!-- eslint-disable -->` template suppressions.
 - **One parser stack, one 16 MB binary.** `oxc_vue` parses Vue templates with `oxc-htmlish-parser` (`Dialect::Vue`) and scripts, template expressions, and `<style>` `v-bind(...)` expressions with `oxc_parser` on Oxc's bump allocator. No V8 isolate or third-party Vue compiler runs during linting.
-- **Verified against real Vue 3 code and upstream tests.** On a 584-file production Vue 3 + TypeScript app running 144 Vue rules, native `oxlint` produces 0 diagnostic diffs against `eslint-plugin-vue`. Rules are verified against the upstream `eslint-plugin-vue` conformance suite.
+- **Verified against real Vue 3 code and upstream tests.** On a 584-file production Vue 3 + TypeScript app running 142 Vue 3 rules, native `oxlint` produces 0 diagnostic diffs (8,142 identical findings) against `eslint-plugin-vue`. Rules are verified against the upstream `eslint-plugin-vue` conformance suite.
 - **Linting only, no formatter overlap.** Layout and indentation rules (such as `vue/html-indent` and `vue/script-indent`) stay out of scope. Pair `oxlint` with `oxfmt` or Prettier for formatting.
 
 ## Who Needs This
@@ -41,7 +41,11 @@ This fork extends [Oxc](https://oxc.rs) with [`oxc_vue`](./crates/oxc_vue), a na
 
 ## Performance and Memory
 
-Measured on an Apple M3 Max (14 cores, 36 GB RAM) across 584 production files (333 `.vue` SFCs and 251 `.ts` modules). Each number is the median of 7 runs after 1 warm-up run. Peak resident set size (RSS) comes from `/usr/bin/time -l`.
+Measured on an Apple M3 Max (14 cores, 36 GB RAM). Each number is the median of 7 runs after 1 warm-up run; peak resident set size (RSS) comes from `/usr/bin/time -l`.
+
+### Full Vue 3 + TypeScript App (142 Rules, 0 Diffs)
+
+All four linters run the exact same 142 Vue 3 rules across 584 production files (333 `.vue` SFCs + 251 `.ts` modules) and report the same 8,142 diagnostics.
 
 <p align="center">
   <picture>
@@ -59,13 +63,28 @@ Measured on an Apple M3 Max (14 cores, 36 GB RAM) across 584 production files (3
 
 | Linter                                   | Wall time (median) | Speedup vs ESLint |     Peak RSS | Memory vs ESLint |
 | ---------------------------------------- | -----------------: | ----------------: | -----------: | ---------------: |
-| **Oxlint + `oxc_vue` (native binary)**   |        **69.3 ms** |         **51.5x** |  **63.0 MB** |   **10.0x less** |
-| **Oxlint + `oxc_vue` (Node CLI)**        |        **75.4 ms** |         **47.3x** | **117.8 MB** |    **5.3x less** |
-| Vize `1.0.0-alpha.4` (`--preset all`)    |           106.3 ms |             33.6x |     103.4 MB |        6.1x less |
-| Oxlint + JS plugin (`eslint-plugin-vue`) |           2,919 ms |              1.2x |     489.0 MB |        1.3x less |
-| ESLint 10 + `eslint-plugin-vue`          |           3,567 ms |              1.0x |     628.0 MB |             1.0x |
+| **Oxlint + `oxc_vue` (native binary)**   |        **34.3 ms** |         **93.2x** |  **57.8 MB** |    **9.0x less** |
+| **Oxlint + `oxc_vue` (Node CLI)**        |        **68.3 ms** |         **46.8x** | **113.4 MB** |    **4.6x less** |
+| Oxlint + JS plugin (`eslint-plugin-vue`) |           2,849 ms |              1.1x |     464.4 MB |        1.1x less |
+| ESLint 10 + `eslint-plugin-vue`          |           3,196 ms |              1.0x |     521.7 MB |             1.0x |
 
-Native `oxlint`, Oxlint + JS plugin, and ESLint 10 run the exact same 144-rule configuration and report identical diagnostics. Vize runs `--preset all`, so its rule set is close but not identical. Your numbers will vary with file size, rule selection, and CPU count.
+### Native Rust Head-to-Head vs Vize (135 Shared `vue/*` Rules)
+
+Both standalone native binaries (bypassing Node wrappers) run the exact same 135 shared `vue/*` rules across the exact same 333 `.vue` SFCs, using Vize's `preset: "incremental"` so no non-Vue categories (`a11y`, `css`, `vapor`, `script`, `html`) run.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmarks/vize-head-to-head-dark.svg">
+    <img alt="Native Rust head-to-head comparison against Vize on 333 Vue 3 SFCs" src="./assets/benchmarks/vize-head-to-head-light.svg" width="820">
+  </picture>
+</p>
+
+| Linter (standalone native binary)      | Wall time (median) | Speedup vs Vize |    Peak RSS | Memory vs Vize |
+| -------------------------------------- | -----------------: | --------------: | ----------: | -------------: |
+| **Oxlint + `oxc_vue` (native binary)** |        **23.2 ms** |        **1.8x** | **46.6 MB** |  **1.2x less** |
+| Vize `1.0.0-alpha.4` (native binary)   |            42.1 ms |            1.0x |     55.8 MB |           1.0x |
+
+The lead holds across output modes (`27.2 ms` vs `35.8 ms` with `-f json`; `23.1 ms` vs `34.5 ms` with `--quiet`). Your numbers will vary with file size, rule selection, and CPU count.
 
 ## Quickstart
 
@@ -104,7 +123,7 @@ Native `oxlint`, Oxlint + JS plugin, and ESLint 10 run the exact same 144-rule c
 ## Architecture
 
 - [`crates/oxc_vue`](./crates/oxc_vue) parses `.vue` files with `oxc-htmlish-parser`, parses embedded `<script>` blocks and template expressions with `oxc_parser`, evaluates all 149 template and cross-block Vue 3 rules, and applies `<!-- eslint-disable -->` suppressions.
-- [`crates/oxc_linter/src/vue_template.rs`](./crates/oxc_linter/src/vue_template.rs) connects `oxc_vue` to `oxlint`, validates rule options, caches per-config linters per worker thread, and converts findings and edits into Oxlint diagnostics and fixes.
+- [`crates/oxc_linter/src/vue_template.rs`](./crates/oxc_linter/src/vue_template.rs) connects `oxc_vue` to `oxlint`, validates rule options, prebuilds per-config linters on `ResolvedLinterState`, and converts findings and edits into Oxlint diagnostics and fixes.
 - [`crates/oxc_linter/src/rules/vue`](./crates/oxc_linter/src/rules/vue) hosts the 61 pure-script Vue rules that run on Oxc's semantic graph.
 
 ## Credits
