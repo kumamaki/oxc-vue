@@ -221,7 +221,8 @@ fn check_element(
 
     let mut items: Vec<(usize, usize)> = Vec::new();
     for (f_idx, &orig_idx) in filtered_indices.iter().enumerate() {
-        if let Some(pos) = get_position_from_filtered(f_idx, &filtered_indices, attrs, source, options)
+        if let Some(pos) =
+            get_position_from_filtered(f_idx, &filtered_indices, element, attrs, source, options)
         {
             items.push((orig_idx, pos));
         }
@@ -260,6 +261,7 @@ fn check_element(
 fn get_position_from_filtered(
     f_idx: usize,
     filtered_indices: &[usize],
+    element: &Element<'_>,
     attrs: &[Attribute<'_>],
     source: &str,
     options: &AttributesOrderOptions,
@@ -270,11 +272,18 @@ fn get_position_from_filtered(
             let next_attr = &attrs[filtered_indices[next_f]];
             if is_attr_or_bind_or_model(next_attr, source) && !is_v_bind_object(next_attr, source)
             {
-                return get_position_from_filtered(next_f, filtered_indices, attrs, source, options);
+                return get_position_from_filtered(
+                    next_f,
+                    filtered_indices,
+                    element,
+                    attrs,
+                    source,
+                    options,
+                );
             }
         }
     }
-    let kind = get_attribute_type(attr, source);
+    let kind = get_attribute_type(element, attr, source);
     options.positions.get(kind).copied()
 }
 
@@ -390,7 +399,7 @@ fn is_attr_or_bind_or_model(attr: &Attribute<'_>, source: &str) -> bool {
     matches!(attr.kind, AttributeKind::Plain) || is_v_bind(attr, source) || is_v_model(attr, source)
 }
 
-fn get_attribute_type(attr: &Attribute<'_>, source: &str) -> &'static str {
+fn get_attribute_type(element: &Element<'_>, attr: &Attribute<'_>, source: &str) -> &'static str {
     let prop_name = match &attr.kind {
         AttributeKind::Vue(dir) => {
             let canon = canonical_directive_name(dir.name.slice(source));
@@ -417,7 +426,8 @@ fn get_attribute_type(attr: &Attribute<'_>, source: &str) -> &'static str {
         "is" => "DEFINITION",
         "id" => "GLOBAL",
         "ref" | "key" => "UNIQUE",
-        "slot" | "slot-scope" | "scope" => "SLOT",
+        "slot" | "slot-scope" => "SLOT",
+        "scope" if element.key == "template" => "SLOT",
         _ => {
             if is_v_bind(attr, source) {
                 "ATTR_DYNAMIC"

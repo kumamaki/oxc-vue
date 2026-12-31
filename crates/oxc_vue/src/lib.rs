@@ -294,4 +294,34 @@ emit('foo')
         let sfc = "<script setup>\nconst s = '<!-- eslint-disable -->'\n</script>\n<template><div v-html=\"s\" /></template>";
         assert_eq!(v_html.lint(sfc, "App.vue").len(), 1);
     }
+
+    #[test]
+    fn valueless_attributes_and_html_table_scope_do_not_false_positive() {
+        // Valueless attributes separated by whitespace must not trigger `missing-whitespace-between-attributes`,
+        // while truly adjacent quoted attributes still do.
+        let parse_err = VueLinter::new(&["vue/no-parsing-error".to_string()], &[]);
+        let ok = "<template><section id=\"ci\" data-reveal aria-labelledby=\"h\"><button v-else @pointerdown.stop @click=\"fn\">ok</button></section></template>";
+        assert_eq!(parse_err.lint(ok, "App.vue").len(), 0);
+        let bad = "<template><div a=\"1\"b=\"2\" /></template>";
+        let bad_findings = parse_err.lint(bad, "App.vue");
+        assert_eq!(bad_findings.len(), 1);
+        assert!(bad_findings[0].message.contains("missing-whitespace-between-attributes"));
+
+        // `<th scope="col">` is an HTML attribute, not a Vue slot-scope variable; `<template scope="row">` still is.
+        let scope_rules = VueLinter::new(
+            &[
+                "vue/no-unused-vars".to_string(),
+                "vue/no-template-shadow".to_string(),
+                "vue/attributes-order".to_string(),
+            ],
+            &[],
+        );
+        let html_table = "<script setup>\nconst col = 1\n</script>\n<template><table><thead><tr><th class=\"col\" scope=\"col\">H</th></tr></thead></table></template>";
+        assert_eq!(scope_rules.lint(html_table, "App.vue").len(), 0);
+
+        let legacy_slot = "<template><Comp><template scope=\"row\"><span>ok</span></template></Comp></template>";
+        let slot_findings = scope_rules.lint(legacy_slot, "App.vue");
+        assert_eq!(slot_findings.len(), 1);
+        assert_eq!(slot_findings[0].rule, "vue/no-unused-vars");
+    }
 }

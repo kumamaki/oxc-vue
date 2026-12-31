@@ -1393,7 +1393,7 @@ fn extract_slot_var_decls(el: &Element<'_>, source: &str) -> Vec<TemplateVarDecl
     for attr in &el.attributes {
         let is_slot = match &attr.kind {
             AttributeKind::Vue(dir) => canonical_directive_name(dir.name.slice(source)) == "slot",
-            AttributeKind::Plain => matches!(attr.name.slice(source), "slot-scope" | "scope"),
+            AttributeKind::Plain => crate::sfc::is_plain_slot_scope_attr(el, attr, source),
             _ => false,
         };
         if is_slot && let Some(val) = attr.value {
@@ -2631,7 +2631,7 @@ fn collect_element_declared_var_names(el: &Element<'_>, source: &str) -> FxHashS
                 }
             }
             AttributeKind::Plain
-                if matches!(attr.name.slice(source), "slot-scope" | "scope") =>
+                if crate::sfc::is_plain_slot_scope_attr(el, attr, source) =>
             {
                 if let Some(val) = attr.value {
                     extract_slot_binding_names(val.span.slice(source), &mut buf);

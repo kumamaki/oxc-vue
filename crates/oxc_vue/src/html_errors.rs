@@ -662,13 +662,16 @@ impl<'a, 'out> TemplateErrorScanner<'a, 'out> {
                 }
             }
 
-            // Optional `= value`
-            while i < self.bytes.len() && self.bytes[i].is_ascii_whitespace() {
-                i += 1;
+            // Optional `= value`. Look ahead without advancing `i` unless `=`
+            // follows, so separator whitespace after a valueless attribute
+            // (e.g. `novalidate @submit="…"`) stays visible to the next attribute.
+            let mut eq_pos = i;
+            while eq_pos < self.bytes.len() && self.bytes[eq_pos].is_ascii_whitespace() {
+                eq_pos += 1;
             }
             let mut attr_val: Option<(usize, usize)> = None;
-            if self.bytes.get(i) == Some(&b'=') {
-                i += 1;
+            if self.bytes.get(eq_pos) == Some(&b'=') {
+                i = eq_pos + 1;
                 while i < self.bytes.len() && self.bytes[i].is_ascii_whitespace() {
                     i += 1;
                 }

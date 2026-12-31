@@ -3260,7 +3260,7 @@ fn collect_element_declared_var_names(el: &Element<'_>, source: &str) -> FxHashS
                 }
             }
             AttributeKind::Plain
-                if matches!(attr.name.slice(source), "slot-scope" | "scope") =>
+                if crate::sfc::is_plain_slot_scope_attr(el, attr, source) =>
             {
                 if let Some(val) = attr.value {
                     extract_slot_binding_names(val.span.slice(source), &mut buf);

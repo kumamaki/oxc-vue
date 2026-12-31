@@ -853,6 +853,23 @@ fn extract_lang_from_open_tag(attrs: &str) -> Option<&str> {
     }
 }
 
+/// Returns `true` when `attr` is a legacy plain scoped-slot attribute.
+///
+/// Matches `slot-scope` on any element and `scope` only on `<template>`, so HTML
+/// attributes like `<th scope="col">` are not treated as Vue slot bindings.
+pub fn is_plain_slot_scope_attr(
+    element: &Element<'_>,
+    attr: &Attribute<'_>,
+    source: &str,
+) -> bool {
+    matches!(attr.kind, AttributeKind::Plain)
+        && match attr.name.slice(source) {
+            "slot-scope" => true,
+            "scope" => element.key == "template",
+            _ => false,
+        }
+}
+
 fn to_u32(value: usize) -> u32 {
     u32::try_from(value).unwrap_or(u32::MAX)
 }

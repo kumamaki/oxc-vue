@@ -256,7 +256,7 @@ fn collect_element_declared_var_spans(element: &Element<'_>, source: &str) -> Ve
                 _ => {}
             },
             AttributeKind::Plain
-                if matches!(attr.name.slice(source), "slot-scope" | "scope") =>
+                if crate::sfc::is_plain_slot_scope_attr(element, attr, source) =>
             {
                 let trimmed = raw.trim();
                 let rel = trimmed.as_ptr() as usize - raw.as_ptr() as usize;
@@ -1147,7 +1147,7 @@ fn collect_element_vars_flat(element: &Element<'_>, source: &str) -> Vec<String>
                 _ => {}
             },
             AttributeKind::Plain
-                if matches!(attr.name.slice(source), "slot-scope" | "scope") =>
+                if crate::sfc::is_plain_slot_scope_attr(element, attr, source) =>
             {
                 extract_slot_binding_names(val.span.slice(source), &mut vars);
             }

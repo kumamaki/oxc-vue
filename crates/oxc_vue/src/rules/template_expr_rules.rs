@@ -771,7 +771,7 @@ fn check_element_expressions(
                 }
             }
             AttributeKind::Plain
-                if matches!(attr.name.slice(source), "slot-scope" | "scope") =>
+                if crate::sfc::is_plain_slot_scope_attr(element, attr, source) =>
             {
                 if let Some(val) = attr.value {
                     let raw = val.span.slice(source);

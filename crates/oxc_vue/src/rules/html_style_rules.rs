@@ -1321,7 +1321,7 @@ fn collect_element_vars(element: &Element<'_>, source: &str) -> Vec<String> {
                 _ => {}
             },
             AttributeKind::Plain
-                if matches!(attr.name.slice(source), "slot-scope" | "scope") =>
+                if crate::sfc::is_plain_slot_scope_attr(element, attr, source) =>
             {
                 extract_slot_binding_names(val.span.slice(source), &mut vars);
             }
