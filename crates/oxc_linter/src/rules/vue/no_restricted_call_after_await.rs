@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedCallAfterAwait,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedCallAfterAwaitConfig,
     version = "next",
     short_description = "Disallow asynchronously called restricted methods.",
 );

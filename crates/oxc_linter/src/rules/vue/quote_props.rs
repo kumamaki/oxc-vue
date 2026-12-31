@@ -15,6 +15,8 @@ declare_oxc_lint!(
     QuoteProps,
     vue,
     restriction,
+    conditional_fix,
+    config = oxc_vue::config_schemas::QuotePropsConfig,
     version = "next",
     short_description = "Require quotes around object literal property names in `<template>`.",
 );

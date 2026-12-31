@@ -15,6 +15,8 @@ declare_oxc_lint!(
     AttributeHyphenation,
     vue,
     style,
+    conditional_fix,
+    config = oxc_vue::config_schemas::AttributeHyphenationConfig,
     version = "next",
     short_description = "Enforce attribute naming style on custom components in template.",
 );

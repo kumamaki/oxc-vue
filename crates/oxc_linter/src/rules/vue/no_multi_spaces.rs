@@ -15,6 +15,8 @@ declare_oxc_lint!(
     NoMultiSpaces,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::NoMultiSpacesConfig,
     version = "next",
     short_description = "Disallow multiple spaces.",
 );

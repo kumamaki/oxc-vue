@@ -15,6 +15,8 @@ declare_oxc_lint!(
     NoImplicitCoercion,
     vue,
     restriction,
+    conditional_fix,
+    config = oxc_vue::config_schemas::NoImplicitCoercionConfig,
     version = "next",
     short_description = "Disallow shorthand type conversions in `<template>`.",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedVOnNumberModifiers,
     vue,
     correctness,
+    conditional_fix,
     version = "next",
     short_description = "Disallow using deprecated number (keycode) modifiers (in Vue.js 3.0.0+).",
 );

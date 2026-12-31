@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDuplicateAttrInheritance,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoDuplicateAttrInheritanceConfig,
     version = "next",
     short_description =
         "Enforce `inheritAttrs` to be set to `false` when using `v-bind=\"$attrs\"`.",

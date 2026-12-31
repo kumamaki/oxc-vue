@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedBlock,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedBlockConfig,
     version = "next",
     short_description = "Disallow specific block.",
 );

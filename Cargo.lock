@@ -2886,6 +2886,7 @@ dependencies = [
  "lazy-regex",
  "memchr",
  "oxc-htmlish-parser",
+ "oxc-schemars",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",

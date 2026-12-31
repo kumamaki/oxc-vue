@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedVBind,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedVBindConfig,
     version = "next",
     short_description = "Disallow specific argument in `v-bind`.",
 );

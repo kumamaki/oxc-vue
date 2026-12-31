@@ -15,6 +15,8 @@ declare_oxc_lint!(
     BlockOrder,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::BlockOrderConfig,
     version = "next",
     short_description = "Enforce order of component top-level elements.",
 );

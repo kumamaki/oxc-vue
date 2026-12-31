@@ -15,6 +15,7 @@ declare_oxc_lint!(
     SortKeys,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::SortKeysConfig,
     version = "next",
     short_description =
         "Enforce sort-keys in a manner that is compatible with order-in-components.",

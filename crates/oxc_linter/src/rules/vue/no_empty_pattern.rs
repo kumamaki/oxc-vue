@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoEmptyPattern,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoEmptyPatternConfig,
     version = "next",
     short_description = "Disallow empty destructuring patterns in `<template>`.",
 );

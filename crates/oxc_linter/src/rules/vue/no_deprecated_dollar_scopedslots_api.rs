@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedDollarScopedslotsApi,
     vue,
     correctness,
+    fix,
     version = "next",
     short_description = "Disallow using deprecated `$scopedSlots` (in Vue.js 3.0.0+).",
 );

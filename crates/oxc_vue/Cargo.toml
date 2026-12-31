@@ -10,6 +10,10 @@ repository.workspace = true
 rust-version.workspace = true
 description = "Native Vue SFC & template linter for Oxc"
 
+[features]
+default = []
+ruledocs = ["dep:schemars"]
+
 [lints]
 workspace = true
 
@@ -29,5 +33,6 @@ oxc_span = { workspace = true }
 oxc_syntax = { workspace = true }
 phf = { workspace = true, features = ["macros"] }
 rustc-hash = { workspace = true }
+schemars = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

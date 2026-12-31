@@ -15,6 +15,7 @@ declare_oxc_lint!(
     RequireExplicitEmits,
     vue,
     style,
+    config = oxc_vue::config_schemas::RequireExplicitEmitsConfig,
     version = "next",
     short_description = "Require `emits` option with name triggered by `$emit()`.",
 );

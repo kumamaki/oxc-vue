@@ -15,6 +15,7 @@ declare_oxc_lint!(
     EnforceStyleAttribute,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::EnforceStyleAttributeConfig,
     version = "next",
     short_description = "Enforce or forbid the use of the `scoped` and `module` attributes in SFC top level style tags.",
 );

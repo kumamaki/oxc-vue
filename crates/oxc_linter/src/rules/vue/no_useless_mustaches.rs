@@ -15,6 +15,8 @@ declare_oxc_lint!(
     NoUselessMustaches,
     vue,
     restriction,
+    fix,
+    config = oxc_vue::config_schemas::NoUselessMustachesConfig,
     version = "next",
     short_description = "Disallow unnecessary mustache interpolations.",
 );

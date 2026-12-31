@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoVHtml,
     vue,
     style,
+    config = oxc_vue::config_schemas::NoVHtmlConfig,
     version = "next",
     short_description = "Disallow use of v-html to prevent XSS attack.",
 );

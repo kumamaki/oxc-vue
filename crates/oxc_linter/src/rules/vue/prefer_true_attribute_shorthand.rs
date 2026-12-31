@@ -15,6 +15,7 @@ declare_oxc_lint!(
     PreferTrueAttributeShorthand,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::PreferTrueAttributeShorthandConfig,
     version = "next",
     short_description = "Require shorthand form attribute when `v-bind` value is `true`.",
 );

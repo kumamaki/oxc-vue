@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedRouterLinkTagProp,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoDeprecatedRouterLinkTagPropConfig,
     version = "next",
     short_description =
         "Disallow using deprecated `tag` property on `RouterLink` (in Vue.js 3.0.0+).",

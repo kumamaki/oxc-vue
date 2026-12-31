@@ -15,6 +15,7 @@ declare_oxc_lint!(
     HtmlEndTags,
     vue,
     style,
+    fix,
     version = "next",
     short_description = "Enforce end tag style.",
 );

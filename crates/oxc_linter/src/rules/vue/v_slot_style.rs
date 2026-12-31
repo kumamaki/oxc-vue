@@ -15,6 +15,8 @@ declare_oxc_lint!(
     VSlotStyle,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::VSlotStyleConfig,
     version = "next",
     short_description = "Enforce `v-slot` directive style.",
 );

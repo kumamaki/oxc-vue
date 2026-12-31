@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoVTextVHtmlOnComponent,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoVTextVHtmlOnComponentConfig,
     version = "next",
     short_description = "Disallow v-text / v-html on component.",
 );

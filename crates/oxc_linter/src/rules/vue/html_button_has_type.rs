@@ -15,6 +15,7 @@ declare_oxc_lint!(
     HtmlButtonHasType,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::HtmlButtonHasTypeConfig,
     version = "next",
     short_description = "Disallow usage of button without an explicit type attribute.",
 );

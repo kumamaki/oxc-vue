@@ -15,7 +15,7 @@ description.workspace = true
 
 [features]
 default = []
-ruledocs = ["oxc_macros/ruledocs"] # Enables the `ruledocs` feature for conditional compilation
+ruledocs = ["oxc_macros/ruledocs", "oxc_vue/ruledocs"] # Enables the `ruledocs` feature for conditional compilation
 force_test_reporter = []
 track_allocations = []
 

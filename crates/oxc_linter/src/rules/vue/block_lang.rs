@@ -15,6 +15,7 @@ declare_oxc_lint!(
     BlockLang,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::BlockLangConfig,
     version = "next",
     short_description = "Disallow use other than available `lang`.",
 );

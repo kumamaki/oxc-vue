@@ -15,6 +15,7 @@ declare_oxc_lint!(
     ValidVFor,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::ValidVForConfig,
     version = "next",
     short_description = "Enforce valid `v-for` directives.",
 );

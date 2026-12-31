@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedHtmlElements,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedHtmlElementsConfig,
     version = "next",
     short_description = "Disallow specific elements.",
 );

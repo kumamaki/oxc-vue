@@ -15,6 +15,8 @@ declare_oxc_lint!(
     NoUnsupportedFeatures,
     vue,
     restriction,
+    conditional_fix,
+    config = oxc_vue::config_schemas::NoUnsupportedFeaturesConfig,
     version = "next",
     short_description = "Disallow unsupported Vue.js syntax on the specified version.",
 );

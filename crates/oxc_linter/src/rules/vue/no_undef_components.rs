@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoUndefComponents,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoUndefComponentsConfig,
     version = "next",
     short_description = "Disallow use of undefined components in `<template>`.",
 );

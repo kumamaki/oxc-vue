@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoParsingError,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoParsingErrorConfig,
     version = "next",
     short_description = "Disallow parsing errors in `<template>`.",
 );

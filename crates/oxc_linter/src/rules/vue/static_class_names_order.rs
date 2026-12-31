@@ -15,6 +15,7 @@ declare_oxc_lint!(
     StaticClassNamesOrder,
     vue,
     restriction,
+    fix,
     version = "next",
     short_description = "Enforce static class names order.",
 );

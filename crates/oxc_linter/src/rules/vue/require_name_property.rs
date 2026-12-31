@@ -15,6 +15,7 @@ declare_oxc_lint!(
     RequireNameProperty,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::RequireNamePropertyConfig,
     version = "next",
     short_description = "Require a name property in Vue components.",
 );

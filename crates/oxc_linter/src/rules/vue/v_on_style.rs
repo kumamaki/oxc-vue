@@ -15,6 +15,8 @@ declare_oxc_lint!(
     VOnStyle,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::VOnStyleConfig,
     version = "next",
     short_description = "Enforce `v-on` directive style.",
 );

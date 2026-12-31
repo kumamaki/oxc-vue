@@ -119,7 +119,12 @@ impl Rule for NoRequiredPropWithDefault {
 }
 
 impl NoRequiredPropWithDefault {
-    fn run_on_vue<'a>(&self, node_id: NodeId, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
+    fn run_on_vue<'a>(
+        &self,
+        node_id: NodeId,
+        call_expr: &CallExpression<'a>,
+        ctx: &LintContext<'a>,
+    ) {
         if ctx.frameworks_options() == FrameworkOptions::VueSetup {
             self.run_on_setup(node_id, call_expr, ctx);
         } else {
@@ -142,7 +147,12 @@ impl NoRequiredPropWithDefault {
         }
     }
 
-    fn run_on_setup<'a>(&self, node_id: NodeId, call_expr: &CallExpression<'a>, ctx: &LintContext<'a>) {
+    fn run_on_setup<'a>(
+        &self,
+        node_id: NodeId,
+        call_expr: &CallExpression<'a>,
+        ctx: &LintContext<'a>,
+    ) {
         let Some(ident) = call_expr.callee.get_identifier_reference() else {
             return;
         };
@@ -181,7 +191,8 @@ impl NoRequiredPropWithDefault {
                 if let (Some(first_arg_expr), Some(second_arg_expr)) =
                     (first_arg.as_expression(), second_arg.as_expression())
                 {
-                    let Some(second_obj_expr) = resolve_defaults_object(ctx, second_arg_expr) else {
+                    let Some(second_obj_expr) = resolve_defaults_object(ctx, second_arg_expr)
+                    else {
                         return;
                     };
                     let Some(key_hash) = collect_hash_from_object_expr(second_obj_expr) else {

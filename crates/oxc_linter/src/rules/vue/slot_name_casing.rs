@@ -15,6 +15,7 @@ declare_oxc_lint!(
     SlotNameCasing,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::SlotNameCasingConfig,
     version = "next",
     short_description = "Enforce specific casing for slot names.",
 );

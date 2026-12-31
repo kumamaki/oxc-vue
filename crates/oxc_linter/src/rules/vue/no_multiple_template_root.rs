@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoMultipleTemplateRoot,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoMultipleTemplateRootConfig,
     version = "next",
     short_description = "Disallow adding multiple root nodes to the template.",
 );

@@ -15,6 +15,8 @@ declare_oxc_lint!(
     ObjectShorthand,
     vue,
     restriction,
+    conditional_fix,
+    config = oxc_vue::config_schemas::ObjectShorthandConfig,
     version = "next",
     short_description = "Require or disallow method and property shorthand syntax for object literals in `<template>`.",
 );

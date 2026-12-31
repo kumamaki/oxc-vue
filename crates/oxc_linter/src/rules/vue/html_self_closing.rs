@@ -15,6 +15,8 @@ declare_oxc_lint!(
     HtmlSelfClosing,
     vue,
     style,
+    conditional_fix,
+    config = oxc_vue::config_schemas::HtmlSelfClosingConfig,
     version = "next",
     short_description = "Enforce self-closing style.",
 );

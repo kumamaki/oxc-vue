@@ -15,6 +15,7 @@ declare_oxc_lint!(
     VIfElseKey,
     vue,
     restriction,
+    conditional_fix,
     version = "next",
     short_description = "Require key attribute for conditionally rendered repeated components.",
 );

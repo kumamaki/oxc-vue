@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoTemplateTargetBlank,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoTemplateTargetBlankConfig,
     version = "next",
     short_description = "Disallow target=\"_blank\" attribute without rel=\"noopener noreferrer\".",
 );

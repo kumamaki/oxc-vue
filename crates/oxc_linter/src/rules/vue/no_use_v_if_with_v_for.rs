@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoUseVIfWithVFor,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoUseVIfWithVForConfig,
     version = "next",
     short_description = "Disallow using `v-if` on the same element as `v-for`.",
 );

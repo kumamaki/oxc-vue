@@ -15,6 +15,7 @@ declare_oxc_lint!(
     PreferTemplate,
     vue,
     restriction,
+    conditional_fix,
     version = "next",
     short_description =
         "Require template literals instead of string concatenation in `<template>`.",

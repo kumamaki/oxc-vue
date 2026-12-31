@@ -15,6 +15,7 @@ declare_oxc_lint!(
     MaxTemplateDepth,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::MaxTemplateDepthConfig,
     version = "next",
     short_description = "Enforce maximum depth of template.",
 );

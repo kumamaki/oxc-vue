@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoStaticInlineStyles,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoStaticInlineStylesConfig,
     version = "next",
     short_description = "Disallow static inline `style` attributes.",
 );

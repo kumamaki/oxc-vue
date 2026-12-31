@@ -15,6 +15,7 @@ declare_oxc_lint!(
     MaxLinesPerBlock,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::MaxLinesPerBlockConfig,
     version = "next",
     short_description = "Enforce maximum number of lines in Vue SFC blocks.",
 );

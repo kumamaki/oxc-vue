@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedSlotScopeAttribute,
     vue,
     correctness,
+    conditional_fix,
     version = "next",
     short_description = "Disallow deprecated `slot-scope` attribute (in Vue.js 2.6.0+).",
 );

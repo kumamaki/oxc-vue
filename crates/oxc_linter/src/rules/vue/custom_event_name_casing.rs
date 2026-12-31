@@ -15,6 +15,7 @@ declare_oxc_lint!(
     CustomEventNameCasing,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::CustomEventNameCasingConfig,
     version = "next",
     short_description = "Enforce specific casing for custom event name.",
 );

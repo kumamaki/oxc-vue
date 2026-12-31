@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoUnusedProperties,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoUnusedPropertiesConfig,
     version = "next",
     short_description = "Disallow unused properties.",
 );

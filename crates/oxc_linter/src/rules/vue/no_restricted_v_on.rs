@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedVOn,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedVOnConfig,
     version = "next",
     short_description = "Disallow specific argument in `v-on`.",
 );

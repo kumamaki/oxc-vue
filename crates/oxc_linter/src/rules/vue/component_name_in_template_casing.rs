@@ -15,6 +15,8 @@ declare_oxc_lint!(
     ComponentNameInTemplateCasing,
     vue,
     restriction,
+    fix,
+    config = oxc_vue::config_schemas::ComponentNameInTemplateCasingConfig,
     version = "next",
     short_description = "Enforce specific casing for the component naming style in template.",
 );

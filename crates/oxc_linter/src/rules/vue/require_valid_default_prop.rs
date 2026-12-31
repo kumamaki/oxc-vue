@@ -171,7 +171,8 @@ fn check_object_props<'a>(
             }
         }
 
-        if let Some(static_name) = prop.key.static_name().and_then(|n| n.as_str().map(str::to_owned))
+        if let Some(static_name) =
+            prop.key.static_name().and_then(|n| n.as_str().map(str::to_owned))
             && let Some(extra) = external_defaults.get(&static_name)
         {
             defaults.extend(extra.iter().copied());
@@ -444,9 +445,9 @@ fn infer_runtime_types_from_ts_depth(
         TSType::TSBooleanKeyword(_) => push_unique(out, "Boolean"),
         TSType::TSBigIntKeyword(_) => push_unique(out, "BigInt"),
         TSType::TSSymbolKeyword(_) => push_unique(out, "Symbol"),
-        TSType::TSObjectKeyword(_)
-        | TSType::TSTypeLiteral(_)
-        | TSType::TSIntersectionType(_) => push_unique(out, "Object"),
+        TSType::TSObjectKeyword(_) | TSType::TSTypeLiteral(_) | TSType::TSIntersectionType(_) => {
+            push_unique(out, "Object");
+        }
         TSType::TSArrayType(_) | TSType::TSTupleType(_) => push_unique(out, "Array"),
         TSType::TSFunctionType(_) | TSType::TSConstructorType(_) => push_unique(out, "Function"),
         TSType::TSLiteralType(lit) => match &lit.literal {
@@ -548,10 +549,9 @@ fn get_value_kind<'a>(expr: &'a Expression<'a>) -> Option<(Span, ValueKind<'a>)>
                 let expr = other.as_expression()?;
                 let ret_ty = match get_value_kind(expr) {
                     Some((_, ValueKind::Primitive(ty))) => Some(ty),
-                    Some((
-                        _,
-                        ValueKind::FunctionArrowExpr(_, _) | ValueKind::FunctionBlock(_),
-                    )) => Some("Function"),
+                    Some((_, ValueKind::FunctionArrowExpr(_, _) | ValueKind::FunctionBlock(_))) => {
+                        Some("Function")
+                    }
                     None => None,
                 };
                 Some(ValueKind::FunctionArrowExpr(expr.span(), ret_ty))

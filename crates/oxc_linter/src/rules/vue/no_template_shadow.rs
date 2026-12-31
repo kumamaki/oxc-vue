@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoTemplateShadow,
     vue,
     style,
+    config = oxc_vue::config_schemas::NoTemplateShadowConfig,
     version = "next",
     short_description =
         "Disallow variable declarations from shadowing variables declared in the outer scope.",

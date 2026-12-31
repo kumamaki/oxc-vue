@@ -12,6 +12,7 @@ const plugin = require("eslint-plugin-vue");
 const rulesDirectory = "crates/oxc_linter/src/rules/vue";
 const tableFile = "crates/oxc_linter/src/generated/vue_template_rules.rs";
 const nativeVueRulesDir = "crates/oxc_vue/src/rules";
+const configSchemasFile = "crates/oxc_vue/src/config_schemas.rs";
 
 const nativeVueNames = new Set(
   readdirSync(nativeVueRulesDir, { recursive: true })
@@ -25,6 +26,39 @@ const nativeVueNames = new Set(
         ].map((match) => match[1]),
     ),
 );
+
+const configSchemaTypes = new Set(
+  [
+    ...readFileSync(configSchemasFile, "utf8").matchAll(
+      /(?:pub (?:struct|enum|type) |variadic_schema_type!\(\s*)([A-Za-z0-9_]+Config)\b/g,
+    ),
+  ].map((match) => match[1]),
+);
+
+// Rules whose `oxc_vue` implementation emits safe autofix edits on every violation.
+const alwaysFixableRules = new Set([
+  "attributes-order",
+  "block-order",
+  "component-name-in-template-casing",
+  "define-macros-order",
+  "html-end-tags",
+  "html-quotes",
+  "mustache-interpolation-spacing",
+  "no-deprecated-dollar-scopedslots-api",
+  "no-deprecated-scope-attribute",
+  "no-deprecated-v-bind-sync",
+  "no-empty-component-block",
+  "no-multi-spaces",
+  "no-useless-mustaches",
+  "no-useless-v-bind",
+  "order-in-components",
+  "static-class-names-order",
+  "this-in-template",
+  "v-bind-style",
+  "v-for-delimiter-style",
+  "v-on-style",
+  "v-slot-style",
+]);
 
 const snake = (name) => name.replaceAll("-", "_");
 const pascal = (name) =>
@@ -62,6 +96,15 @@ for (const [name, rule] of Object.entries(plugin.rules).sort(([a], [b]) => (a < 
       /\.\.$/,
       ".",
     );
+  const fixLine = rule.meta.fixable
+    ? alwaysFixableRules.has(name)
+      ? "    fix,\n"
+      : "    conditional_fix,\n"
+    : "";
+  const configType = `${pascal(name)}Config`;
+  const configLine = configSchemaTypes.has(configType)
+    ? `    config = oxc_vue::config_schemas::${configType},\n`
+    : "";
   writeFileSync(
     file,
     `${header}use oxc_macros::declare_oxc_lint;
@@ -80,7 +123,7 @@ declare_oxc_lint!(
     ${pascal(name)},
     vue,
     ${category},
-    version = "next",
+${fixLine}${configLine}    version = "next",
     short_description = ${JSON.stringify(description)},
 );
 

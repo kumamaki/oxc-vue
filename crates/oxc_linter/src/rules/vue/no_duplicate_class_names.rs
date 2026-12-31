@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDuplicateClassNames,
     vue,
     restriction,
+    conditional_fix,
     version = "next",
     short_description = "Disallow duplication of class names in class attributes.",
 );

@@ -15,6 +15,8 @@ declare_oxc_lint!(
     MustacheInterpolationSpacing,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::MustacheInterpolationSpacingConfig,
     version = "next",
     short_description = "Enforce unified spacing in mustache interpolations.",
 );

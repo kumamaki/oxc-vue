@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoEmptyComponentBlock,
     vue,
     restriction,
+    fix,
     version = "next",
     short_description = "Disallow the `<template>` `<script>` `<style>` block to be empty.",
 );

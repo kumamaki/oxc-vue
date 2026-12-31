@@ -15,6 +15,7 @@ declare_oxc_lint!(
     MultiWordComponentNames,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::MultiWordComponentNamesConfig,
     version = "next",
     short_description = "Require component names to be always multi-word.",
 );

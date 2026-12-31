@@ -15,6 +15,8 @@ declare_oxc_lint!(
     HtmlQuotes,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::HtmlQuotesConfig,
     version = "next",
     short_description = "Enforce quotes style of HTML attributes.",
 );

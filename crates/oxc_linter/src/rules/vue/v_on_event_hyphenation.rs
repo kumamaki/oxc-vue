@@ -15,6 +15,8 @@ declare_oxc_lint!(
     VOnEventHyphenation,
     vue,
     style,
+    conditional_fix,
+    config = oxc_vue::config_schemas::VOnEventHyphenationConfig,
     version = "next",
     short_description = "Enforce v-on event naming style on custom components in template.",
 );

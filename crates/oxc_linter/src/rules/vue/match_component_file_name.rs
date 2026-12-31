@@ -15,6 +15,7 @@ declare_oxc_lint!(
     MatchComponentFileName,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::MatchComponentFileNameConfig,
     version = "next",
     short_description = "Require component name property to match its file name.",
 );

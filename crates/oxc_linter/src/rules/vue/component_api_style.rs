@@ -15,6 +15,7 @@ declare_oxc_lint!(
     ComponentApiStyle,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::ComponentApiStyleConfig,
     version = "next",
     short_description = "Enforce component API style.",
 );

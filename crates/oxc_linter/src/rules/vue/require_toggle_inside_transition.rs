@@ -15,6 +15,7 @@ declare_oxc_lint!(
     RequireToggleInsideTransition,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::RequireToggleInsideTransitionConfig,
     version = "next",
     short_description = "Require control the display of the content inside `<transition>`.",
 );

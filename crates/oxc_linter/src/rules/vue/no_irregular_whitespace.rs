@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoIrregularWhitespace,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoIrregularWhitespaceConfig,
     version = "next",
     short_description = "Disallow irregular whitespace in `.vue` files.",
 );

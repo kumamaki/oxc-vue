@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoLoneTemplate,
     vue,
     style,
+    config = oxc_vue::config_schemas::NoLoneTemplateConfig,
     version = "next",
     short_description = "Disallow unnecessary `<template>`.",
 );

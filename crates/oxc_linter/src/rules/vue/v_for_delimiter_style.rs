@@ -15,6 +15,8 @@ declare_oxc_lint!(
     VForDelimiterStyle,
     vue,
     restriction,
+    fix,
+    config = oxc_vue::config_schemas::VForDelimiterStyleConfig,
     version = "next",
     short_description = "Enforce `v-for` directive's delimiter style.",
 );

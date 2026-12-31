@@ -15,6 +15,8 @@ declare_oxc_lint!(
     Eqeqeq,
     vue,
     restriction,
+    conditional_fix,
+    config = oxc_vue::config_schemas::EqeqeqConfig,
     version = "next",
     short_description = "Require the use of `===` and `!==` in `<template>`.",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedCustomEvent,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedCustomEventConfig,
     version = "next",
     short_description = "Disallow specific custom event.",
 );

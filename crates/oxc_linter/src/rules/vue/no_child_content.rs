@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoChildContent,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoChildContentConfig,
     version = "next",
     short_description = "Disallow element's child contents which would be overwritten by a directive like `v-html` or `v-text`.",
 );

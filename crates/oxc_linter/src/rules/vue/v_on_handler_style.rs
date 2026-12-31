@@ -15,6 +15,8 @@ declare_oxc_lint!(
     VOnHandlerStyle,
     vue,
     restriction,
+    conditional_fix,
+    config = oxc_vue::config_schemas::VOnHandlerStyleConfig,
     version = "next",
     short_description = "Enforce writing style for handlers in `v-on` directives.",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     ValidVOn,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::ValidVOnConfig,
     version = "next",
     short_description = "Enforce valid `v-on` directives.",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedClass,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedClassConfig,
     version = "next",
     short_description = "Disallow specific classes in Vue components.",
 );

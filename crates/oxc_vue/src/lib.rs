@@ -3,6 +3,7 @@
 //! Runs directly on `oxc-htmlish-parser` (`Dialect::Vue`) and `oxc_parser`.
 
 pub mod casing;
+pub mod config_schemas;
 pub mod expr;
 pub mod html_entities;
 pub mod html_errors;

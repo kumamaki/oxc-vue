@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoConsole,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoConsoleConfig,
     version = "next",
     short_description = "Disallow the use of `console` in `<template>`.",
 );

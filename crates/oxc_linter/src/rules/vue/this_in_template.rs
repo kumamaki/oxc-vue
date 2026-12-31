@@ -15,6 +15,8 @@ declare_oxc_lint!(
     ThisInTemplate,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::ThisInTemplateConfig,
     version = "next",
     short_description = "Disallow usage of `this` in template.",
 );

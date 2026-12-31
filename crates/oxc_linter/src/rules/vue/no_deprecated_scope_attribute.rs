@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedScopeAttribute,
     vue,
     correctness,
+    fix,
     version = "next",
     short_description = "Disallow deprecated `scope` attribute (in Vue.js 2.5.0+).",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoConstantCondition,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoConstantConditionConfig,
     version = "next",
     short_description = "Disallow constant expressions in conditions in `<template>`.",
 );

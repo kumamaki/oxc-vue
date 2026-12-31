@@ -31,12 +31,6 @@ fn vue_rule_name(rule: &RuleEnum) -> Option<&'static str> {
     Some(TEMPLATE_RULES[index].1)
 }
 
-/// Whether `rule` is an `oxc_vue` rule that accepts ESLint configuration options.
-#[cfg(test)]
-pub fn supports_options(rule: &RuleEnum) -> bool {
-    vue_rule_name(rule).is_some_and(oxc_vue::options::supports_options)
-}
-
 /// Validate ESLint options for an `oxc_vue` rule. Returns `None` when
 /// `rule` is not handled by `oxc_vue`.
 pub fn validate_options(
@@ -159,5 +153,24 @@ fn every_template_rule_is_declared() {
             vue_name != format!("vue/{name}") || !oxc_vue::rules::is_native_rule(vue_name)
         })
         .collect();
-    assert!(unimplemented.is_empty(), "non-canonical or unimplemented oxc_vue rules: {unimplemented:?}");
+    assert!(
+        unimplemented.is_empty(),
+        "non-canonical or unimplemented oxc_vue rules: {unimplemented:?}"
+    );
+
+    let config_mismatches: Vec<(&str, bool, bool)> = TEMPLATE_RULES
+        .iter()
+        .copied()
+        .filter_map(|(name, vue_name)| {
+            let rule = crate::rules::RULES
+                .iter()
+                .find(|r| r.plugin_name() == "vue" && r.name() == name)?;
+            let expected = oxc_vue::options::supports_options(vue_name);
+            (rule.has_config() != expected).then_some((name, rule.has_config(), expected))
+        })
+        .collect();
+    assert!(
+        config_mismatches.is_empty(),
+        "oxc_linter RuleFlags::HAS_CONFIG out of sync with oxc_vue::options::supports_options: {config_mismatches:?}"
+    );
 }

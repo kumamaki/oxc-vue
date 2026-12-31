@@ -15,6 +15,8 @@ declare_oxc_lint!(
     VBindStyle,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::VBindStyleConfig,
     version = "next",
     short_description = "Enforce `v-bind` directive style.",
 );

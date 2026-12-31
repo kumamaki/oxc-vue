@@ -15,6 +15,7 @@ declare_oxc_lint!(
     RestrictedComponentNames,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::RestrictedComponentNamesConfig,
     version = "next",
     short_description = "Enforce using only specific component names.",
 );

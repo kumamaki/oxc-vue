@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDeprecatedHtmlElements,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoDeprecatedHtmlElementsConfig,
     version = "next",
     short_description = "Disallow using deprecated HTML elements.",
 );

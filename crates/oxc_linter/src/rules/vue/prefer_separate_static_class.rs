@@ -15,6 +15,7 @@ declare_oxc_lint!(
     PreferSeparateStaticClass,
     vue,
     restriction,
+    conditional_fix,
     version = "next",
     short_description =
         "Require static class names in template to be in a separate `class` attribute.",

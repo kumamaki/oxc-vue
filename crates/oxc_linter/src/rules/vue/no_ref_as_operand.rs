@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRefAsOperand,
     vue,
     correctness,
+    conditional_fix,
     version = "next",
     short_description = "Disallow use of value wrapped by `ref()` (Composition API) as an operand.",
 );

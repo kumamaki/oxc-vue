@@ -15,6 +15,8 @@ declare_oxc_lint!(
     OrderInComponents,
     vue,
     style,
+    fix,
+    config = oxc_vue::config_schemas::OrderInComponentsConfig,
     version = "next",
     short_description = "Enforce order of properties in components.",
 );

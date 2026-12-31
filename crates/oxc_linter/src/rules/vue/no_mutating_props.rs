@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoMutatingProps,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoMutatingPropsConfig,
     version = "next",
     short_description = "Disallow mutation of component props.",
 );

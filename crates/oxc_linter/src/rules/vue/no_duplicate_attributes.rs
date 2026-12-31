@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoDuplicateAttributes,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoDuplicateAttributesConfig,
     version = "next",
     short_description = "Disallow duplication of attributes.",
 );

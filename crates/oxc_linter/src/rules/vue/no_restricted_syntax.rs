@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedSyntax,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedSyntaxConfig,
     version = "next",
     short_description = "Disallow specified syntax in `<template>`.",
 );

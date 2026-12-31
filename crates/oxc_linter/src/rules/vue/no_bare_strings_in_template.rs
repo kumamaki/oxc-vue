@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoBareStringsInTemplate,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoBareStringsInTemplateConfig,
     version = "next",
     short_description = "Disallow the use of bare strings in `<template>`.",
 );

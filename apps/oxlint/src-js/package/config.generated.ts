@@ -455,12 +455,114 @@ export type RelativeUrlStyleConfig = "never" | "always";
 export type SwitchCaseBracesConfig = "always" | "avoid";
 export type MemberNames = "for" | "each";
 export type VitestFnName = "vi" | "vitest";
+export type AlwaysNever2 = "always" | "never";
+export type AttributeOrderEntry = AttributeOrderGroup | AttributeOrderGroup[];
+export type AttributeOrderGroup =
+  | "DEFINITION"
+  | "LIST_RENDERING"
+  | "CONDITIONALS"
+  | "RENDER_MODIFIERS"
+  | "GLOBAL"
+  | "UNIQUE"
+  | "SLOT"
+  | "TWO_WAY_BINDING"
+  | "OTHER_DIRECTIVES"
+  | "OTHER_ATTR"
+  | "ATTR_STATIC"
+  | "ATTR_DYNAMIC"
+  | "ATTR_SHORTHAND_BOOL"
+  | "EVENTS"
+  | "CONTENT";
+export type StringOrStringList = string | string[];
+export type ComponentApiStyleKind = "script-setup" | "composition" | "composition-vue2" | "options";
+export type ComponentApiStyleConfig = ComponentApiStyleKind[];
 export type CaseType = "PascalCase" | "kebab-case";
+export type TemplateComponentCasing = "PascalCase" | "kebab-case";
+export type CaseType2 = "PascalCase" | "kebab-case" | "camelCase";
+export type CustomEventCasing = "camelCase" | "kebab-case";
 export type DeclarationStyle = "type-based" | "type-literal" | "runtime";
 export type DeclarationStyle2 = "type-based" | "runtime";
 export type Destructure = "only-when-assigned" | "always" | "never";
+export type StyleAttributeKind = "plain" | "scoped" | "module";
+export type EqeqeqMode = "always" | "smart" | "allow-null";
+export type AlwaysNeverIgnore = "always" | "never" | "ignore";
+export type HtmlQuoteStyle = "double" | "single";
+export type AlwaysNeverAny = "always" | "never" | "any";
 export type NextTickOption = "promise" | "callback";
-export type CaseType2 = "camelCase" | "snake_case";
+export type NoBooleanDefaultOption = "no-default" | "default-false";
+export type CheckLoopsOption = boolean | CheckLoopsMode;
+export type CheckLoopsMode = "all" | "allExceptWhileTrue" | "none";
+export type ImplicitCoercionOperator = "~" | "!!" | "+" | "- -" | "-" | "*";
+export type Preset = "all" | "vue" | "vue-router" | "nuxt";
+export type RestrictedBlockItem = string | RestrictedBlockObject;
+export type RawRestrictedComponentName =
+  | string
+  | {
+      message?: string;
+      name: string;
+      suggest?: string;
+      [k: string]: unknown | undefined;
+    };
+export type NoRestrictedComponentNamesConfig = RawRestrictedComponentName[];
+export type RawRestrictedOption =
+  | StringOrVec
+  | {
+      message?: string;
+      name: StringOrVec;
+      [k: string]: unknown | undefined;
+    };
+export type StringOrVec = string | string[];
+export type NoRestrictedComponentOptionsConfig = RawRestrictedOption[];
+export type RestrictedCustomEventItem = string | RestrictedCustomEventObject;
+export type RestrictedHtmlElementItem = string | RestrictedHtmlElementObject;
+export type RawRestrictedProp =
+  | string
+  | {
+      message?: string;
+      name: string;
+      suggest?: string;
+      [k: string]: unknown | undefined;
+    };
+export type NoRestrictedPropsConfig = RawRestrictedProp[];
+export type RestrictedStaticAttributeItem = string | RestrictedStaticAttributeObject;
+export type RestrictedStaticAttrValue = string | boolean;
+export type RestrictedSyntaxItem = string | RestrictedSyntaxObject;
+export type RestrictedVBindItem = string | RestrictedVBindObject;
+export type VBindModifier = "prop" | "camel" | "sync" | "attr";
+export type RestrictedVOnItem = string | RestrictedVOnObject;
+export type VOnModifier = "prevent" | "stop" | "capture" | "self" | "once" | "passive";
+export type UnsupportedVueFeature =
+  | "slot-scope-attribute"
+  | "dynamic-directive-arguments"
+  | "v-slot"
+  | "script-setup"
+  | "style-css-vars-injection"
+  | "v-model-argument"
+  | "v-model-custom-modifiers"
+  | "v-is"
+  | "is-attribute-with-vue-prefix"
+  | "v-memo"
+  | "v-bind-prop-modifier-shorthand"
+  | "v-bind-attr-modifier"
+  | "define-options"
+  | "define-slots"
+  | "define-model"
+  | "v-bind-same-name-shorthand";
+export type UnusedPropertyGroup = "props" | "data" | "asyncData" | "computed" | "methods" | "setup" | "inject";
+export type UnreferencedPropertyOption = "unknownMemberAsUnreferenced" | "returnAsUnreferenced";
+export type ObjectShorthandMode = "always" | "methods" | "properties" | "never" | "consistent" | "consistent-as-needed";
+export type CaseType3 = "camelCase" | "snake_case";
+export type QuotePropsMode = "always" | "as-needed" | "consistent" | "consistent-as-needed";
+export type CommentType = "JSDoc" | "line" | "block" | "any";
+export type SlotNameCasingConfig = "camelCase" | "kebab-case" | "singleword";
+export type SortKeysDirection = "asc" | "desc";
+export type ShorthandLongform = "shorthand" | "longform";
+export type VForDelimiterStyleConfig = "in" | "of";
+export type VOnHandlerStylePrimary = VOnHandlerStyleSingle | [VOnHandlerStyleFirst, VOnHandlerStyleSingle];
+export type VOnHandlerStyleSingle = "inline" | "inline-function";
+export type VOnHandlerStyleFirst = "method" | "inline";
+export type VSlotStyleConfig = ShorthandLongform | VSlotStyleOptions;
+export type VSlotStyleKind = "shorthand" | "longform" | "v-slot";
 export type AllowYoda = "never" | "always";
 export type OxlintOverrides = OxlintOverride[];
 export type JestVersionSchema = number | string;
@@ -1858,52 +1960,239 @@ export interface DummyRuleMap {
   "vitest/valid-expect-in-promise"?: RuleNoConfig;
   "vitest/valid-title"?: DummyRule;
   "vitest/warn-todo"?: RuleNoConfig;
+  "vue/attribute-hyphenation"?:
+    RuleNoConfig | [AllowWarnDeny, AlwaysNever2] | [AllowWarnDeny, AlwaysNever2, AttributeHyphenationOptions];
+  "vue/attributes-order"?: RuleNoConfig | [AllowWarnDeny, AttributesOrderConfig];
+  "vue/block-lang"?: RuleNoConfig | [AllowWarnDeny, BlockLangConfig];
+  "vue/block-order"?: RuleNoConfig | [AllowWarnDeny, BlockOrderConfig];
+  "vue/camelcase"?: RuleNoConfig | [AllowWarnDeny, CamelcaseConfig];
+  "vue/component-api-style"?: RuleNoConfig | [AllowWarnDeny, ComponentApiStyleConfig];
   "vue/component-definition-name-casing"?: RuleNoConfig | [AllowWarnDeny, CaseType];
+  "vue/component-name-in-template-casing"?:
+    | RuleNoConfig
+    | [AllowWarnDeny, TemplateComponentCasing]
+    | [AllowWarnDeny, TemplateComponentCasing, ComponentNameInTemplateCasingOptions];
+  "vue/component-options-name-casing"?: RuleNoConfig | [AllowWarnDeny, CaseType2];
+  "vue/custom-event-name-casing"?:
+    | RuleNoConfig
+    | [AllowWarnDeny, CustomEventCasing]
+    | [AllowWarnDeny, CustomEventCasing, CustomEventNameCasingOptions];
   "vue/define-emits-declaration"?: RuleNoConfig | [AllowWarnDeny, DeclarationStyle];
+  "vue/define-macros-order"?: RuleNoConfig | [AllowWarnDeny, DefineMacrosOrderConfig];
   "vue/define-props-declaration"?: RuleNoConfig | [AllowWarnDeny, DeclarationStyle2];
   "vue/define-props-destructuring"?: RuleNoConfig | [AllowWarnDeny, DefinePropsDestructuring];
+  "vue/dot-notation"?: RuleNoConfig | [AllowWarnDeny, DotNotationConfig2];
+  "vue/enforce-style-attribute"?: RuleNoConfig | [AllowWarnDeny, EnforceStyleAttributeConfig];
+  "vue/eqeqeq"?: RuleNoConfig | [AllowWarnDeny, EqeqeqMode] | [AllowWarnDeny, EqeqeqMode, EqeqeqOptions2];
+  "vue/html-button-has-type"?: RuleNoConfig | [AllowWarnDeny, HtmlButtonHasTypeConfig];
+  "vue/html-end-tags"?: RuleNoConfig;
+  "vue/html-quotes"?:
+    RuleNoConfig | [AllowWarnDeny, HtmlQuoteStyle] | [AllowWarnDeny, HtmlQuoteStyle, HtmlQuotesOptions];
+  "vue/html-self-closing"?: RuleNoConfig | [AllowWarnDeny, HtmlSelfClosingConfig];
+  "vue/jsx-uses-vars"?: RuleNoConfig;
+  "vue/match-component-file-name"?: RuleNoConfig | [AllowWarnDeny, MatchComponentFileNameConfig];
+  "vue/match-component-import-name"?: RuleNoConfig | [AllowWarnDeny, MatchComponentImportName];
+  "vue/max-lines-per-block"?: RuleNoConfig | [AllowWarnDeny, MaxLinesPerBlockConfig];
   "vue/max-props"?: RuleNoConfig | [AllowWarnDeny, MaxProps];
+  "vue/max-template-depth"?: RuleNoConfig | [AllowWarnDeny, MaxTemplateDepthConfig];
+  "vue/multi-word-component-names"?: RuleNoConfig | [AllowWarnDeny, MultiWordComponentNamesConfig];
+  "vue/mustache-interpolation-spacing"?: RuleNoConfig | [AllowWarnDeny, AlwaysNever2];
   "vue/next-tick-style"?: RuleNoConfig | [AllowWarnDeny, NextTickOption];
   "vue/no-arrow-functions-in-watch"?: RuleNoConfig;
   "vue/no-async-in-computed-properties"?: RuleNoConfig | [AllowWarnDeny, NoAsyncInComputedPropertiesConfig];
+  "vue/no-bare-strings-in-template"?: RuleNoConfig | [AllowWarnDeny, NoBareStringsInTemplateConfig];
+  "vue/no-boolean-default"?: RuleNoConfig | [AllowWarnDeny, NoBooleanDefaultOption];
+  "vue/no-child-content"?: RuleNoConfig | [AllowWarnDeny, NoChildContentConfig];
   "vue/no-computed-properties-in-data"?: RuleNoConfig;
+  "vue/no-console"?: RuleNoConfig | [AllowWarnDeny, NoConsoleConfig2];
+  "vue/no-constant-condition"?: RuleNoConfig | [AllowWarnDeny, NoConstantConditionConfig];
+  "vue/no-content-outside-block"?: RuleNoConfig;
+  "vue/no-custom-modifiers-on-v-model"?: RuleNoConfig;
+  "vue/no-define-model-default"?: RuleNoConfig;
   "vue/no-deprecated-data-object-declaration"?: RuleNoConfig;
   "vue/no-deprecated-delete-set"?: RuleNoConfig;
   "vue/no-deprecated-destroyed-lifecycle"?: RuleNoConfig;
+  "vue/no-deprecated-dollar-listeners-api"?: RuleNoConfig;
+  "vue/no-deprecated-dollar-scopedslots-api"?: RuleNoConfig;
   "vue/no-deprecated-events-api"?: RuleNoConfig;
+  "vue/no-deprecated-filter"?: RuleNoConfig;
+  "vue/no-deprecated-functional-template"?: RuleNoConfig;
+  "vue/no-deprecated-html-element-is"?: RuleNoConfig;
+  "vue/no-deprecated-html-elements"?: RuleNoConfig | [AllowWarnDeny, NoDeprecatedHtmlElementsConfig];
+  "vue/no-deprecated-inline-template"?: RuleNoConfig;
   "vue/no-deprecated-model-definition"?: RuleNoConfig | [AllowWarnDeny, NoDeprecatedModelDefinitionConfig];
   "vue/no-deprecated-props-default-this"?: RuleNoConfig;
+  "vue/no-deprecated-router-link-tag-prop"?: RuleNoConfig | [AllowWarnDeny, NoDeprecatedRouterLinkTagPropConfig];
+  "vue/no-deprecated-scope-attribute"?: RuleNoConfig;
+  "vue/no-deprecated-slot-attribute"?: RuleNoConfig | [AllowWarnDeny, NoDeprecatedSlotAttributeConfig];
+  "vue/no-deprecated-slot-scope-attribute"?: RuleNoConfig;
+  "vue/no-deprecated-v-bind-sync"?: RuleNoConfig;
+  "vue/no-deprecated-v-is"?: RuleNoConfig;
+  "vue/no-deprecated-v-on-native-modifier"?: RuleNoConfig;
+  "vue/no-deprecated-v-on-number-modifiers"?: RuleNoConfig;
   "vue/no-deprecated-vue-config-keycodes"?: RuleNoConfig;
+  "vue/no-dollar-el"?: RuleNoConfig;
   "vue/no-dupe-keys"?: RuleNoConfig | [AllowWarnDeny, NoDupeKeysConfig];
+  "vue/no-dupe-v-else-if"?: RuleNoConfig;
+  "vue/no-duplicate-attr-inheritance"?: RuleNoConfig | [AllowWarnDeny, NoDuplicateAttrInheritanceConfig];
+  "vue/no-duplicate-attributes"?: RuleNoConfig | [AllowWarnDeny, NoDuplicateAttributesConfig];
+  "vue/no-duplicate-class-names"?: RuleNoConfig;
+  "vue/no-empty-component-block"?: RuleNoConfig;
+  "vue/no-empty-pattern"?: RuleNoConfig | [AllowWarnDeny, NoEmptyPatternConfig];
   "vue/no-export-in-script-setup"?: RuleNoConfig;
   "vue/no-expose-after-await"?: RuleNoConfig;
+  "vue/no-implicit-coercion"?: RuleNoConfig | [AllowWarnDeny, NoImplicitCoercionConfig2];
   "vue/no-import-compiler-macros"?: RuleNoConfig;
+  "vue/no-irregular-whitespace"?: RuleNoConfig | [AllowWarnDeny, NoIrregularWhitespaceConfig2];
   "vue/no-lifecycle-after-await"?: RuleNoConfig;
+  "vue/no-literals-in-template"?: RuleNoConfig | [AllowWarnDeny, NoLiteralsInTemplateConfig];
+  "vue/no-lone-template"?: RuleNoConfig | [AllowWarnDeny, NoLoneTemplateConfig];
+  "vue/no-loss-of-precision"?: RuleNoConfig;
+  "vue/no-multi-spaces"?: RuleNoConfig | [AllowWarnDeny, NoMultiSpacesConfig];
+  "vue/no-multiple-objects-in-class"?: RuleNoConfig;
   "vue/no-multiple-slot-args"?: RuleNoConfig;
-  "vue/no-required-prop-with-default"?: RuleNoConfig;
+  "vue/no-multiple-template-root"?: RuleNoConfig | [AllowWarnDeny, NoMultipleTemplateRootConfig];
+  "vue/no-mutating-props"?: RuleNoConfig | [AllowWarnDeny, NoMutatingPropsConfig];
+  "vue/no-negated-condition"?: RuleNoConfig;
+  "vue/no-negated-v-if-condition"?: RuleNoConfig;
+  "vue/no-parsing-error"?: RuleNoConfig | [AllowWarnDeny, NoParsingErrorConfig];
+  "vue/no-potential-component-option-typo"?: RuleNoConfig | [AllowWarnDeny, NoPotentialComponentOptionTypoConfig];
+  "vue/no-props-shadow"?: RuleNoConfig;
+  "vue/no-ref-as-operand"?: RuleNoConfig;
+  "vue/no-ref-object-reactivity-loss"?: RuleNoConfig;
+  "vue/no-required-prop-with-default"?: RuleNoConfig | [AllowWarnDeny, NoRequiredPropWithDefault];
   "vue/no-reserved-component-names"?: RuleNoConfig | [AllowWarnDeny, NoReservedComponentNames];
   "vue/no-reserved-keys"?: RuleNoConfig | [AllowWarnDeny, NoReservedKeysConfig];
   "vue/no-reserved-props"?: RuleNoConfig | [AllowWarnDeny, NoReservedPropsConfig];
+  "vue/no-restricted-block"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedBlockItem[]];
+  "vue/no-restricted-call-after-await"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedCallAfterAwaitItem[]];
+  "vue/no-restricted-class"?: RuleNoConfig | [AllowWarnDeny, ...string[]];
+  "vue/no-restricted-component-names"?: RuleNoConfig | [AllowWarnDeny, NoRestrictedComponentNamesConfig];
+  "vue/no-restricted-component-options"?: RuleNoConfig | [AllowWarnDeny, NoRestrictedComponentOptionsConfig];
+  "vue/no-restricted-custom-event"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedCustomEventItem[]];
+  "vue/no-restricted-html-elements"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedHtmlElementItem[]];
+  "vue/no-restricted-props"?: RuleNoConfig | [AllowWarnDeny, NoRestrictedPropsConfig];
+  "vue/no-restricted-static-attribute"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedStaticAttributeItem[]];
+  "vue/no-restricted-syntax"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedSyntaxItem[]];
+  "vue/no-restricted-v-bind"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedVBindItem[]];
+  "vue/no-restricted-v-on"?: RuleNoConfig | [AllowWarnDeny, ...RestrictedVOnItem[]];
+  "vue/no-root-v-if"?: RuleNoConfig;
+  "vue/no-setup-props-reactivity-loss"?: RuleNoConfig;
+  "vue/no-shadow-native-events"?: RuleNoConfig;
   "vue/no-shared-component-data"?: RuleNoConfig;
   "vue/no-side-effects-in-computed-properties"?: RuleNoConfig;
+  "vue/no-sparse-arrays"?: RuleNoConfig;
+  "vue/no-static-inline-styles"?: RuleNoConfig | [AllowWarnDeny, NoStaticInlineStylesConfig];
+  "vue/no-template-key"?: RuleNoConfig;
+  "vue/no-template-shadow"?: RuleNoConfig | [AllowWarnDeny, NoTemplateShadowConfig];
+  "vue/no-template-target-blank"?: RuleNoConfig | [AllowWarnDeny, NoTemplateTargetBlankConfig];
+  "vue/no-textarea-mustache"?: RuleNoConfig;
   "vue/no-this-in-before-route-enter"?: RuleNoConfig;
+  "vue/no-undef-components"?: RuleNoConfig | [AllowWarnDeny, NoUndefComponentsConfig];
+  "vue/no-undef-directives"?: RuleNoConfig | [AllowWarnDeny, NoUndefDirectivesConfig];
+  "vue/no-undef-properties"?: RuleNoConfig | [AllowWarnDeny, NoUndefPropertiesConfig];
+  "vue/no-unsupported-features"?: RuleNoConfig | [AllowWarnDeny, NoUnsupportedFeaturesConfig];
+  "vue/no-unused-components"?: RuleNoConfig | [AllowWarnDeny, NoUnusedComponentsConfig];
+  "vue/no-unused-emit-declarations"?: RuleNoConfig;
+  "vue/no-unused-properties"?: RuleNoConfig | [AllowWarnDeny, NoUnusedPropertiesConfig];
+  "vue/no-unused-refs"?: RuleNoConfig;
+  "vue/no-unused-vars"?: RuleNoConfig | [AllowWarnDeny, NoUnusedVarsConfig2];
+  "vue/no-use-computed-property-like-method"?: RuleNoConfig;
+  "vue/no-use-v-else-with-v-for"?: RuleNoConfig;
+  "vue/no-use-v-if-with-v-for"?: RuleNoConfig | [AllowWarnDeny, NoUseVIfWithVForConfig];
+  "vue/no-useless-concat"?: RuleNoConfig;
+  "vue/no-useless-mustaches"?: RuleNoConfig | [AllowWarnDeny, NoUselessMustachesConfig];
+  "vue/no-useless-template-attributes"?: RuleNoConfig;
+  "vue/no-useless-v-bind"?: RuleNoConfig | [AllowWarnDeny, NoUselessVBindConfig];
+  "vue/no-v-for-template-key"?: RuleNoConfig;
+  "vue/no-v-for-template-key-on-child"?: RuleNoConfig;
+  "vue/no-v-html"?: RuleNoConfig | [AllowWarnDeny, NoVHtmlConfig];
+  "vue/no-v-model-argument"?: RuleNoConfig;
+  "vue/no-v-text"?: RuleNoConfig;
+  "vue/no-v-text-v-html-on-component"?: RuleNoConfig | [AllowWarnDeny, NoVTextVHtmlOnComponentConfig];
   "vue/no-watch-after-await"?: RuleNoConfig;
+  "vue/object-shorthand"?:
+    RuleNoConfig | [AllowWarnDeny, ObjectShorthandMode] | [AllowWarnDeny, ObjectShorthandMode, ObjectShorthandOptions2];
+  "vue/one-component-per-file"?: RuleNoConfig;
+  "vue/order-in-components"?: RuleNoConfig | [AllowWarnDeny, OrderInComponentsConfig];
+  "vue/prefer-define-options"?: RuleNoConfig;
   "vue/prefer-import-from-vue"?: RuleNoConfig;
-  "vue/prop-name-casing"?: RuleNoConfig | [AllowWarnDeny, CaseType2] | [AllowWarnDeny, CaseType2, Options];
+  "vue/prefer-prop-type-boolean-first"?: RuleNoConfig;
+  "vue/prefer-separate-static-class"?: RuleNoConfig;
+  "vue/prefer-single-event-payload"?: RuleNoConfig;
+  "vue/prefer-template"?: RuleNoConfig;
+  "vue/prefer-true-attribute-shorthand"?:
+    RuleNoConfig | [AllowWarnDeny, AlwaysNever2] | [AllowWarnDeny, AlwaysNever2, PreferTrueAttributeShorthandOptions];
+  "vue/prefer-use-template-ref"?: RuleNoConfig;
+  "vue/prefer-v-model"?: RuleNoConfig;
+  "vue/prop-name-casing"?: RuleNoConfig | [AllowWarnDeny, CaseType3] | [AllowWarnDeny, CaseType3, Options];
+  "vue/quote-props"?:
+    RuleNoConfig | [AllowWarnDeny, QuotePropsMode] | [AllowWarnDeny, QuotePropsMode, QuotePropsOptions];
+  "vue/require-component-is"?: RuleNoConfig;
   "vue/require-default-export"?: RuleNoConfig;
   "vue/require-default-prop"?: RuleNoConfig;
   "vue/require-direct-export"?: RuleNoConfig | [AllowWarnDeny, RequireDirectExport];
+  "vue/require-emit-validator"?: RuleNoConfig;
+  "vue/require-explicit-emits"?: RuleNoConfig | [AllowWarnDeny, RequireExplicitEmitsConfig];
+  "vue/require-explicit-slots"?: RuleNoConfig;
+  "vue/require-expose"?: RuleNoConfig;
+  "vue/require-macro-variable-name"?: RuleNoConfig | [AllowWarnDeny, RequireMacroVariableNameConfig];
+  "vue/require-name-property"?: RuleNoConfig | [AllowWarnDeny, RequireNamePropertyConfig];
+  "vue/require-prop-comment"?: RuleNoConfig | [AllowWarnDeny, RequirePropComment];
   "vue/require-prop-type-constructor"?: RuleNoConfig;
   "vue/require-prop-types"?: RuleNoConfig;
   "vue/require-render-return"?: RuleNoConfig;
   "vue/require-slots-as-functions"?: RuleNoConfig;
+  "vue/require-toggle-inside-transition"?: RuleNoConfig | [AllowWarnDeny, RequireToggleInsideTransitionConfig];
+  "vue/require-typed-object-prop"?: RuleNoConfig;
   "vue/require-typed-ref"?: RuleNoConfig;
+  "vue/require-v-for-key"?: RuleNoConfig;
+  "vue/require-valid-default-prop"?: RuleNoConfig;
+  "vue/restricted-component-names"?: RuleNoConfig | [AllowWarnDeny, RestrictedComponentNamesConfig];
   "vue/return-in-computed-property"?: RuleNoConfig | [AllowWarnDeny, ReturnInComputedPropertyConfig];
   "vue/return-in-emits-validator"?: RuleNoConfig;
+  "vue/slot-name-casing"?: RuleNoConfig | [AllowWarnDeny, SlotNameCasingConfig];
+  "vue/sort-keys"?:
+    RuleNoConfig | [AllowWarnDeny, SortKeysDirection] | [AllowWarnDeny, SortKeysDirection, SortKeysOptions2];
+  "vue/static-class-names-order"?: RuleNoConfig;
+  "vue/this-in-template"?: RuleNoConfig | [AllowWarnDeny, AlwaysNever2];
+  "vue/use-v-on-exact"?: RuleNoConfig;
+  "vue/v-bind-style"?:
+    RuleNoConfig | [AllowWarnDeny, ShorthandLongform] | [AllowWarnDeny, ShorthandLongform, VBindStyleOptions];
+  "vue/v-for-delimiter-style"?: RuleNoConfig | [AllowWarnDeny, VForDelimiterStyleConfig];
+  "vue/v-if-else-key"?: RuleNoConfig;
+  "vue/v-on-event-hyphenation"?:
+    RuleNoConfig | [AllowWarnDeny, AlwaysNever2] | [AllowWarnDeny, AlwaysNever2, VOnEventHyphenationOptions];
+  "vue/v-on-handler-style"?:
+    | RuleNoConfig
+    | [AllowWarnDeny, VOnHandlerStylePrimary]
+    | [AllowWarnDeny, VOnHandlerStylePrimary, VOnHandlerStyleOptions];
+  "vue/v-on-style"?: RuleNoConfig | [AllowWarnDeny, ShorthandLongform];
+  "vue/v-slot-style"?: RuleNoConfig | [AllowWarnDeny, VSlotStyleConfig];
+  "vue/valid-attribute-name"?: RuleNoConfig;
   "vue/valid-define-emits"?: RuleNoConfig;
   "vue/valid-define-options"?: RuleNoConfig;
   "vue/valid-define-props"?: RuleNoConfig;
+  "vue/valid-model-definition"?: RuleNoConfig;
   "vue/valid-next-tick"?: RuleNoConfig;
+  "vue/valid-template-root"?: RuleNoConfig;
+  "vue/valid-v-bind"?: RuleNoConfig;
+  "vue/valid-v-bind-sync"?: RuleNoConfig;
+  "vue/valid-v-cloak"?: RuleNoConfig;
+  "vue/valid-v-else"?: RuleNoConfig;
+  "vue/valid-v-else-if"?: RuleNoConfig;
+  "vue/valid-v-for"?: RuleNoConfig | [AllowWarnDeny, ValidVForConfig];
+  "vue/valid-v-html"?: RuleNoConfig;
+  "vue/valid-v-if"?: RuleNoConfig;
+  "vue/valid-v-is"?: RuleNoConfig;
+  "vue/valid-v-memo"?: RuleNoConfig;
+  "vue/valid-v-model"?: RuleNoConfig;
+  "vue/valid-v-on"?: RuleNoConfig | [AllowWarnDeny, ValidVOnConfig];
+  "vue/valid-v-once"?: RuleNoConfig;
+  "vue/valid-v-pre"?: RuleNoConfig;
+  "vue/valid-v-show"?: RuleNoConfig;
+  "vue/valid-v-slot"?: RuleNoConfig | [AllowWarnDeny, ValidVSlotConfig];
+  "vue/valid-v-text"?: RuleNoConfig;
   yoda?: RuleNoConfig | [AllowWarnDeny, AllowYoda] | [AllowWarnDeny, AllowYoda, YodaOptions];
   [k: string]:
     | DummyRule
@@ -2241,22 +2530,124 @@ export interface DummyRuleMap {
     | [AllowWarnDeny, ConsistentVitestConfig]
     | [AllowWarnDeny, PreferImportInMockConfig]
     | [AllowWarnDeny, RequireMockTypeParametersConfig]
+    | [AllowWarnDeny, AlwaysNever2]
+    | [AllowWarnDeny, AlwaysNever2, AttributeHyphenationOptions]
+    | [AllowWarnDeny, AttributesOrderConfig]
+    | [AllowWarnDeny, BlockLangConfig]
+    | [AllowWarnDeny, BlockOrderConfig]
+    | [AllowWarnDeny, CamelcaseConfig]
+    | [AllowWarnDeny, ComponentApiStyleConfig]
     | [AllowWarnDeny, CaseType]
+    | [AllowWarnDeny, TemplateComponentCasing]
+    | [AllowWarnDeny, TemplateComponentCasing, ComponentNameInTemplateCasingOptions]
+    | [AllowWarnDeny, CaseType2]
+    | [AllowWarnDeny, CustomEventCasing]
+    | [AllowWarnDeny, CustomEventCasing, CustomEventNameCasingOptions]
     | [AllowWarnDeny, DeclarationStyle]
+    | [AllowWarnDeny, DefineMacrosOrderConfig]
     | [AllowWarnDeny, DeclarationStyle2]
     | [AllowWarnDeny, DefinePropsDestructuring]
+    | [AllowWarnDeny, DotNotationConfig2]
+    | [AllowWarnDeny, EnforceStyleAttributeConfig]
+    | [AllowWarnDeny, EqeqeqMode]
+    | [AllowWarnDeny, EqeqeqMode, EqeqeqOptions2]
+    | [AllowWarnDeny, HtmlButtonHasTypeConfig]
+    | [AllowWarnDeny, HtmlQuoteStyle]
+    | [AllowWarnDeny, HtmlQuoteStyle, HtmlQuotesOptions]
+    | [AllowWarnDeny, HtmlSelfClosingConfig]
+    | [AllowWarnDeny, MatchComponentFileNameConfig]
+    | [AllowWarnDeny, MatchComponentImportName]
+    | [AllowWarnDeny, MaxLinesPerBlockConfig]
     | [AllowWarnDeny, MaxProps]
+    | [AllowWarnDeny, MaxTemplateDepthConfig]
+    | [AllowWarnDeny, MultiWordComponentNamesConfig]
+    | [AllowWarnDeny, AlwaysNever2]
     | [AllowWarnDeny, NextTickOption]
     | [AllowWarnDeny, NoAsyncInComputedPropertiesConfig]
+    | [AllowWarnDeny, NoBareStringsInTemplateConfig]
+    | [AllowWarnDeny, NoBooleanDefaultOption]
+    | [AllowWarnDeny, NoChildContentConfig]
+    | [AllowWarnDeny, NoConsoleConfig2]
+    | [AllowWarnDeny, NoConstantConditionConfig]
+    | [AllowWarnDeny, NoDeprecatedHtmlElementsConfig]
     | [AllowWarnDeny, NoDeprecatedModelDefinitionConfig]
+    | [AllowWarnDeny, NoDeprecatedRouterLinkTagPropConfig]
+    | [AllowWarnDeny, NoDeprecatedSlotAttributeConfig]
     | [AllowWarnDeny, NoDupeKeysConfig]
+    | [AllowWarnDeny, NoDuplicateAttrInheritanceConfig]
+    | [AllowWarnDeny, NoDuplicateAttributesConfig]
+    | [AllowWarnDeny, NoEmptyPatternConfig]
+    | [AllowWarnDeny, NoImplicitCoercionConfig2]
+    | [AllowWarnDeny, NoIrregularWhitespaceConfig2]
+    | [AllowWarnDeny, NoLiteralsInTemplateConfig]
+    | [AllowWarnDeny, NoLoneTemplateConfig]
+    | [AllowWarnDeny, NoMultiSpacesConfig]
+    | [AllowWarnDeny, NoMultipleTemplateRootConfig]
+    | [AllowWarnDeny, NoMutatingPropsConfig]
+    | [AllowWarnDeny, NoParsingErrorConfig]
+    | [AllowWarnDeny, NoPotentialComponentOptionTypoConfig]
+    | [AllowWarnDeny, NoRequiredPropWithDefault]
     | [AllowWarnDeny, NoReservedComponentNames]
     | [AllowWarnDeny, NoReservedKeysConfig]
     | [AllowWarnDeny, NoReservedPropsConfig]
-    | [AllowWarnDeny, CaseType2]
-    | [AllowWarnDeny, CaseType2, Options]
+    | [AllowWarnDeny, ...RestrictedBlockItem[]]
+    | [AllowWarnDeny, ...RestrictedCallAfterAwaitItem[]]
+    | [AllowWarnDeny, NoRestrictedComponentNamesConfig]
+    | [AllowWarnDeny, NoRestrictedComponentOptionsConfig]
+    | [AllowWarnDeny, ...RestrictedCustomEventItem[]]
+    | [AllowWarnDeny, ...RestrictedHtmlElementItem[]]
+    | [AllowWarnDeny, NoRestrictedPropsConfig]
+    | [AllowWarnDeny, ...RestrictedStaticAttributeItem[]]
+    | [AllowWarnDeny, ...RestrictedSyntaxItem[]]
+    | [AllowWarnDeny, ...RestrictedVBindItem[]]
+    | [AllowWarnDeny, ...RestrictedVOnItem[]]
+    | [AllowWarnDeny, NoStaticInlineStylesConfig]
+    | [AllowWarnDeny, NoTemplateShadowConfig]
+    | [AllowWarnDeny, NoTemplateTargetBlankConfig]
+    | [AllowWarnDeny, NoUndefComponentsConfig]
+    | [AllowWarnDeny, NoUndefDirectivesConfig]
+    | [AllowWarnDeny, NoUndefPropertiesConfig]
+    | [AllowWarnDeny, NoUnsupportedFeaturesConfig]
+    | [AllowWarnDeny, NoUnusedComponentsConfig]
+    | [AllowWarnDeny, NoUnusedPropertiesConfig]
+    | [AllowWarnDeny, NoUnusedVarsConfig2]
+    | [AllowWarnDeny, NoUseVIfWithVForConfig]
+    | [AllowWarnDeny, NoUselessMustachesConfig]
+    | [AllowWarnDeny, NoUselessVBindConfig]
+    | [AllowWarnDeny, NoVHtmlConfig]
+    | [AllowWarnDeny, NoVTextVHtmlOnComponentConfig]
+    | [AllowWarnDeny, ObjectShorthandMode]
+    | [AllowWarnDeny, ObjectShorthandMode, ObjectShorthandOptions2]
+    | [AllowWarnDeny, OrderInComponentsConfig]
+    | [AllowWarnDeny, AlwaysNever2]
+    | [AllowWarnDeny, AlwaysNever2, PreferTrueAttributeShorthandOptions]
+    | [AllowWarnDeny, CaseType3]
+    | [AllowWarnDeny, CaseType3, Options]
+    | [AllowWarnDeny, QuotePropsMode]
+    | [AllowWarnDeny, QuotePropsMode, QuotePropsOptions]
     | [AllowWarnDeny, RequireDirectExport]
+    | [AllowWarnDeny, RequireExplicitEmitsConfig]
+    | [AllowWarnDeny, RequireMacroVariableNameConfig]
+    | [AllowWarnDeny, RequireNamePropertyConfig]
+    | [AllowWarnDeny, RequirePropComment]
+    | [AllowWarnDeny, RequireToggleInsideTransitionConfig]
+    | [AllowWarnDeny, RestrictedComponentNamesConfig]
     | [AllowWarnDeny, ReturnInComputedPropertyConfig]
+    | [AllowWarnDeny, SlotNameCasingConfig]
+    | [AllowWarnDeny, SortKeysDirection]
+    | [AllowWarnDeny, SortKeysDirection, SortKeysOptions2]
+    | [AllowWarnDeny, ShorthandLongform]
+    | [AllowWarnDeny, ShorthandLongform, VBindStyleOptions]
+    | [AllowWarnDeny, VForDelimiterStyleConfig]
+    | [AllowWarnDeny, AlwaysNever2]
+    | [AllowWarnDeny, AlwaysNever2, VOnEventHyphenationOptions]
+    | [AllowWarnDeny, VOnHandlerStylePrimary]
+    | [AllowWarnDeny, VOnHandlerStylePrimary, VOnHandlerStyleOptions]
+    | [AllowWarnDeny, ShorthandLongform]
+    | [AllowWarnDeny, VSlotStyleConfig]
+    | [AllowWarnDeny, ValidVForConfig]
+    | [AllowWarnDeny, ValidVOnConfig]
+    | [AllowWarnDeny, ValidVSlotConfig]
     | [AllowWarnDeny, AllowYoda]
     | [AllowWarnDeny, AllowYoda, YodaOptions]
     | undefined;
@@ -7297,17 +7688,107 @@ export interface RequireMockTypeParametersConfig {
    */
   checkImportFunctions?: boolean;
 }
+export interface AttributeHyphenationOptions {
+  ignore?: string[];
+  ignoreTags?: string[];
+}
+export interface AttributesOrderConfig {
+  alphabetical?: boolean;
+  ignoreVBindObject?: boolean;
+  order?: AttributeOrderEntry[];
+  sortLineLength?: boolean;
+}
+export interface BlockLangConfig {
+  [k: string]: BlockLangEntry | undefined;
+}
+export interface BlockLangEntry {
+  allowNoLang?: boolean;
+  lang?: StringOrStringList;
+  required?: boolean;
+}
+export interface BlockOrderConfig {
+  order?: StringOrStringList[];
+}
+export interface CamelcaseConfig {
+  allow?: string[];
+  ignoreDestructuring?: boolean;
+  ignoreGlobals?: boolean;
+  ignoreImports?: boolean;
+  properties?: AlwaysNever2;
+}
+export interface ComponentNameInTemplateCasingOptions {
+  globals?: string[];
+  ignores?: string[];
+  registeredComponentsOnly?: boolean;
+}
+export interface CustomEventNameCasingOptions {
+  ignores?: string[];
+}
+export interface DefineMacrosOrderConfig {
+  defineExposeLast?: boolean;
+  order?: string[];
+}
 export interface DefinePropsDestructuring {
   /**
    * Require or prohibit destructuring.
    */
   destructure?: Destructure;
 }
+export interface DotNotationConfig2 {
+  allowKeywords?: boolean;
+  allowPattern?: string;
+}
+export interface EnforceStyleAttributeConfig {
+  allow?: StyleAttributeKind[];
+}
+export interface EqeqeqOptions2 {
+  null?: AlwaysNeverIgnore;
+}
+export interface HtmlButtonHasTypeConfig {
+  button?: boolean;
+  reset?: boolean;
+  submit?: boolean;
+}
+export interface HtmlQuotesOptions {
+  avoidEscape?: boolean;
+}
+export interface HtmlSelfClosingConfig {
+  html?: HtmlSelfClosingHtml;
+  math?: AlwaysNeverAny;
+  svg?: AlwaysNeverAny;
+}
+export interface HtmlSelfClosingHtml {
+  component?: AlwaysNeverAny;
+  normal?: AlwaysNeverAny;
+  void?: AlwaysNeverAny;
+}
+export interface MatchComponentFileNameConfig {
+  extensions?: string[];
+  shouldMatchCase?: boolean;
+}
+export interface MatchComponentImportName {
+  /**
+   * Ignore mismatches when the expected PascalCase name is already declared in the file.
+   */
+  ignoreConflictingNames?: boolean;
+}
+export interface MaxLinesPerBlockConfig {
+  script?: number;
+  skipBlankLines?: boolean;
+  style?: number;
+  template?: number;
+}
 export interface MaxProps {
   /**
    * The maximum number of props allowed in a Vue SFC.
    */
   maxProps?: number;
+}
+export interface MaxTemplateDepthConfig {
+  maxDepth?: number;
+}
+export interface MultiWordComponentNamesConfig {
+  ignores?: string[];
 }
 export interface NoAsyncInComputedPropertiesConfig {
   /**
@@ -7317,6 +7798,25 @@ export interface NoAsyncInComputedPropertiesConfig {
    */
   ignoredObjectNames?: string[];
 }
+export interface NoBareStringsInTemplateConfig {
+  allowlist?: string[];
+  attributes?: {
+    [k: string]: string[] | undefined;
+  };
+  directives?: string[];
+}
+export interface NoChildContentConfig {
+  additionalDirectives?: string[];
+}
+export interface NoConsoleConfig2 {
+  allow?: string[];
+}
+export interface NoConstantConditionConfig {
+  checkLoops?: CheckLoopsOption;
+}
+export interface NoDeprecatedHtmlElementsConfig {
+  ignores?: string[];
+}
 export interface NoDeprecatedModelDefinitionConfig {
   /**
    * Allow `model: { prop: 'modelValue', event: 'update:modelValue' }` (or
@@ -7325,12 +7825,109 @@ export interface NoDeprecatedModelDefinitionConfig {
    */
   allowVue3Compat?: boolean;
 }
+export interface NoDeprecatedRouterLinkTagPropConfig {
+  components?: string[];
+}
+export interface NoDeprecatedSlotAttributeConfig {
+  ignore?: string[];
+  ignoreParents?: string[];
+}
 export interface NoDupeKeysConfig {
   /**
    * Additional group names to search for duplicate keys in, on top of the
    * built-in `props`, `computed`, `data`, `methods` and `setup` groups.
    */
   groups?: string[];
+}
+export interface NoDuplicateAttrInheritanceConfig {
+  checkMultiRootNodes?: boolean;
+}
+export interface NoDuplicateAttributesConfig {
+  allowCoexistClass?: boolean;
+  allowCoexistStyle?: boolean;
+}
+export interface NoEmptyPatternConfig {
+  allowObjectPatternsAsParameters?: boolean;
+}
+export interface NoImplicitCoercionConfig2 {
+  allow?: ImplicitCoercionOperator[];
+  boolean?: boolean;
+  disallowTemplateShorthand?: boolean;
+  number?: boolean;
+  string?: boolean;
+}
+export interface NoIrregularWhitespaceConfig2 {
+  skipComments?: boolean;
+  skipHTMLAttributeValues?: boolean;
+  skipHTMLTextContents?: boolean;
+  skipRegExps?: boolean;
+  skipStrings?: boolean;
+  skipTemplates?: boolean;
+}
+export interface NoLiteralsInTemplateConfig {
+  ignores?: string[];
+}
+export interface NoLoneTemplateConfig {
+  ignoreAccessible?: boolean;
+}
+export interface NoMultiSpacesConfig {
+  ignoreEOLComments?: boolean;
+  ignoreProperties?: boolean;
+}
+export interface NoMultipleTemplateRootConfig {
+  disallowComments?: boolean;
+}
+export interface NoMutatingPropsConfig {
+  shallowOnly?: boolean;
+}
+export interface NoParsingErrorConfig {
+  "abrupt-closing-of-empty-comment"?: boolean;
+  "absence-of-digits-in-numeric-character-reference"?: boolean;
+  "cdata-in-html-content"?: boolean;
+  "character-reference-outside-unicode-range"?: boolean;
+  "control-character-in-input-stream"?: boolean;
+  "control-character-reference"?: boolean;
+  "duplicate-attribute"?: boolean;
+  "end-tag-with-attributes"?: boolean;
+  "end-tag-with-trailing-solidus"?: boolean;
+  "eof-before-tag-name"?: boolean;
+  "eof-in-cdata"?: boolean;
+  "eof-in-comment"?: boolean;
+  "eof-in-tag"?: boolean;
+  "incorrectly-closed-comment"?: boolean;
+  "incorrectly-opened-comment"?: boolean;
+  "invalid-first-character-of-tag-name"?: boolean;
+  "missing-attribute-value"?: boolean;
+  "missing-end-tag-name"?: boolean;
+  "missing-semicolon-after-character-reference"?: boolean;
+  "missing-whitespace-between-attributes"?: boolean;
+  "nested-comment"?: boolean;
+  "non-void-html-element-start-tag-with-trailing-solidus"?: boolean;
+  "noncharacter-character-reference"?: boolean;
+  "noncharacter-in-input-stream"?: boolean;
+  "null-character-reference"?: boolean;
+  "surrogate-character-reference"?: boolean;
+  "surrogate-in-input-stream"?: boolean;
+  "unexpected-character-in-attribute-name"?: boolean;
+  "unexpected-character-in-unquoted-attribute-value"?: boolean;
+  "unexpected-equals-sign-before-attribute-name"?: boolean;
+  "unexpected-null-character"?: boolean;
+  "unexpected-question-mark-instead-of-tag-name"?: boolean;
+  "unexpected-solidus-in-tag"?: boolean;
+  "unknown-named-character-reference"?: boolean;
+  "x-invalid-end-tag"?: boolean;
+  "x-invalid-namespace"?: boolean;
+}
+export interface NoPotentialComponentOptionTypoConfig {
+  custom?: string[];
+  presets?: Preset[];
+  threshold?: number;
+}
+export interface NoRequiredPropWithDefault {
+  /**
+   * If `true`, enables autofixing required props with defaults to be optional.
+   */
+  autofix?: boolean;
 }
 export interface NoReservedComponentNames {
   /**
@@ -7366,11 +7963,121 @@ export interface NoReservedPropsConfig {
    */
   vueVersion?: number;
 }
+export interface RestrictedBlockObject {
+  element: string;
+  message?: string;
+}
+export interface RestrictedCallAfterAwaitItem {
+  message?: string;
+  module: string;
+  path?: StringOrStringList;
+}
+export interface RestrictedCustomEventObject {
+  event: string;
+  message?: string;
+  suggest?: string;
+}
+export interface RestrictedHtmlElementObject {
+  element: StringOrStringList;
+  message?: string;
+}
+export interface RestrictedStaticAttributeObject {
+  element?: string;
+  key: string;
+  message?: string;
+  value?: RestrictedStaticAttrValue;
+}
+export interface RestrictedSyntaxObject {
+  message?: string;
+  selector: string;
+}
+export interface RestrictedVBindObject {
+  argument?: string;
+  element?: string;
+  message?: string;
+  modifiers?: VBindModifier[];
+}
+export interface RestrictedVOnObject {
+  argument?: string;
+  element?: string;
+  message?: string;
+  modifiers?: VOnModifier[];
+}
+export interface NoStaticInlineStylesConfig {
+  allowBinding?: boolean;
+}
+export interface NoTemplateShadowConfig {
+  allow?: string[];
+}
+export interface NoTemplateTargetBlankConfig {
+  allowReferrer?: boolean;
+  enforceDynamicLinks?: AlwaysNever2;
+}
+export interface NoUndefComponentsConfig {
+  ignorePatterns?: string[];
+}
+export interface NoUndefDirectivesConfig {
+  ignore?: string[];
+}
+export interface NoUndefPropertiesConfig {
+  ignores?: string[];
+}
+export interface NoUnsupportedFeaturesConfig {
+  ignores?: UnsupportedVueFeature[];
+  version?: string;
+}
+export interface NoUnusedComponentsConfig {
+  ignoreWhenBindingPresent?: boolean;
+}
+export interface NoUnusedPropertiesConfig {
+  deepData?: boolean;
+  groups?: UnusedPropertyGroup[];
+  ignorePublicMembers?: boolean;
+  unreferencedOptions?: UnreferencedPropertyOption[];
+}
+export interface NoUnusedVarsConfig2 {
+  ignorePattern?: string;
+}
+export interface NoUseVIfWithVForConfig {
+  allowUsingIterationVar?: boolean;
+}
+export interface NoUselessMustachesConfig {
+  ignoreIncludesComment?: boolean;
+  ignoreStringEscape?: boolean;
+}
+export interface NoUselessVBindConfig {
+  ignoreIncludesComment?: boolean;
+  ignoreStringEscape?: boolean;
+}
+export interface NoVHtmlConfig {
+  ignorePattern?: string;
+}
+export interface NoVTextVHtmlOnComponentConfig {
+  allow?: string[];
+  ignoreElementNamespaces?: boolean;
+}
+export interface ObjectShorthandOptions2 {
+  avoidExplicitReturnArrows?: boolean;
+  avoidQuotes?: boolean;
+  ignoreConstructors?: boolean;
+  methodsIgnorePattern?: string;
+}
+export interface OrderInComponentsConfig {
+  order?: StringOrStringList[];
+}
+export interface PreferTrueAttributeShorthandOptions {
+  except?: string[];
+}
 export interface Options {
   /**
    * Prop names to ignore, as regular expression patterns.
    */
   ignoreProps?: string[];
+}
+export interface QuotePropsOptions {
+  keywords?: boolean;
+  numbers?: boolean;
+  unnecessary?: boolean;
 }
 export interface RequireDirectExport {
   /**
@@ -7378,12 +8085,71 @@ export interface RequireDirectExport {
    */
   disallowFunctionalComponentFunction?: boolean;
 }
+export interface RequireExplicitEmitsConfig {
+  allowProps?: boolean;
+  ignoreMixins?: boolean;
+}
+export interface RequireMacroVariableNameConfig {
+  defineEmits?: string;
+  defineProps?: string;
+  defineSlots?: string;
+  useAttrs?: string;
+  useSlots?: string;
+}
+export interface RequireNamePropertyConfig {
+  checkScriptSetup?: boolean;
+}
+export interface RequirePropComment {
+  /**
+   * Required comment style (`"JSDoc"`, `"line"`, `"block"`, or `"any"`).
+   */
+  type?: CommentType;
+}
+export interface RequireToggleInsideTransitionConfig {
+  additionalDirectives?: string[];
+}
+export interface RestrictedComponentNamesConfig {
+  allow?: string[];
+}
 export interface ReturnInComputedPropertyConfig {
   /**
    * When `true` (default), `return;` (without a value) is treated as a missing return.
    * Set to `false` to allow bare `return;` as if it returned a value.
    */
   treatUndefinedAsUnspecified?: boolean;
+}
+export interface SortKeysOptions2 {
+  allowLineSeparatedGroups?: boolean;
+  caseSensitive?: boolean;
+  ignoreChildrenOf?: string[];
+  ignoreGrandchildrenOf?: string[];
+  minKeys?: number;
+  natural?: boolean;
+}
+export interface VBindStyleOptions {
+  sameNameShorthand?: AlwaysNeverIgnore;
+}
+export interface VOnEventHyphenationOptions {
+  autofix?: boolean;
+  ignore?: string[];
+  ignoreTags?: string[];
+}
+export interface VOnHandlerStyleOptions {
+  ignoreIncludesComment?: boolean;
+}
+export interface VSlotStyleOptions {
+  atComponent?: VSlotStyleKind;
+  default?: VSlotStyleKind;
+  named?: ShorthandLongform;
+}
+export interface ValidVForConfig {
+  allowEmptyAlias?: boolean;
+}
+export interface ValidVOnConfig {
+  modifiers?: string[];
+}
+export interface ValidVSlotConfig {
+  allowModifiers?: boolean;
 }
 export interface YodaOptions {
   /**

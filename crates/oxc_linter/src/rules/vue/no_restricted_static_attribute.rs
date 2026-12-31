@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoRestrictedStaticAttribute,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoRestrictedStaticAttributeConfig,
     version = "next",
     short_description = "Disallow specific attribute.",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     Camelcase,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::CamelcaseConfig,
     version = "next",
     short_description = "Enforce camelcase naming convention in `<template>`.",
 );

@@ -15,6 +15,7 @@ declare_oxc_lint!(
     PreferDefineOptions,
     vue,
     restriction,
+    conditional_fix,
     version = "next",
     short_description = "Enforce use of `defineOptions` instead of default export.",
 );

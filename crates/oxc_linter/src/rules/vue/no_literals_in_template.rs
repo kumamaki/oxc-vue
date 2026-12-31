@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoLiteralsInTemplate,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoLiteralsInTemplateConfig,
     version = "next",
     short_description = "Disallow object, array, and function literals in template.",
 );

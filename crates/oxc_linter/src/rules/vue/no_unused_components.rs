@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoUnusedComponents,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoUnusedComponentsConfig,
     version = "next",
     short_description = "Disallow registering components that are not used inside templates.",
 );

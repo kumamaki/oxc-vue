@@ -15,6 +15,7 @@ declare_oxc_lint!(
     ValidVSlot,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::ValidVSlotConfig,
     version = "next",
     short_description = "Enforce valid `v-slot` directives.",
 );

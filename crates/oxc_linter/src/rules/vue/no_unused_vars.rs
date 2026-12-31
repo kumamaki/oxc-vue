@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoUnusedVars,
     vue,
     correctness,
+    config = oxc_vue::config_schemas::NoUnusedVarsConfig,
     version = "next",
     short_description =
         "Disallow unused variable definitions of v-for directives or scope attributes.",

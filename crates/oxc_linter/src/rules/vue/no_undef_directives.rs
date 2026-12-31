@@ -15,6 +15,7 @@ declare_oxc_lint!(
     NoUndefDirectives,
     vue,
     restriction,
+    config = oxc_vue::config_schemas::NoUndefDirectivesConfig,
     version = "next",
     short_description = "Disallow use of undefined custom directives.",
 );
