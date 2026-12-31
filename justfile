@@ -3,6 +3,8 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 set shell := ["bash", "-cu"]
 
+mod vue 'crates/oxc_vue/justfile'
+
 _default:
   @just --list -u
 

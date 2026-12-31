@@ -1,0 +1,51 @@
+# Vue fork recipes (`just vue <recipe>`)
+
+set fallback := true
+set working-directory := '../..'
+
+_default:
+  @just --list vue
+
+# Run oxc_vue tests, oxc_linter Vue tests, and strict clippy
+test:
+  cargo test -p oxc_vue
+  cargo test -p oxc_linter --lib -- vue
+  cargo clippy -p oxc_vue -p oxc_linter --all-targets -- -D warnings
+
+# Regenerate rule enum, JSON schema, and TS config types
+codegen:
+  cargo lintgen
+  just linter-schema-json
+  just linter-config-ts
+
+# Build local oxlint NAPI + JS package and standalone release binary
+build:
+  pnpm --filter oxlint-app build
+  cargo build --release --features allocator -p oxlint --bin oxlint
+
+# Fetch and merge upstream/main into the current branch
+sync:
+  git fetch upstream
+  git merge upstream/main --no-edit
+
+# Trigger the 5-target GitHub Actions native binding build and watch until done
+ci-build ref='main':
+  gh workflow run build-oxc-vue.yml --ref {{ref}}
+  @sleep 3
+  gh run watch "$(gh run list --workflow build-oxc-vue.yml --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
+
+# Download the 5 CI binaries, stage all 6 npm packages, and run local smoke test
+pack version run_id='':
+  node crates/oxc_vue/scripts/publish.mjs pack --version {{version}} {{ if run_id != '' { '--run ' + run_id } else { '' } }}
+
+# Stage only the local host binding for fast packaging verification
+pack-local version:
+  node crates/oxc_vue/scripts/publish.mjs pack --version {{version}} --local-only
+
+# Dry-run npm publish for all 6 packages (downloads CI binaries first)
+publish-dry-run version run_id='':
+  node crates/oxc_vue/scripts/publish.mjs publish --version {{version}} --dry-run {{ if run_id != '' { '--run ' + run_id } else { '' } }}
+
+# Download CI binaries and publish all 6 packages to npm from your Mac (interactive 2FA)
+publish version run_id='':
+  node crates/oxc_vue/scripts/publish.mjs publish --version {{version}} {{ if run_id != '' { '--run ' + run_id } else { '' } }}
