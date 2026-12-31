@@ -19,6 +19,10 @@ impl ArgumentMask {
         self.0 |= 1 << index;
     }
 
+    fn remove(&mut self, index: usize) {
+        self.0 &= !(1 << index);
+    }
+
     pub(super) fn contains(self, index: usize) -> bool {
         self.0 & (1 << index) != 0
     }
@@ -48,12 +52,30 @@ pub(super) struct ArgumentPlan {
 }
 
 impl ArgumentPlan {
-    pub(super) fn with_temporaries(order: ArgumentOrder, arity: u8) -> Option<Self> {
-        let ArgumentOrder::Check { used, .. } = order else { return None };
-        if used.is_empty() {
+    pub(super) fn with_temporaries(
+        order: ArgumentOrder,
+        arity: u8,
+        operands: &[Operand<'_>],
+    ) -> Option<Self> {
+        let (used, eager) = match order {
+            ArgumentOrder::Direct => return None,
+            ArgumentOrder::Check { used, eager } => (used, eager),
+            ArgumentOrder::NeedsStorage { used } => (used, 0),
+        };
+        let mut saved = used;
+        // The last argument can run in the body if it is the first read,
+        // before any effects, and is never needed again.
+        if eager > 0
+            && let Some(Operand { source: Source::Argument(index), copy: false, .. }) =
+                operands.first()
+            && *index + 1 == arity
+        {
+            saved.remove(usize::from(*index));
+        }
+        if saved.is_empty() {
             return None;
         }
-        Some(Self { saved: used, effects: used.complement(arity) })
+        Some(Self { saved, effects: used.complement(arity) })
     }
 }
 
@@ -123,7 +145,18 @@ impl ArgumentPlan {
         ctx: &TraverseCtx<'a>,
     ) -> Option<ArgumentPlan> {
         let mut plan = ArgumentPlan::default();
-        let ArgumentOrder::Check { used, eager } = order else { return Some(plan) };
+        let (used, eager) = match order {
+            // Substituting a caller's identifier here would mutate its binding.
+            ArgumentOrder::NeedsStorage { .. } => return None,
+            ArgumentOrder::Direct if arguments.len() <= operands.len() => return Some(plan),
+            // Direct bodies read every parameter in order. Trailing arguments
+            // still run before the first read, just like unused parameters.
+            ArgumentOrder::Direct => {
+                let arity = u8::try_from(operands.len()).unwrap();
+                (ArgumentMask::default().complement(arity), arity)
+            }
+            ArgumentOrder::Check { used, eager } => (used, eager),
+        };
         // With no eager reads or unused arguments, check stability once per argument.
         if eager == 0 && used.count() == arguments.len() {
             return arguments.iter().all(|arg| stable_argument(arg, ctx)).then_some(plan);
@@ -146,7 +179,9 @@ impl ArgumentPlan {
                 continue;
             };
             let index = usize::from(index);
-            if !stable_argument(&arguments[index], ctx) {
+            if let Some(arg) = arguments.get(index)
+                && !stable_argument(arg, ctx)
+            {
                 if operand.copy || read >= usize::from(eager) || index < next_effect {
                     return None;
                 }

@@ -175,7 +175,7 @@ impl<'a> PeepholeOptimizations {
         let symbols = &ctx.state.symbols;
         let references = symbols.usage(alias);
         if references.has_writes()
-            || references.has_only_member_write_target_reads()
+            || !references.has_reads()
             || symbols.seen_references.has_bit(alias.index())
             || symbols.is_implicitly_observable(alias)
             || ctx.is_tree_shake_only()
@@ -225,6 +225,28 @@ impl<'a> PeepholeOptimizations {
                 }
                 name => is_reserved_keyword(name),
             }
+    }
+
+    pub(super) fn is_stable_function(base: &Expression<'a>, ctx: &TraverseCtx<'a>) -> bool {
+        let Expression::Identifier(id) = base else { return false };
+        let scoping = ctx.scoping();
+        let Some(symbol) = scoping.get_reference(id.reference_id()).symbol_id() else {
+            return false;
+        };
+        scoping.symbol_flags(symbol).is_function() && Self::is_stable_binding(symbol, ctx)
+    }
+
+    pub(super) fn is_stable_binding(symbol: SymbolId, ctx: &TraverseCtx<'a>) -> bool {
+        let scoping = ctx.scoping();
+        // Sloppy block functions can implicitly reassign an outer binding (Annex B).
+        let scope = scoping.symbol_scope_id(symbol);
+        let flags = scoping.scope_flags(scope);
+        flags.is_strict_mode()
+            && (!flags.is_top() || ctx.source_type().is_module())
+            && !flags.contains_direct_eval()
+            && scoping.symbol_redeclarations(symbol).is_empty()
+            && !ctx.state.symbols.is_implicitly_observable(symbol)
+            && !ctx.state.symbols.references(symbol).has_writes()
     }
 
     pub(super) fn is_initialized_local(source: SymbolId, ctx: &TraverseCtx<'a>) -> bool {

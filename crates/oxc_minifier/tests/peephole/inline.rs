@@ -141,7 +141,6 @@ fn keep_observable_object_properties() {
         "const obj = {x: 1, y: 2}; use(obj.x++, obj.x);",
         "const obj = {x: 1, y: 2}; use([obj.x] = source, obj.x);",
         "const obj = {x: 1, y: 2}; use(delete obj.x, obj.x);",
-        "const obj = {x: 1, y: 2}; use(delete obj?.x, obj.x);",
         "let obj = {x: 1, y: 2}; use(obj = other, obj.x);",
         "const obj = {x: 1, ...other}; use(obj.x, obj.x);",
         "const obj = {x: 1, [key]: 2}; use(obj.x, obj.x);",
@@ -160,6 +159,11 @@ fn keep_observable_object_properties() {
     ] {
         test_same_options(source, &options);
     }
+    test_options(
+        "const obj = {x: 1, y: 2}; use(delete obj?.x, obj.x);",
+        "const obj = {x: 1, y: 2}; use(delete obj.x, obj.x);",
+        &options,
+    );
     crate::test_options_with_and_without_parens(
         "const obj = {x: 1, y: 2}; use(delete ((obj.x)), (obj.y));",
         "const obj = {x: 1, y: 2}; use(delete obj.x, obj.y);",
@@ -687,7 +691,7 @@ fn redeclared_falsy_var_is_not_assumed_falsy() {
     );
     test_smallest(
         "export function outer() { sideEffect(); var x = false; function read() { return x ? 'T' : 'F'; } var x = true; return [read, read()]; }",
-        "export function outer() { sideEffect(); var x = !1; function read() { return x ? 'T' : 'F'; } var x = !0; return [read, read()]; }",
+        "export function outer() { sideEffect(); var x = !1, x = !0; function read() { return x ? 'T' : 'F'; } return [read, read()]; }",
     );
     // A conditional `var` that redeclares a parameter may leave the argument
     // value untouched, so the falsy initializer is not the only runtime value.
@@ -708,7 +712,7 @@ fn redeclared_var_facts_are_disabled_before_first_use() {
     );
     test_smallest(
         "export function outer() { var x = false; function read() { return x ? 'ok' : 'fail'; } var x = true; return [read, read()]; }",
-        "export function outer() { var x = !1; function read() { return x ? 'ok' : 'fail'; } var x = !0; return [read, read()]; }",
+        "export function outer() { var x = !1, x = !0; function read() { return x ? 'ok' : 'fail'; } return [read, read()]; }",
     );
 }
 

@@ -8,17 +8,27 @@ use oxc_str::Ident;
 use oxc_syntax::{scope::ScopeFlags, symbol::SymbolId};
 
 use super::{
-    ArgumentPlan, Availability, CallPlan, Identity, InlineFunction, preserve_annotated_call,
+    ArgumentPlan, Availability, CallPlan, Identity, InlineFunction, Source, preserve_annotated_call,
 };
 use crate::TraverseCtx;
 
 struct Candidate<'a> {
     plan: CallPlan<'a>,
+    captures: bool,
     arity: usize,
     calls: usize,
 }
 
 impl<'a> InlineFunction<'a> {
+    pub(super) fn can_use_temporaries(&self) -> bool {
+        !self.captures
+            || self.operands.iter().all(|operand| match operand.source {
+                Source::Argument(_) | Source::ParameterWrite(..) => true,
+                Source::Capture(_, flags) => flags.is_member_write_target(),
+                Source::Global(_) => false,
+            })
+    }
+
     pub(in crate::peephole) fn inline_with_temporaries(
         stmts: &mut ArenaVec<'a, Statement<'a>>,
         ctx: &mut TraverseCtx<'a>,
@@ -35,15 +45,20 @@ impl<'a> InlineFunction<'a> {
             let Some(id) = &f.id else { continue };
             let symbol = id.symbol_id();
             let Some(plan) = ctx.state.symbols.inline_functions.get(&symbol) else { continue };
-            let Some(arguments) = ArgumentPlan::with_temporaries(plan.order, plan.arity) else {
+            let Some(arguments) =
+                ArgumentPlan::with_temporaries(plan.order, plan.arity, plan.operands)
+            else {
                 continue;
             };
             let arity = usize::from(plan.arity);
+            // Direct substitution may have already removed all but one call.
+            // The remaining call can still pay for its slots by dropping the helper.
             let calls = ctx.state.symbols.usage(symbol).live_count();
             if plan.availability != Availability::Ready
                 || plan.identity == Identity::Preserve
-                || plan.captures
-                || calls < 2
+                || !plan.can_use_temporaries()
+                || (plan.captures && !plan.captures_resolve(ctx))
+                || calls == 0
                 || f.params.items.len() != arity
             {
                 continue;
@@ -55,6 +70,7 @@ impl<'a> InlineFunction<'a> {
                 symbol,
                 Candidate {
                     plan: CallPlan { body: plan.body, operands: plan.operands, arguments },
+                    captures: plan.captures,
                     arity,
                     calls: 0,
                 },
@@ -98,7 +114,9 @@ impl<'a> InlineFunction<'a> {
                 let BindingPattern::BindingIdentifier(binding) = &param.pattern else {
                     unreachable!()
                 };
-                sites.locals.push((sites.ctx.promote_iife_binding(binding), binding.symbol_id()));
+                sites
+                    .locals
+                    .push((sites.ctx.promote_iife_binding(binding, "tmp"), binding.symbol_id()));
             }
             sites.ctx.drop_statement(stmt);
             sites.ctx.state.symbols.inline_functions.remove(&symbol);
@@ -125,10 +143,13 @@ impl<'a> VisitJsMut<'a> for Sites<'_, 'a> {
         {
             if self.locals.is_empty() {
                 if call.optional
+                    // The capture was resolved in the declaring scope. A nested
+                    // block may shadow the object receiving the write.
+                    || (candidate.captures
+                        && self.ctx.scoping().get_reference(id.reference_id()).scope_id()
+                            != self.ctx.current_scope_id())
                     || call.arguments.len() != candidate.arity
                     || preserve_annotated_call(call.span, call.pure, self.ctx)
-                    || self.ctx.scoping().get_reference(id.reference_id()).scope_id()
-                        != self.ctx.current_scope_id()
                     || call.arguments.iter().any(|arg| {
                         arg.is_spread() || arg.to_expression().is_anonymous_function_definition()
                     })
@@ -159,6 +180,8 @@ impl<'a> VisitJsMut<'a> for Sites<'_, 'a> {
         walk_js_mut::walk_expression(self, expr);
     }
 
+    // Blocks and loops share this activation. Stop before nested code that
+    // could outlive it or re-enter while a temporary is live.
     fn visit_function(&mut self, _: &mut Function<'a>, _: ScopeFlags) {}
     fn visit_arrow_function_expression(&mut self, _: &mut ArrowFunctionExpression<'a>) {}
     fn visit_class(&mut self, _: &mut Class<'a>) {}

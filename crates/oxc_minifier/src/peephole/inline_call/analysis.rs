@@ -62,10 +62,20 @@ impl<'b, 'a> Analysis<'b, 'a> {
             return ArgumentOrder::Direct;
         }
         let mut used = ArgumentMask::default();
+        let mut writes = false;
         for operand in operands {
-            if let Source::Argument(index) = operand.source {
-                used.insert(usize::from(index));
-            }
+            let index = match operand.source {
+                Source::Argument(index) => index,
+                Source::ParameterWrite(index, _) => {
+                    writes = true;
+                    index
+                }
+                _ => continue,
+            };
+            used.insert(usize::from(index));
+        }
+        if writes {
+            return ArgumentOrder::NeedsStorage { used };
         }
         ArgumentOrder::Check { used, eager: u8::try_from(self.eager).unwrap() }
     }
@@ -134,16 +144,19 @@ impl<'b, 'a> Analysis<'b, 'a> {
         if self.nodes > MAX_NODES {
             return None;
         }
-        // Writing a parameter would change the caller's binding. A const
-        // capture can be the base of a property write, but cannot be rebound.
-        let source @ Source::Capture(symbol, _) = self.identifier(id, ctx)? else {
-            return None;
+        let rebind = matches!(target, SimpleAssignmentTarget::AssignmentTargetIdentifier(_));
+        let source = match self.identifier(id, ctx)? {
+            Source::Argument(index) if rebind => {
+                let flags = ctx.scoping().get_reference(id.reference_id()).flags();
+                Source::ParameterWrite(index, flags)
+            }
+            source @ Source::Capture(symbol, _)
+                if !rebind || !ctx.scoping().symbol_flags(symbol).is_const_variable() =>
+            {
+                source
+            }
+            _ => return None,
         };
-        if matches!(target, SimpleAssignmentTarget::AssignmentTargetIdentifier(_))
-            && ctx.scoping().symbol_flags(symbol).is_const_variable()
-        {
-            return None;
-        }
         self.operands[self.reads] =
             Operand { source, copy: false, parent: Precedence::Lowest, adjacent: Adjacent::None };
         self.reads += 1;
@@ -186,6 +199,12 @@ impl<'b, 'a> Analysis<'b, 'a> {
             Expression::UpdateExpression(e) if self.strict => {
                 self.write_target(&e.argument, ctx)?;
                 self.syntax += 2;
+            }
+            Expression::ArrayExpression(e) if self.nodes == 1 => {
+                for element in &e.elements {
+                    self.record(element.as_expression()?, Precedence::Comma, ctx)?;
+                }
+                self.syntax += 2 + e.elements.len().saturating_sub(1);
             }
             Expression::SequenceExpression(e) => {
                 for item in &e.expressions {
@@ -258,9 +277,10 @@ impl<'b, 'a> Analysis<'b, 'a> {
                 }
                 let reads = self.reads;
                 let arguments = self.arguments;
-                self.record(&e.callee, Precedence::Postfix, ctx)?;
-                // Substituting a member for a parameter callee could bind a receiver.
-                if self.reads == reads || self.arguments != arguments {
+                self.record_operand(&e.callee, Precedence::Postfix, Adjacent::Call, ctx)?;
+                if self.reads == reads
+                    || (self.arguments != arguments && !e.callee.is_identifier_reference())
+                {
                     return None;
                 }
                 for arg in &e.arguments {

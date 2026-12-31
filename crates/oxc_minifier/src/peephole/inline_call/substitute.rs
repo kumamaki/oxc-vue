@@ -5,7 +5,7 @@ use oxc_span::{GetSpanMut, Span};
 use oxc_str::Ident;
 use oxc_syntax::symbol::SymbolId;
 
-use super::{CallPlan, Operand, Source};
+use super::{CallPlan, Operand, PeepholeOptimizations, Source};
 use crate::TraverseCtx;
 
 impl<'a> CallPlan<'a> {
@@ -66,7 +66,11 @@ impl<'a> VisitJsMut<'a> for Substitute<'_, 'a> {
                 return;
             };
             let operand = self.operands.next().unwrap();
-            let arg = self.args[usize::from(index)].to_expression_mut();
+            let Some(arg) = self.args.get_mut(usize::from(index)) else {
+                *expr = Expression::new_void_0(self.span, self.ctx);
+                return;
+            };
+            let arg = arg.to_expression_mut();
             *expr = if !operand.copy {
                 arg.take_in(self.ctx)
             } else if let Expression::Identifier(id) = arg {
@@ -77,6 +81,14 @@ impl<'a> VisitJsMut<'a> for Substitute<'_, 'a> {
                 literal.set_node_id(self.ctx.ast.node_id());
                 literal
             };
+            // A parameter call has no receiver and cannot be direct eval.
+            if operand.adjacent.needs_indirect_call(expr) {
+                *expr = PeepholeOptimizations::preserve_indirect_access(
+                    self.span,
+                    expr.take_in(self.ctx),
+                    self.ctx,
+                );
+            }
             return;
         }
         if let Expression::StaticMemberExpression(member) = expr {
@@ -96,6 +108,15 @@ impl<'a> VisitJsMut<'a> for Substitute<'_, 'a> {
                 self.ctx.create_reference(id.name, Some(symbol), flags)
             }
             Source::Global(name) => self.ctx.create_read_reference(name, None),
+            Source::ParameterWrite(index, flags) => {
+                let Argument::Identifier(temp) = &self.args[usize::from(index)] else {
+                    unreachable!()
+                };
+                let symbol =
+                    self.ctx.scoping().get_reference(temp.reference_id()).symbol_id().unwrap();
+                id.name = temp.name;
+                self.ctx.create_reference(id.name, Some(symbol), flags)
+            }
             Source::Argument(_) => unreachable!(),
         };
         id.span = self.span;

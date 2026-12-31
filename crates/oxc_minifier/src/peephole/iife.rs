@@ -168,15 +168,13 @@ impl<'a> PeepholeOptimizations {
             return;
         }
         // A standalone var declaration costs more than removing a short arrow.
-        // Only introduce a temporary when it can share a declaration.
+        let mut scratch = None;
         if flags.is_arrow() && !block {
             if let Some((name, binding)) = reusable {
                 if !Self::should_reuse_iife_argument(id, name, binding, reads, ctx) {
                     return;
                 }
             } else if !can_promote
-                || (!ctx.state.body_frames.last().can_share_var
-                    && ctx.state.body_frames.last().iife_vars.is_none())
                 || !matches!(
                     argument,
                     Argument::CallExpression(_)
@@ -185,6 +183,14 @@ impl<'a> PeepholeOptimizations {
                 )
             {
                 return;
+            } else if !ctx.state.body_frames.last().can_share_var
+                && ctx.state.body_frames.last().iife_vars.is_none()
+            {
+                let Some(slot) = Self::unused_parameter(ctx) else { return };
+                if slot.0.len() > id.name.len() {
+                    return;
+                }
+                scratch = Some(slot);
             }
         }
         let body = match body {
@@ -237,14 +243,19 @@ impl<'a> PeepholeOptimizations {
         let (name, binding, assignment) = if let Some((name, binding)) = reusable {
             (name, Some(binding), None)
         } else {
-            let name = ctx.promote_iife_binding(id);
+            let (name, target) = scratch
+                .unwrap_or_else(|| (ctx.promote_iife_binding(id, id.name.as_str()), symbol_id));
             let value = argument.to_expression_mut().take_in(ctx);
-            (name, None, Some(ctx.new_local_assignment(id.span, name, id.symbol_id(), value)))
+            (
+                name,
+                scratch.map(|(_, symbol)| symbol),
+                Some(ctx.new_local_assignment(id.span, name, target, value)),
+            )
         };
         let mut effects = ArenaVec::new_in(ctx);
         for local in &mut *body.locals {
             let BindingPattern::BindingIdentifier(id) = &mut local.id else { unreachable!() };
-            id.name = ctx.promote_iife_binding(id);
+            id.name = ctx.promote_iife_binding(id, id.name.as_str());
             if let Some(init) = local.init.take() {
                 effects.push(ctx.new_local_assignment(id.span, id.name, id.symbol_id(), init));
             }
@@ -273,6 +284,29 @@ impl<'a> PeepholeOptimizations {
         ctx.replace_expression(expr, replacement);
     }
 
+    // Strict functions have no mapped arguments object. An unreferenced parameter
+    // is private to this invocation, even when evaluating the argument re-enters it.
+    fn unused_parameter(ctx: &TraverseCtx<'a>) -> Option<(Ident<'a>, SymbolId)> {
+        let params = ctx.ancestors().find_map(|ancestor| match ancestor {
+            Ancestor::FunctionBody(function) => Some(function.params()),
+            Ancestor::ArrowFunctionExpressionBody(arrow) => Some(arrow.params()),
+            _ => None,
+        })?;
+        if !ctx.current_scope_flags().is_strict_mode() || !params.is_simple_parameter_list() {
+            return None;
+        }
+        let scoping = ctx.scoping();
+        params.items.iter().rev().find_map(|param| {
+            let id = param.pattern.get_binding_identifier()?;
+            let symbol = id.symbol_id();
+            (scoping.symbol_scope_id(symbol) == ctx.current_scope_id()
+                && scoping.symbol_redeclarations(symbol).is_empty()
+                && scoping.get_resolved_reference_ids(symbol).is_empty()
+                && !ctx.state.symbols.is_implicitly_observable(symbol))
+            .then_some((id.name, symbol))
+        })
+    }
+
     fn promotable_iife_body<'b>(
         statements: &'b mut [Statement<'a>],
         scope_id: ScopeId,
@@ -290,9 +324,7 @@ impl<'a> PeepholeOptimizations {
             }
             _ => return None,
         };
-        if !matches!(decl.kind, VariableDeclarationKind::Let | VariableDeclarationKind::Const)
-            || decl.declarations.len() > MAX_LOCALS
-        {
+        if decl.kind.is_using() || decl.declarations.len() > MAX_LOCALS {
             return None;
         }
         if decl.declarations.iter().any(|local| local.init.is_none())
@@ -608,6 +640,7 @@ impl<'a> PeepholeOptimizations {
         let mut cost = InlineCost::default();
         let mut reads = ArenaVec::new_in(ctx);
         let mut planned = false;
+        let mut nested = false;
         let mut live_params = params
             .items
             .iter()
@@ -632,7 +665,7 @@ impl<'a> PeepholeOptimizations {
             }
             // Stable bindings can be read after the other arguments have run.
             // Leave unused arguments in place for prepend_iife_argument_effects.
-            if multiple
+            if (multiple || ids.len() == 1)
                 && let Some(argument @ Argument::Identifier(_)) = argument
                 && flags.is_strict_mode()
                 && !is_pure
@@ -640,6 +673,9 @@ impl<'a> PeepholeOptimizations {
                 && ctx.state.body_frames.last().scope_id == ctx.current_scope_id()
                 && !scoping.scope_flags(ctx.current_scope_id()).contains_direct_eval()
                 && let Some((name, binding)) = Self::stable_iife_argument(argument, ctx)
+                && (multiple
+                    || (ctx.current_scope_flags().is_strict_mode()
+                        && Self::is_initialized_local(binding, ctx)))
                 && !Self::keep_single_use_initializer(binding, ctx)
                 && scoping.get_resolved_references(symbol_id).all(|reference| {
                     reference.is_read()
@@ -660,15 +696,26 @@ impl<'a> PeepholeOptimizations {
                 return false;
             };
             let reference = scoping.get_reference(reference_id);
-            if !reference.is_read()
-                || reference.is_write()
-                || Self::read_crosses_function_boundary(
-                    reference.scope_id(),
-                    scoping.symbol_scope_id(symbol_id),
-                    ctx,
-                )
-            {
+            if !reference.is_read() || reference.is_write() {
                 return false;
+            }
+            if Self::read_crosses_function_boundary(
+                reference.scope_id(),
+                scoping.symbol_scope_id(symbol_id),
+                ctx,
+            ) {
+                // A primitive literal has no binding to shadow and no evaluation
+                // effects to defer until the closure runs.
+                if !argument.is_some_and(Self::is_reorderable_literal)
+                    || !matches!(
+                        body,
+                        Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
+                    )
+                    || Self::would_infer_argument_name(body, ctx)
+                {
+                    return false;
+                }
+                nested = true;
             }
             if planned || argument.is_none_or(Self::is_reorderable_literal) {
                 reads.push((reference_id, index));
@@ -720,8 +767,13 @@ impl<'a> PeepholeOptimizations {
         }
         reads.sort_unstable_by_key(|&(reference_id, _)| reference_id);
         let mut visit_reads = |arguments: Option<&mut [Argument<'a>]>| {
-            let mut inliner =
-                IifeArgumentInliner { reads: &reads, remaining: reads.len(), arguments, ctx };
+            let mut inliner = IifeArgumentInliner {
+                nested,
+                reads: &reads,
+                remaining: reads.len(),
+                arguments,
+                ctx,
+            };
             inliner.visit_expression(body);
             inliner.remaining == 0
         };
@@ -759,11 +811,17 @@ impl<'a> PeepholeOptimizations {
                 Expression::ComputedMemberExpression(member) => &mut member.object,
                 Expression::PrivateFieldExpression(member) => &mut member.object,
                 Expression::CallExpression(call)
-                    if !(call.callee.is_identifier_reference()
-                        || (call.pure && ctx.annotations()))
+                    if !(call.pure && ctx.annotations())
                         && ctx.options().treeshake.manual_pure_functions.is_empty() =>
                 {
-                    &mut call.callee
+                    if !call.callee.is_identifier_reference() {
+                        &mut call.callee
+                    } else if !call.optional && Self::is_stable_function(&call.callee, ctx) {
+                        // A stable function lookup cannot observe argument effects.
+                        call.arguments.first_mut()?.as_expression_mut()?
+                    } else {
+                        return None;
+                    }
                 }
                 _ => return None,
             };
@@ -783,6 +841,57 @@ impl<'a> PeepholeOptimizations {
             Statement::ReturnStatement(stmt) => (stmt.argument.as_mut()?, true),
             _ => return None,
         };
+        if returned && let Expression::ConditionalExpression(cond) = expr {
+            // Only the selected arm runs. Both arms must still exit the caller.
+            let consequent = Self::take_return_arm(&mut cond.consequent, destination, ctx);
+            let alternate = Self::take_return_arm(&mut cond.alternate, destination, ctx);
+            if consequent.is_none() && alternate.is_none() {
+                return None;
+            }
+            let return_value = |expr: &mut Expression<'a>| {
+                Statement::new_return_statement(expr.span(), Some(expr.take_in(ctx)), ctx)
+            };
+            let consequent = consequent.unwrap_or_else(|| return_value(&mut cond.consequent));
+            let alternate = alternate.unwrap_or_else(|| return_value(&mut cond.alternate));
+            return Some(Statement::new_if_statement(
+                cond.span,
+                cond.test.take_in(ctx),
+                consequent,
+                Some(alternate),
+                ctx,
+            ));
+        }
+        Self::take_call_block(expr, returned, destination, ctx)
+    }
+
+    fn take_return_arm(
+        expr: &mut Expression<'a>,
+        destination: ScopeId,
+        ctx: &mut TraverseCtx<'a>,
+    ) -> Option<Statement<'a>> {
+        // Splitting a conditional costs another return. Short arrows and
+        // fallthrough bodies can grow when they also need a parameter binding.
+        let Expression::CallExpression(call) = expr else { return None };
+        let Expression::FunctionExpression(function) = &call.callee else { return None };
+        let (last, prefix) = function.body.as_ref()?.statements.split_last()?;
+        // Keep declaration-heavy bodies out of the caller's optimization passes.
+        if prefix.is_empty()
+            || !matches!(last, Statement::ReturnStatement(_) | Statement::ThrowStatement(_))
+            || !prefix.iter().all(|stmt| {
+                matches!(stmt, Statement::IfStatement(_) | Statement::ExpressionStatement(_))
+            })
+        {
+            return None;
+        }
+        Self::take_call_block(expr, true, destination, ctx)
+    }
+
+    fn take_call_block(
+        expr: &mut Expression<'a>,
+        returned: bool,
+        destination: ScopeId,
+        ctx: &mut TraverseCtx<'a>,
+    ) -> Option<Statement<'a>> {
         let Expression::CallExpression(call) = expr else { return None };
         let call = &mut **call;
         if call.optional || (call.pure && ctx.annotations()) || ctx.state.is_no_inline(call.span) {
@@ -817,17 +926,11 @@ impl<'a> PeepholeOptimizations {
         let fallthrough = match last {
             Statement::ReturnStatement(_) | Statement::ThrowStatement(_) => false,
             _ if !returned => false,
-            Statement::TryStatement(_) => true,
+            Statement::TryStatement(_)
+            | Statement::SwitchStatement(_)
+            | Statement::IfStatement(_) => true,
+            Statement::ExpressionStatement(_) if !preceding.is_empty() => true,
             _ if last.is_iteration_statement() => true,
-            Statement::IfStatement(guard)
-                if guard.alternate.is_none()
-                    && matches!(
-                        guard.consequent,
-                        Statement::ReturnStatement(_) | Statement::ThrowStatement(_)
-                    ) =>
-            {
-                true
-            }
             _ => return None,
         };
         // In `return iife()`, every return exits the caller. Keep the enclosing
@@ -980,7 +1083,7 @@ impl<'a> PeepholeOptimizations {
             let BindingPattern::BindingIdentifier(id) = &mut param.pattern else { unreachable!() };
             let symbol_id = id.symbol_id();
             if let Some(name) = conflicts.get_mut(&symbol_id) {
-                id.name = ctx.rename_local_binding(symbol_id);
+                id.name = ctx.rename_local_binding(symbol_id, id.name.as_str());
                 *name = id.name;
             }
             ctx.make_iife_parameter_lexical(symbol_id, parameter_scope);
@@ -1192,6 +1295,7 @@ fn expand_renamed_shorthand<'a>(property: &mut ObjectProperty<'a>, ctx: &mut Tra
 struct IifeArgumentInliner<'a, 'b> {
     reads: &'b [(ReferenceId, usize)],
     arguments: Option<&'b mut [Argument<'a>]>,
+    nested: bool,
     remaining: usize,
     ctx: &'b mut TraverseCtx<'a>,
 }
@@ -1229,6 +1333,24 @@ impl<'a> VisitJsMut<'a> for IifeArgumentInliner<'a, '_> {
         walk_js_mut::walk_expression(self, expr);
     }
 
+    fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
+        let parameter = call.callee.is_identifier_reference();
+        let before = self.remaining;
+        self.visit_expression(&mut call.callee);
+        if parameter
+            && before != self.remaining
+            && self.arguments.is_some()
+            && PeepholeOptimizations::needs_indirect_call(&call.callee)
+        {
+            call.callee = PeepholeOptimizations::preserve_indirect_access(
+                call.span,
+                call.callee.take_in(self.ctx),
+                self.ctx,
+            );
+        }
+        self.visit_arguments(&mut call.arguments);
+    }
+
     fn visit_unary_expression(&mut self, expr: &mut UnaryExpression<'a>) {
         if !expr.operator.is_delete() || !expr.argument.is_identifier_reference() {
             self.visit_expression(&mut expr.argument);
@@ -1243,9 +1365,17 @@ impl<'a> VisitJsMut<'a> for IifeArgumentInliner<'a, '_> {
         }
     }
 
-    fn visit_function(&mut self, _: &mut Function<'a>, _: ScopeFlags) {}
+    fn visit_function(&mut self, function: &mut Function<'a>, flags: ScopeFlags) {
+        if self.nested {
+            walk_js_mut::walk_function(self, function, flags);
+        }
+    }
 
-    fn visit_arrow_function_expression(&mut self, _: &mut ArrowFunctionExpression<'a>) {}
+    fn visit_arrow_function_expression(&mut self, arrow: &mut ArrowFunctionExpression<'a>) {
+        if self.nested {
+            walk_js_mut::walk_arrow_function_expression(self, arrow);
+        }
+    }
 }
 
 #[derive(Default)]
