@@ -22,6 +22,7 @@ const OXLINT_APP_DIR = join(REPO_ROOT, "apps/oxlint");
 const NPM_OXLINT_DIR = join(REPO_ROOT, "npm/oxlint");
 const STAGE_ROOT = join(REPO_ROOT, "target/oxc-vue-release");
 const WORKFLOW_FILE = "build-oxc-vue.yml";
+const GH_REPO = "kumamaki/oxc-vue";
 const PACKAGE_NAME = "oxc-vue";
 const REPO_URL = "git+https://github.com/kumamaki/oxc-vue.git";
 const HOMEPAGE_URL = "https://github.com/kumamaki/oxc-vue";
@@ -85,6 +86,7 @@ function parseArgs(argv) {
     runId: null,
     artifactsDir: null,
     localOnly: false,
+    buildMacosLocal: false,
     dryRun: false,
     tag: "latest",
     allowShaMismatch: false,
@@ -95,6 +97,7 @@ function parseArgs(argv) {
     else if (arg === "--run") opts.runId = rest[++i];
     else if (arg === "--artifacts") opts.artifactsDir = resolve(rest[++i]);
     else if (arg === "--local-only") opts.localOnly = true;
+    else if (arg === "--build-macos-local") opts.buildMacosLocal = true;
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--tag") opts.tag = rest[++i];
     else if (arg === "--allow-sha-mismatch") opts.allowShaMismatch = true;
@@ -128,7 +131,15 @@ function resolveCiRun(opts) {
   if (opts.runId) {
     const raw = execFileSync(
       "gh",
-      ["run", "view", opts.runId, "--json", "databaseId,conclusion,headSha,status,url"],
+      [
+        "run",
+        "view",
+        opts.runId,
+        "--repo",
+        GH_REPO,
+        "--json",
+        "databaseId,conclusion,headSha,status,url",
+      ],
       { cwd: REPO_ROOT, encoding: "utf8" },
     );
     run = JSON.parse(raw);
@@ -138,6 +149,8 @@ function resolveCiRun(opts) {
       [
         "run",
         "list",
+        "--repo",
+        GH_REPO,
         "--workflow",
         WORKFLOW_FILE,
         "--status",
@@ -196,6 +209,8 @@ function collectBindings(opts, artifactsDir) {
         "run",
         "download",
         String(run.databaseId),
+        "--repo",
+        GH_REPO,
         "--pattern",
         "oxc-vue-binding-*",
         "--dir",
@@ -212,7 +227,23 @@ function collectBindings(opts, artifactsDir) {
       join(sourceDir, `oxc-vue-binding-${target.triple}`, expectedFilename),
       join(sourceDir, expectedFilename),
     ];
-    const hit = candidates.find((p) => existsSync(p));
+    let hit = candidates.find((p) => existsSync(p));
+    if (!hit && opts.buildMacosLocal && target.os.includes("darwin")) {
+      if (process.platform !== "darwin") {
+        fail("--build-macos-local requires running on macOS.");
+      }
+      console.log(`Building <${target.triple}> locally on macOS...`);
+      execFileSync("rustup", ["target", "add", target.triple], {
+        cwd: REPO_ROOT,
+        stdio: "inherit",
+      });
+      execFileSync("pnpm", ["run", "build-napi-release", "--target", target.triple], {
+        cwd: OXLINT_APP_DIR,
+        stdio: "inherit",
+      });
+      const localNode = join(OXLINT_APP_DIR, "src-js", expectedFilename);
+      if (existsSync(localNode)) hit = localNode;
+    }
     if (!hit) {
       fail(`Missing native binding <${expectedFilename}> in <${sourceDir}>.`);
     }

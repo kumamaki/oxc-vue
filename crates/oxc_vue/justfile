@@ -30,13 +30,23 @@ sync:
 
 # Trigger the 5-target GitHub Actions native binding build and watch until done
 ci-build ref='main':
-  gh workflow run build-oxc-vue.yml --ref {{ref}}
+  gh workflow run build-oxc-vue.yml --repo kumamaki/oxc-vue --ref {{ref}}
   @sleep 3
-  gh run watch "$(gh run list --workflow build-oxc-vue.yml --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
+  gh run watch "$(gh run list --repo kumamaki/oxc-vue --workflow build-oxc-vue.yml --limit 1 --json databaseId -q '.[0].databaseId')" --repo kumamaki/oxc-vue --exit-status
+
+# Trigger only the 3 Linux targets in GitHub Actions (pair with --build-macos-local on macOS)
+ci-build-linux ref='main':
+  gh workflow run build-oxc-vue.yml --repo kumamaki/oxc-vue --ref {{ref}} -f linux_only=true
+  @sleep 3
+  gh run watch "$(gh run list --repo kumamaki/oxc-vue --workflow build-oxc-vue.yml --limit 1 --json databaseId -q '.[0].databaseId')" --repo kumamaki/oxc-vue --exit-status
 
 # Download the 5 CI binaries, stage all 6 npm packages, and run local smoke test
 pack version run_id='':
   node crates/oxc_vue/scripts/publish.mjs pack --version {{version}} {{ if run_id != '' { '--run ' + run_id } else { '' } }}
+
+# Download Linux CI binaries + build both macOS binaries locally, then stage and smoke test
+pack-hybrid version run_id='':
+  node crates/oxc_vue/scripts/publish.mjs pack --version {{version}} --build-macos-local {{ if run_id != '' { '--run ' + run_id } else { '' } }}
 
 # Stage only the local host binding for fast packaging verification
 pack-local version:
@@ -49,3 +59,7 @@ publish-dry-run version run_id='':
 # Download CI binaries and publish all 6 packages to npm from your Mac (interactive 2FA)
 publish version run_id='':
   node crates/oxc_vue/scripts/publish.mjs publish --version {{version}} {{ if run_id != '' { '--run ' + run_id } else { '' } }}
+
+# Download Linux CI binaries, build macOS locally, and publish all 6 packages from your Mac
+publish-hybrid version run_id='':
+  node crates/oxc_vue/scripts/publish.mjs publish --version {{version}} --build-macos-local {{ if run_id != '' { '--run ' + run_id } else { '' } }}
