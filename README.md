@@ -86,6 +86,13 @@ Both standalone native binaries (bypassing Node wrappers) run the exact same 135
 
 The lead holds across output modes (`27.2 ms` vs `35.8 ms` with `-f json`; `23.1 ms` vs `34.5 ms` with `--quiet`). Your numbers will vary with file size, rule selection, and CPU count.
 
+### Why It Is Fast and Light
+
+- **One pooled arena and one parser stack.** Each rayon worker reuses Oxc's bump allocator across files instead of allocating a fresh arena per file. `oxc-htmlish-parser` parses `.vue` markup and `oxc_parser` parses `<script>` blocks, template expressions, and `<style>` `v-bind(...)` expressions on that same arena.
+- **Zero-copy SFC slicing and single-parse scripts.** `oxc_vue` borrows `<template>`, `<script>`, `<style>`, and custom blocks from the source buffer without copying strings, and lazily caches each `<script>` AST parse once per file across all 149 rules. The 61 pure-script Vue rules run inside Oxlint's existing single-pass semantic visitor.
+- **Prebuilt config state.** `oxlint` builds the active `VueLinter` (enabled rules and parsed options) once per resolved config on `ResolvedLinterState` and shares it read-only across worker threads. Plain `.ts` and `.js` files skip `oxc_vue` when no Vue module rule is active.
+- **Focused binary scope.** Standalone `oxlint` ships as a 16 MB Rust binary built for linting, without a bundled Vue compiler, CSS engine, a11y engine, or locale catalog. All-in-one toolchains like Vize cover compilation, formatting, type-checking, LSP, and multi-category linting, which trades some startup time and resident memory for that broader scope.
+
 ## Quickstart
 
 1. Build the standalone `oxlint` binary from this repository:
