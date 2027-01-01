@@ -27,7 +27,7 @@ use oxc_span::{SourceType, VALID_EXTENSIONS};
 use oxc_str::CompactStr;
 
 use crate::{
-    DirectivesStore, Fixer, Linter, Message, PossibleFixes, RuleTimingStore,
+    DirectivesStore, DisableDirectives, Fixer, Linter, Message, PossibleFixes, RuleTimingStore,
     context::{ContextSubHost, ContextSubHostOptions},
     loader::{JavaScriptSource, LINT_PARTIAL_LOADER_EXTENSIONS, PartialLoader},
     module_graph_scc::{ImportGraphGroup, ImportGraphRun, cyclic_components},
@@ -443,6 +443,9 @@ impl RuntimeFileSystem for OsFileSystem {
         fs::write(path, content)
     }
 }
+
+/// Maximum number of fix passes per file, matching ESLint's `MAX_AUTOFIX_PASSES`.
+const MAX_FIX_PASSES: usize = 10;
 
 impl Runtime {
     pub(super) fn new(linter: Linter, options: LintServiceOptions) -> Self {
@@ -920,130 +923,306 @@ impl Runtime {
                 true,
                 Some(tx_error),
                 move |me, mut module_to_lint| {
-                    module_to_lint.content.with_dependent_mut(|allocator_guard, dep| {
-                        let path = Path::new(&module_to_lint.path);
+                    let path_arc = Arc::clone(&module_to_lint.path);
+                    let next_source_text =
+                        module_to_lint.content.with_dependent_mut(|allocator_guard, dep| {
+                            let path = Path::new(&module_to_lint.path);
 
-                        assert_eq!(
-                            module_to_lint.section_module_records.len(),
-                            dep.section_contents.len()
-                        );
+                            assert_eq!(
+                                module_to_lint.section_module_records.len(),
+                                dep.section_contents.len()
+                            );
 
-                        let respect_eslint_disable_directives =
-                            me.linter.respect_eslint_disable_directives();
-                        let has_sections = !module_to_lint.section_module_records.is_empty();
-                        let context_sub_hosts: Vec<ContextSubHost<'_>> = module_to_lint
-                            .section_module_records
-                            .into_iter()
-                            .zip(dep.section_contents.drain(..))
-                            .filter_map(|(record_result, section)| match record_result {
-                                Ok(module_record) => Some(ContextSubHost::new(
-                                    section.semantic.unwrap(),
-                                    Arc::clone(&module_record),
-                                    section.source.start,
-                                    ContextSubHostOptions {
-                                        framework_options: section.source.framework_options,
-                                        parser_tokens: section.parser_tokens,
-                                        respect_eslint_disable_directives,
-                                        ..Default::default()
-                                    },
-                                )),
-                                Err(messages) => {
-                                    if !messages.is_empty() {
+                            let respect_eslint_disable_directives =
+                                me.linter.respect_eslint_disable_directives();
+                            let has_sections = !module_to_lint.section_module_records.is_empty();
+                            let mut parse_errors = Vec::new();
+                            let context_sub_hosts: Vec<ContextSubHost<'_>> = module_to_lint
+                                .section_module_records
+                                .into_iter()
+                                .zip(dep.section_contents.drain(..))
+                                .filter_map(|(record_result, section)| match record_result {
+                                    Ok(module_record) => Some(ContextSubHost::new(
+                                        section.semantic.unwrap(),
+                                        Arc::clone(&module_record),
+                                        section.source.start,
+                                        ContextSubHostOptions {
+                                            framework_options: section.source.framework_options,
+                                            parser_tokens: section.parser_tokens,
+                                            respect_eslint_disable_directives,
+                                            ..Default::default()
+                                        },
+                                    )),
+                                    Err(errors) => {
+                                        parse_errors.extend(errors);
+                                        None
+                                    }
+                                })
+                                .collect();
+
+                            let (mut messages, disable_directives) = if context_sub_hosts.is_empty()
+                            {
+                                // A file without script sections, such as a Vue file with only a
+                                // `<template>`, is linted only if a language plugin parses it.
+                                // If all its sections have syntax errors, it is not linted.
+                                if has_sections {
+                                    if !parse_errors.is_empty() {
                                         let diagnostics = DiagnosticService::wrap_diagnostics(
                                             &me.cwd,
                                             path,
                                             dep.source_text,
-                                            messages,
+                                            parse_errors,
                                         );
                                         tx_error.send(diagnostics).unwrap();
                                     }
-                                    None
+                                    return None;
                                 }
-                            })
-                            .collect();
-
-                        let (mut messages, disable_directives) = if context_sub_hosts.is_empty() {
-                            // A file without script sections, such as a Vue file with only a
-                            // `<template>`, is linted only if a language plugin parses it.
-                            // If all its sections have syntax errors, it is not linted.
-                            if has_sections {
-                                return;
-                            }
-                            let Some(result) = me.linter.run_language_file_without_scripts(
-                                path,
-                                dep.source_text,
-                                rule_timing_store,
-                            ) else {
-                                return;
+                                let Some(result) = me.linter.run_language_file_without_scripts(
+                                    path,
+                                    dep.source_text,
+                                    rule_timing_store,
+                                ) else {
+                                    return None;
+                                };
+                                result
+                            } else {
+                                me.linter.run_with_disable_directives::<TIMINGS>(
+                                    path,
+                                    dep.source_text,
+                                    context_sub_hosts,
+                                    allocator_guard,
+                                    me.js_allocator_pool(),
+                                    rule_timing_store,
+                                )
                             };
-                            result
-                        } else {
-                            me.linter.run_with_disable_directives::<TIMINGS>(
-                                path,
-                                dep.source_text,
-                                context_sub_hosts,
-                                allocator_guard,
-                                me.js_allocator_pool(),
-                                rule_timing_store,
-                            )
-                        };
 
-                        // Store the disable directives for this file
-                        if let Some(mut disable_directives) = disable_directives {
+                            // Fix all sections together, including files with multiple scripts.
                             if me.linter.options().fix.is_some() {
-                                disable_directives.record_source(dep.source_text);
+                                let fix_result = Fixer::new(
+                                    dep.source_text,
+                                    messages,
+                                    SourceType::from_path(path).ok().map(|st| {
+                                        if st.is_javascript() { st.with_jsx(true) } else { st }
+                                    }),
+                                )
+                                .fix();
+                                if fix_result.fixed {
+                                    // Hand off to the multi-pass fix loop after releasing pass 0's allocator.
+                                    return Some(fix_result.fixed_code.into_owned());
+                                }
+                                messages = fix_result.messages;
                             }
-                            me.directives_store.insert(path.to_path_buf(), disable_directives);
-                        }
 
-                        // Fix all sections together, including files with multiple scripts.
-                        let new_source_text = if me.linter.options().fix.is_some() {
-                            let fix_result = Fixer::new(
-                                dep.source_text,
-                                messages,
-                                SourceType::from_path(path).ok().map(|st| {
-                                    if st.is_javascript() { st.with_jsx(true) } else { st }
-                                }),
-                            )
-                            .fix();
-                            messages = fix_result.messages;
-                            fix_result.fixed.then_some(fix_result.fixed_code)
-                        } else {
+                            if !parse_errors.is_empty() {
+                                let diagnostics = DiagnosticService::wrap_diagnostics(
+                                    &me.cwd,
+                                    path,
+                                    dep.source_text,
+                                    parse_errors,
+                                );
+                                tx_error.send(diagnostics).unwrap();
+                            }
+
+                            // Store the disable directives for this file.
+                            if let Some(mut disable_directives) = disable_directives {
+                                if me.linter.options().fix.is_some() {
+                                    disable_directives.record_source(dep.source_text);
+                                }
+                                me.directives_store.insert(path.to_path_buf(), disable_directives);
+                            }
+
+                            if !diff_manager.skip() {
+                                messages = diff_manager.collect_file(path, &self.cwd, messages);
+                            }
+
+                            if !messages.is_empty() {
+                                let errors = messages.into_iter().map(Into::into).collect();
+                                let diagnostics = DiagnosticService::wrap_diagnostics(
+                                    &me.cwd,
+                                    path,
+                                    dep.source_text,
+                                    errors,
+                                );
+                                tx_error.send(diagnostics).unwrap();
+                            }
+
                             None
-                        };
+                        });
 
-                        if !diff_manager.skip() {
-                            messages = diff_manager.collect_file(path, &self.cwd, messages);
-                        }
+                    // Drop pass 0's allocator before running subsequent fix passes.
+                    drop(module_to_lint.content);
 
-                        if !messages.is_empty() {
-                            let errors = messages.into_iter().map(Into::into).collect();
-                            let diagnostics = DiagnosticService::wrap_diagnostics(
-                                &me.cwd,
-                                path,
-                                dep.source_text,
-                                errors,
-                            );
-                            tx_error.send(diagnostics).unwrap();
-                        }
-
-                        if let Some(new_source_text) = &new_source_text
-                            && let Err(error) = file_system.write_file(path, new_source_text)
-                        {
-                            tx_error
-                                .send(vec![
-                                    OxcDiagnostic::error(format!(
-                                        "Failed to write file {} with error \"{error}\"",
-                                        path.display()
-                                    ))
-                                    .into(),
-                                ])
-                                .unwrap();
-                        }
-                    });
+                    if let Some(fixed_text) = next_source_text {
+                        me.finish_multi_pass_fix::<TIMINGS>(
+                            file_system,
+                            Path::new(&path_arc),
+                            fixed_text,
+                            tx_error,
+                            diff_manager,
+                            rule_timing_store,
+                        );
+                    }
                 },
             );
         });
+    }
+
+    /// Re-lint and apply fixes until the file converges or [`MAX_FIX_PASSES`] is reached,
+    /// then emit remaining diagnostics against the final text and write the file.
+    fn finish_multi_pass_fix<const TIMINGS: bool>(
+        &self,
+        file_system: &(dyn RuntimeFileSystem + Sync + Send),
+        path: &Path,
+        mut current_text: String,
+        tx_error: &DiagnosticSender,
+        diff_manager: &Arc<DiffManager>,
+        rule_timing_store: Option<&RuleTimingStore>,
+    ) {
+        let ext = path.extension().and_then(OsStr::to_str).unwrap_or("");
+        let fix_source_type = SourceType::from_path(path)
+            .ok()
+            .map(|st| if st.is_javascript() { st.with_jsx(true) } else { st });
+        let parse_source_type = fix_source_type.unwrap_or_default();
+        let respect_eslint_disable_directives = self.linter.respect_eslint_disable_directives();
+
+        let mut final_messages: Vec<Message> = Vec::new();
+        let mut final_parse_errors: Vec<OxcDiagnostic> = Vec::new();
+        let mut final_directives: Option<DisableDirectives> = None;
+
+        // Pass 0 already applied 1 fix pass; passes 1..MAX_FIX_PASSES may apply up to 9 more,
+        // and pass MAX_FIX_PASSES runs a final lint-only check so reported diagnostics always
+        // match `current_text`.
+        for pass in 1..=MAX_FIX_PASSES {
+            let pass_allocator = self.allocator_pool.get();
+            let allocator: &Allocator = &pass_allocator;
+            let mut source = Source::from_str(&current_text, parse_source_type, allocator);
+            let mut section_contents = SmallVec::new();
+            let mut section_module_records =
+                self.process_source(path, ext, true, &mut source, Some(&mut section_contents));
+            let Ok(source_text) = source.into_str() else {
+                break;
+            };
+
+            if self.is_cross_module() {
+                let modules = self.modules_by_path.pin();
+                for record_result in &mut section_module_records {
+                    let Ok(resolved) = record_result else {
+                        continue;
+                    };
+                    let mut loaded_modules = resolved.module_record.write_loaded_modules();
+                    for request in take(&mut resolved.resolved_module_requests) {
+                        let Some(target) =
+                            modules.get(&request.resolved_requested_path).and_then(|r| r.last())
+                        else {
+                            continue;
+                        };
+                        loaded_modules.insert(request.specifier, Arc::downgrade(target));
+                    }
+                }
+            }
+
+            let has_sections = !section_module_records.is_empty();
+            let mut parse_errors = Vec::new();
+            let context_sub_hosts: Vec<ContextSubHost<'_>> = section_module_records
+                .into_iter()
+                .zip(section_contents.drain(..))
+                .filter_map(|(record_result, section)| match record_result {
+                    Ok(resolved) => Some(ContextSubHost::new(
+                        section.semantic.unwrap(),
+                        resolved.module_record,
+                        section.source.start,
+                        ContextSubHostOptions {
+                            framework_options: section.source.framework_options,
+                            parser_tokens: section.parser_tokens,
+                            respect_eslint_disable_directives,
+                            ..Default::default()
+                        },
+                    )),
+                    Err(errors) => {
+                        parse_errors.extend(errors);
+                        None
+                    }
+                })
+                .collect();
+
+            let (pass_messages, pass_directives) = if context_sub_hosts.is_empty() {
+                if has_sections {
+                    final_parse_errors = parse_errors;
+                    break;
+                }
+                let Some(result) = self.linter.run_language_file_without_scripts(
+                    path,
+                    source_text,
+                    rule_timing_store,
+                ) else {
+                    break;
+                };
+                result
+            } else {
+                self.linter.run_with_disable_directives::<TIMINGS>(
+                    path,
+                    source_text,
+                    context_sub_hosts,
+                    allocator,
+                    self.js_allocator_pool(),
+                    rule_timing_store,
+                )
+            };
+
+            if pass < MAX_FIX_PASSES {
+                let fix_result = Fixer::new(source_text, pass_messages, fix_source_type).fix();
+                if fix_result.fixed {
+                    current_text = fix_result.fixed_code.into_owned();
+                    continue;
+                }
+                final_messages = fix_result.messages;
+                final_directives = pass_directives;
+                final_parse_errors = parse_errors;
+                break;
+            }
+
+            final_messages = pass_messages;
+            final_directives = pass_directives;
+            final_parse_errors = parse_errors;
+        }
+
+        if !final_parse_errors.is_empty() {
+            let diagnostics = DiagnosticService::wrap_diagnostics(
+                &self.cwd,
+                path,
+                &current_text,
+                final_parse_errors,
+            );
+            tx_error.send(diagnostics).unwrap();
+        }
+
+        if let Some(mut disable_directives) = final_directives {
+            disable_directives.record_source(&current_text);
+            self.directives_store.insert(path.to_path_buf(), disable_directives);
+        }
+
+        if !diff_manager.skip() {
+            final_messages = diff_manager.collect_file(path, &self.cwd, final_messages);
+        }
+
+        if !final_messages.is_empty() {
+            let errors = final_messages.into_iter().map(Into::into).collect();
+            let diagnostics =
+                DiagnosticService::wrap_diagnostics(&self.cwd, path, &current_text, errors);
+            tx_error.send(diagnostics).unwrap();
+        }
+
+        if let Err(error) = file_system.write_file(path, &current_text) {
+            tx_error
+                .send(vec![
+                    OxcDiagnostic::error(format!(
+                        "Failed to write file {} with error \"{error}\"",
+                        path.display()
+                    ))
+                    .into(),
+                ])
+                .unwrap();
+        }
     }
 
     // language_server: the language server needs line and character position

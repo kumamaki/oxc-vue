@@ -229,6 +229,7 @@ fn walk_children(
                         let val_span = quoted_value_span(val);
                         report_duplicate_classes_in_raw(
                             val_span,
+                            val_span,
                             val.span.slice(source),
                             val_span.slice(source),
                             val.quote != Quote::None,
@@ -407,6 +408,7 @@ fn quoted_value_span(val: oxc_htmlish_parser::ast::AttributeValue) -> Span {
 
 fn report_duplicate_classes_in_raw(
     report_span: Span,
+    fix_span: Span,
     inner_text: &str,
     full_raw: &str,
     has_quotes: bool,
@@ -436,7 +438,7 @@ fn report_duplicate_classes_in_raw(
         message: format!("Duplicate class name{plural} {names}."),
         start: report_span.start,
         end: report_span.end,
-        edits: vec![Edit { start: report_span.start, end: report_span.end, text: fixed }],
+        edits: vec![Edit { start: fix_span.start, end: fix_span.end, text: fixed }],
     });
     dup_order
 }
@@ -513,6 +515,7 @@ fn remove_duplicate_class_names(raw: &str, has_quotes: bool) -> String {
 
 struct ExtractedClassNode<'a> {
     node_span: Span,
+    fix_span: Span,
     parent_span: Span,
     raw_value: &'a str,
     full_raw: &'a str,
@@ -568,6 +571,7 @@ fn check_dynamic_duplicate_class_names(
     for item in &nodes {
         for dup in report_duplicate_classes_in_raw(
             item.node_span,
+            item.fix_span,
             item.raw_value,
             item.full_raw,
             item.has_quotes,
@@ -664,6 +668,7 @@ fn extract_class_nodes<'a>(
             let full_raw = &trimmed[expr_span.start as usize..expr_span.end as usize];
             out.push(ExtractedClassNode {
                 node_span: sfc_span,
+                fix_span: sfc_span,
                 parent_span,
                 raw_value,
                 full_raw,
@@ -698,6 +703,7 @@ fn extract_class_nodes<'a>(
                     let prop_sfc = Span::new(base + p.span.start, base + p.span.end);
                     out.push(ExtractedClassNode {
                         node_span: key_sfc,
+                        fix_span: key_sfc,
                         parent_span: prop_sfc,
                         raw_value,
                         full_raw,
@@ -743,15 +749,18 @@ fn extract_class_nodes<'a>(
             *next_id += 1;
             for quasi in &tpl.quasis {
                 let qs = quasi.span;
-                // ESLint's `TemplateElement` range includes the opening `` ` `` or `}`.
+                // ESLint's `TemplateElement` range includes the opening `` ` `` or `}`,
+                // while the edit only replaces the inner quasi text so the delimiter stays intact.
                 let q_start = qs.start.saturating_sub(1);
                 let q_sfc = Span::new(base + q_start, base + qs.end);
-                let full_raw = &trimmed[q_start as usize..qs.end as usize];
+                let fix_sfc = Span::new(base + qs.start, base + qs.end);
+                let raw_value = quasi.value.raw.as_str();
                 out.push(ExtractedClassNode {
                     node_span: q_sfc,
+                    fix_span: fix_sfc,
                     parent_span: sfc_span,
-                    raw_value: quasi.value.raw.as_str(),
-                    full_raw,
+                    raw_value,
+                    full_raw: raw_value,
                     has_quotes: false,
                     is_unconditional,
                     parent_id: my_id,

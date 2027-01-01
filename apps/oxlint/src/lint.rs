@@ -1465,23 +1465,63 @@ mod test {
             fix_suggestions,
         );
 
-        // Directive spans are stale once other fixes rewrite the file, so the directive is
-        // only removed by the next run.
+        // Multi-pass fixing refreshes directive spans after other fixes rewrite the file, so
+        // unused disable directives are removed in the same run.
         tester.test_fix_with_args(
             "unused_disable_directives_with_fix.js",
             "// oxlint-disable-next-line no-debugger\nvar x = new String('Hello world');\n",
-            "// oxlint-disable-next-line no-debugger\nvar x = 'Hello world';\n",
+            "var x = 'Hello world';\n",
             fix_suggestions,
         );
-        // In Vue, Svelte, and Astro files, unused directives are reported with the other reports
-        // of the file unless the type-aware backend also lints these files, so both fixes apply
-        // in one run.
         tester.test_fix_with_args(
             "unused_disable_directives_with_fix.vue",
             "<script>\n// oxlint-disable-next-line no-debugger\nvar x = new String('Hello world');\n</script>\n",
             "<script>\nvar x = 'Hello world';\n</script>\n",
             fix_suggestions,
         );
+    }
+
+    #[test]
+    fn test_fix_multi_pass_convergence() {
+        let dir = tempfile::tempdir().unwrap();
+        let tester = Tester::new().with_cwd(dir.path().to_path_buf());
+        let cases: &[(&str, &str, &str)] = &[
+            // Cross-rule overlapping edits on one tag (`v-bind:b` -> `:b` + attribute reorder)
+            // converge in a single `--fix` run.
+            (
+                "MultiPassCrossRule.vue",
+                "<template><Foo class=\"a\" v-bind:b=\"1\" v-model=\"x\" /></template>\n",
+                "<template><Foo v-model=\"x\" class=\"a\" :b=\"1\" /></template>\n",
+            ),
+            // Multiple overlapping `attributes-order` findings on one tag converge in a single
+            // `--fix` run and report no stale post-fix errors.
+            (
+                "MultiPassAttributesOrder.vue",
+                "<template><Foo @click=\"fn\" :b=\"1\" v-model=\"x\" id=\"root\" /></template>\n",
+                "<template><Foo id=\"root\" v-model=\"x\" :b=\"1\" @click=\"fn\" /></template>\n",
+            ),
+        ];
+
+        for &(file, before, after) in cases {
+            let path = dir.path().join(file);
+            std::fs::write(&path, before).unwrap();
+            let (output, result) = tester.test_output(&[
+                "--fix",
+                "--vue-plugin",
+                "-A",
+                "all",
+                "-D",
+                "vue/attributes-order",
+                "-D",
+                "vue/v-bind-style",
+                file,
+            ]);
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), after, "file: {file}");
+            assert!(
+                matches!(result, CliRunResult::LintSucceeded),
+                "expected clean single-run --fix for {file}, got {result:?}:\n{output}"
+            );
+        }
     }
 
     #[test]
