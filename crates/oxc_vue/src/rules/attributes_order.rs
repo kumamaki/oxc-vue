@@ -199,18 +199,99 @@ fn check_element(
         return;
     }
 
+    let initial_order: Vec<usize> = (0..attrs.len()).collect();
+    let initial_inversions = find_inversions(element, attrs, &initial_order, source, options);
+    if initial_inversions.is_empty() {
+        return;
+    }
+
+    // Oxlint applies fixes in a single pass, so simulate ESLint's pairwise moves to a fixed point
+    // on the attribute index permutation and emit the converged reorder in one shot.
+    let mut final_order = initial_order;
+    let max_steps = attrs.len().saturating_mul(attrs.len()).min(10_000);
+    for _ in 0..max_steps {
+        let step = find_inversions(element, attrs, &final_order, source, options)
+            .into_iter()
+            .find_map(|(prev_slot, curr_slot)| {
+                compute_step_move(attrs, &final_order, prev_slot, curr_slot, source)
+                    .map(|moved| (prev_slot, curr_slot, moved))
+            });
+        let Some((prev_slot, curr_slot, moved)) = step else {
+            break;
+        };
+        final_order[prev_slot..=curr_slot].copy_from_slice(&moved);
+    }
+
+    // Partition `final_order` into minimal closed permutation blocks `[start..=end]` so disjoint
+    // attribute swaps on the same element emit non-overlapping fixes.
+    let mut slot_of = vec![0usize; attrs.len()];
+    let mut block_of = vec![(0usize, 0usize); attrs.len()];
+    let mut block_start = 0usize;
+    let mut max_seen = 0usize;
+    for (slot, &orig_idx) in final_order.iter().enumerate() {
+        slot_of[orig_idx] = slot;
+        max_seen = max_seen.max(orig_idx);
+        if max_seen == slot {
+            for &member in &final_order[block_start..=slot] {
+                block_of[member] = (block_start, slot);
+            }
+            block_start = slot + 1;
+        }
+    }
+
+    for (prev_idx, curr_idx) in initial_inversions {
+        let curr = &attrs[curr_idx];
+        let prev = &attrs[prev_idx];
+        let curr_key = curr.name.slice(source);
+        let prev_key = prev.name.slice(source);
+
+        let edits = if slot_of[curr_idx] < slot_of[prev_idx] {
+            let (b_start, b_end) = block_of[curr_idx];
+            (b_start..=b_end)
+                .filter(|&slot| final_order[slot] != slot)
+                .map(|slot| {
+                    let target_span = attrs[slot].span();
+                    Edit {
+                        start: target_span.start,
+                        end: target_span.end,
+                        text: attrs[final_order[slot]].span().slice(source).to_string(),
+                    }
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+
+        let span = curr.span();
+        out.push(Finding {
+            rule: RULE_NAME,
+            message: format!("Attribute \"{curr_key}\" should go before \"{prev_key}\"."),
+            start: span.start,
+            end: span.end,
+            edits,
+        });
+    }
+}
+
+fn find_inversions(
+    element: &Element<'_>,
+    attrs: &[Attribute<'_>],
+    order: &[usize],
+    source: &str,
+    options: &AttributesOrderOptions,
+) -> Vec<(usize, usize)> {
     // Filter out `v-bind="obj"` when ignored or surrounded by bindings/attributes.
-    let filtered_indices: Vec<usize> = (0..attrs.len())
-        .filter(|&i| {
-            let attr = &attrs[i];
+    let filtered_slots: Vec<usize> = (0..order.len())
+        .filter(|&slot| {
+            let attr = &attrs[order[slot]];
             if options.ignore_v_bind_object && is_v_bind_object(attr, source) {
                 return false;
             }
             if is_v_bind_object(attr, source) {
                 let prev_is_binding =
-                    i > 0 && is_attr_or_bind_or_model(&attrs[i - 1], source);
-                let next_is_binding =
-                    i + 1 < attrs.len() && is_attr_or_bind_or_model(&attrs[i + 1], source);
+                    slot > 0 && is_attr_or_bind_or_model(&attrs[order[slot - 1]], source);
+                let next_is_binding = slot + 1 < order.len()
+                    && is_attr_or_bind_or_model(&attrs[order[slot + 1]], source);
                 if prev_is_binding || next_is_binding {
                     return false;
                 }
@@ -219,64 +300,75 @@ fn check_element(
         })
         .collect();
 
-    let mut items: Vec<(usize, usize)> = Vec::new();
-    for (f_idx, &orig_idx) in filtered_indices.iter().enumerate() {
-        if let Some(pos) =
-            get_position_from_filtered(f_idx, &filtered_indices, element, attrs, source, options)
-        {
-            items.push((orig_idx, pos));
+    let mut items: Vec<(usize, usize)> = Vec::with_capacity(filtered_slots.len());
+    for (f_idx, &slot) in filtered_slots.iter().enumerate() {
+        if let Some(pos) = get_position_from_filtered(
+            f_idx,
+            &filtered_slots,
+            element,
+            attrs,
+            order,
+            source,
+            options,
+        ) {
+            items.push((slot, pos));
         }
     }
 
     if items.len() <= 1 {
-        return;
+        return Vec::new();
     }
 
-    let (mut prev_idx, mut prev_pos) = items[0];
-    for &(curr_idx, curr_pos) in &items[1..] {
+    let mut inversions = Vec::new();
+    let (mut prev_slot, mut prev_pos) = items[0];
+    for &(curr_slot, curr_pos) in &items[1..] {
         let mut is_valid = prev_pos <= curr_pos;
         if is_valid && prev_pos == curr_pos {
+            let prev_attr = &attrs[order[prev_slot]];
+            let curr_attr = &attrs[order[curr_slot]];
             let mut sorted_by_len = false;
             if options.sort_line_length {
-                let prev_len = attrs[prev_idx].span().slice(source).len();
-                let curr_len = attrs[curr_idx].span().slice(source).len();
+                let prev_len = prev_attr.span().slice(source).len();
+                let curr_len = curr_attr.span().slice(source).len();
                 if prev_len != curr_len {
                     is_valid = prev_len < curr_len;
                     sorted_by_len = true;
                 }
             }
             if options.alphabetical && !sorted_by_len {
-                is_valid = is_alphabetical(&attrs[prev_idx], &attrs[curr_idx], source);
+                is_valid = is_alphabetical(prev_attr, curr_attr, source);
             }
         }
         if is_valid {
-            prev_idx = curr_idx;
+            prev_slot = curr_slot;
             prev_pos = curr_pos;
         } else {
-            report_issue(attrs, curr_idx, prev_idx, source, out);
+            inversions.push((prev_slot, curr_slot));
         }
     }
+    inversions
 }
 
 fn get_position_from_filtered(
     f_idx: usize,
-    filtered_indices: &[usize],
+    filtered_slots: &[usize],
     element: &Element<'_>,
     attrs: &[Attribute<'_>],
+    order: &[usize],
     source: &str,
     options: &AttributesOrderOptions,
 ) -> Option<usize> {
-    let attr = &attrs[filtered_indices[f_idx]];
+    let attr = &attrs[order[filtered_slots[f_idx]]];
     if is_v_bind_object(attr, source) {
-        for next_f in f_idx + 1..filtered_indices.len() {
-            let next_attr = &attrs[filtered_indices[next_f]];
-            if is_attr_or_bind_or_model(next_attr, source) && !is_v_bind_object(next_attr, source)
-            {
+        for next_f in f_idx + 1..filtered_slots.len() {
+            let next_attr = &attrs[order[filtered_slots[next_f]]];
+            if is_attr_or_bind_or_model(next_attr, source) && !is_v_bind_object(next_attr, source) {
                 return get_position_from_filtered(
                     next_f,
-                    filtered_indices,
+                    filtered_slots,
                     element,
                     attrs,
+                    order,
                     source,
                     options,
                 );
@@ -287,63 +379,33 @@ fn get_position_from_filtered(
     options.positions.get(kind).copied()
 }
 
-fn report_issue(
+fn compute_step_move(
     attrs: &[Attribute<'_>],
-    curr_idx: usize,
-    prev_idx: usize,
+    order: &[usize],
+    prev_slot: usize,
+    curr_slot: usize,
     source: &str,
-    out: &mut Vec<Finding>,
-) {
-    let curr = &attrs[curr_idx];
-    let prev = &attrs[prev_idx];
-    let curr_key = curr.name.slice(source);
-    let prev_key = prev.name.slice(source);
+) -> Option<Vec<usize>> {
+    let curr_orig = order[curr_slot];
+    let curr = &attrs[curr_orig];
+    let before = &order[prev_slot..=curr_slot];
 
-    let prev_slice_indices: Vec<usize> = (prev_idx..curr_idx).collect();
-    let mut move_indices: Vec<usize> = vec![curr_idx];
-    for &idx in &prev_slice_indices {
+    let mut move_indices: Vec<usize> = Vec::with_capacity(before.len());
+    move_indices.push(curr_orig);
+    for &orig_idx in &order[prev_slot..curr_slot] {
         let move_up = if is_v_bind_object(curr, source) {
-            is_attr_or_bind_or_model(&attrs[idx], source)
+            is_attr_or_bind_or_model(&attrs[orig_idx], source)
         } else {
-            is_attr_or_bind_or_model(curr, source) && is_v_bind_object(&attrs[idx], source)
+            is_attr_or_bind_or_model(curr, source) && is_v_bind_object(&attrs[orig_idx], source)
         };
         if move_up {
-            move_indices.insert(0, idx);
+            move_indices.insert(0, orig_idx);
         } else {
-            move_indices.push(idx);
+            move_indices.push(orig_idx);
         }
     }
 
-    let mut before_indices = prev_slice_indices.clone();
-    before_indices.push(curr_idx);
-    let override_changed = is_v_bind_override_changed(&before_indices, &move_indices, attrs, source);
-
-    let edits = if override_changed {
-        Vec::new()
-    } else {
-        move_indices
-            .iter()
-            .enumerate()
-            .map(|(i, &src_idx)| {
-                let target_idx = prev_slice_indices.get(i).copied().unwrap_or(curr_idx);
-                let target_span = attrs[target_idx].span();
-                Edit {
-                    start: target_span.start,
-                    end: target_span.end,
-                    text: attrs[src_idx].span().slice(source).to_string(),
-                }
-            })
-            .collect()
-    };
-
-    let span = curr.span();
-    out.push(Finding {
-        rule: RULE_NAME,
-        message: format!("Attribute \"{curr_key}\" should go before \"{prev_key}\"."),
-        start: span.start,
-        end: span.end,
-        edits,
-    });
+    (!is_v_bind_override_changed(before, &move_indices, attrs, source)).then_some(move_indices)
 }
 
 fn is_v_bind_override_changed(
@@ -470,4 +532,110 @@ fn is_alphabetical(prev: &Attribute<'_>, curr: &Attribute<'_>, source: &str) -> 
         return !is_v_bind(prev, source) || is_v_bind(curr, source);
     }
     prev_name < curr_name
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Edit, VueLinter};
+
+    /// Apply one pass of non-overlapping finding edits, mirroring `oxc_linter::Fixer::fix`.
+    fn apply_single_pass_fixes(source: &str, linter: &VueLinter) -> String {
+        let mut merged: Vec<(u32, u32, String)> = linter
+            .lint(source, "App.vue")
+            .into_iter()
+            .filter(|f| !f.edits.is_empty())
+            .map(|f| merge_edits(source, &f.edits))
+            .collect();
+        merged.sort_unstable_by_key(|(start, end, _)| (*start, *end));
+
+        let mut output = String::with_capacity(source.len());
+        let mut last_pos: u32 = 0;
+        let mut fixed = false;
+        for (start, end, text) in merged {
+            if fixed && last_pos >= start {
+                continue;
+            }
+            fixed = true;
+            output.push_str(&source[last_pos as usize..start as usize]);
+            output.push_str(&text);
+            last_pos = end;
+        }
+        output.push_str(&source[last_pos as usize..]);
+        output
+    }
+
+    fn merge_edits(source: &str, edits: &[Edit]) -> (u32, u32, String) {
+        let mut sorted: Vec<&Edit> = edits.iter().collect();
+        sorted.sort_unstable_by_key(|e| (e.start, e.end));
+        let first_start = sorted[0].start;
+        let last_end = sorted.last().map_or(first_start, |e| e.end);
+        let mut merged = String::new();
+        let mut cursor = first_start;
+        for edit in sorted {
+            assert!(edit.start >= cursor, "overlapping edits inside single finding");
+            merged.push_str(&source[cursor as usize..edit.start as usize]);
+            merged.push_str(&edit.text);
+            cursor = edit.end;
+        }
+        (first_start, last_end, merged)
+    }
+
+    #[test]
+    fn single_pass_fix_converges_and_preserves_v_bind_safety() {
+        let linter = VueLinter::new(&["vue/attributes-order".to_string()], &[]);
+        let cases: &[(&str, &str, usize)] = &[
+            // Single attribute moving past multiple same-group predecessors.
+            (
+                r#"<template><Foo class="a" :b="1" :c="2" v-model="x" /></template>"#,
+                r#"<template><Foo v-model="x" class="a" :b="1" :c="2" /></template>"#,
+                0,
+            ),
+            // Multi-line layout preserves indentation and newlines between slots.
+            (
+                "<template>\n  <Foo\n    class=\"a\"\n    :b=\"1\"\n    :c=\"2\"\n    v-model=\"x\"\n  />\n</template>",
+                "<template>\n  <Foo\n    v-model=\"x\"\n    class=\"a\"\n    :b=\"1\"\n    :c=\"2\"\n  />\n</template>",
+                0,
+            ),
+            // Fully reversed attribute list converges in one pass.
+            (
+                r#"<template><Foo @click="fn" :b="1" v-model="x" id="root" /></template>"#,
+                r#"<template><Foo id="root" v-model="x" :b="1" @click="fn" /></template>"#,
+                0,
+            ),
+            // Disjoint swaps on one element emit non-overlapping block fixes.
+            (
+                r#"<template><Foo id="root" v-if="ok" @click="fn" :a="1" /></template>"#,
+                r#"<template><Foo v-if="ok" id="root" :a="1" @click="fn" /></template>"#,
+                0,
+            ),
+            // Unsafe v-bind object override is never crossed; safe moves on the same element still apply.
+            (
+                r#"<template><Foo :a="1" v-bind="obj" v-model="x" /></template>"#,
+                r#"<template><Foo :a="1" v-bind="obj" v-model="x" /></template>"#,
+                1,
+            ),
+            (
+                r#"<template><Foo :a="1" v-bind="obj" v-model="x" @click="fn" v-if="ok" /></template>"#,
+                r#"<template><Foo v-if="ok" :a="1" v-bind="obj" v-model="x" @click="fn" /></template>"#,
+                1,
+            ),
+            // Stops safely right after v-bind="obj" without crossing it.
+            (
+                r#"<template><Foo class="a" :b="1" v-bind="obj" :c="2" v-model="x" /></template>"#,
+                r#"<template><Foo class="a" :b="1" v-bind="obj" v-model="x" :c="2" /></template>"#,
+                1,
+            ),
+        ];
+
+        for &(input, expected, expected_remaining) in cases {
+            let fixed = apply_single_pass_fixes(input, &linter);
+            assert_eq!(fixed, expected, "input: {input}");
+            let remaining = linter.lint(&fixed, "App.vue");
+            assert_eq!(
+                remaining.len(),
+                expected_remaining,
+                "remaining findings for {fixed}: {remaining:?}"
+            );
+        }
+    }
 }
