@@ -414,11 +414,13 @@ fn unsafe_write_targets_and_argument_order() {
     test_same_smallest(
         "export function run(a,b){const n=0;function add(x){return n+=x}return [add(a),add(b),n]}",
     );
-    test_same_smallest(
+    test_smallest(
         "export function run(a,b){let n;function set(x){return n??=x}return [set(next()),set(next()),n]}",
+        "export function run(a,b){var tmp$1;let n;return tmp$1=next(),[n??=tmp$1,(tmp$1=next(),n??=tmp$1),n]}",
     );
-    test_same_smallest(
+    test_smallest(
         "export function run(a,b){function add(x){return a+=x}return [add(a=b),add(a=b),a]}",
+        "export function run(a,b){var tmp$1=a=b;return[a+=tmp$1,(tmp$1=a=b,a+=tmp$1),a]}",
     );
     test_same_smallest(
         "export function run(a){function inc(){return ++a}return a=>[inc(),inc(),a]}",
@@ -426,11 +428,13 @@ fn unsafe_write_targets_and_argument_order() {
     test_same_smallest(
         "export function run(a,b){function inc(x){return value+=x}return [inc(a),inc(b)]}",
     );
-    test_same_smallest(
+    test_smallest(
         "export function run(a,b){function inc(x){return a+=x}return [inc(a),inc(a),a]}",
+        "export function run(a,b){var tmp$1=a;return[a+=tmp$1,(tmp$1=a,a+=tmp$1),a]}",
     );
-    test_same_smallest(
+    test_smallest(
         "export function run(a,b){function inc(x){return a+=x}return [inc(next()),inc(next()),a]}",
+        "export function run(a,b){var tmp$1=next();return[a+=tmp$1,(tmp$1=next(),a+=tmp$1),a]}",
     );
 }
 
@@ -792,5 +796,64 @@ fn detached_parameter_calls() {
     test_smallest(
         "export function run(o,k){function invoke(f){return f()}return [invoke(o[k]),invoke(o?.m),invoke(eval)]}",
         "export function run(o,k){return [(0,o[k])(),(0,o?.m)(),(0,eval)()]}",
+    );
+}
+
+#[test]
+fn explicit_call_without_receiver_reads() {
+    test_smallest(
+        "export function run(a,b){function h(x){return x+1}return [h.call(null,a),h.call(null,b)]}",
+        "export function run(a,b){return [a+1,b+1]}",
+    );
+    test_smallest(
+        "export function run(a,b){function h(x){return x+1}return [h.call(effect(),a),h.call(effect(),b)]}",
+        "export function run(a,b){return effect(),[a+1,(effect(),b+1)]}",
+    );
+    test_same_smallest(
+        "export function run(a,b){function h(x){return x+1}return h.call=(_,x)=>x-1,[h.call(null,a),h.call(null,b)]}",
+    );
+    test_same_smallest(
+        "export function run(a,b){function h(x){return x+1}return expose(h),[h.call(null,a),h.call(null,b)]}",
+    );
+    test_same_smallest(
+        "export function run(a,b){function h(x){return x+1}return [h.call(null,...a),h.call(null,...b)]}",
+    );
+}
+
+#[test]
+fn explicit_receiver_reads() {
+    test_smallest(
+        "export function run(a,b){function h(x){return this.p+x}return [h.call({p:a},b),h.call({p:b},a)]}",
+        "export function run(a,b){return [a+b,b+a]}",
+    );
+    test_smallest(
+        "export function run(){function h(){return this}return [h.call(null),h.call(0),h.call()]}",
+        "export function run(){return [null,0,void 0]}",
+    );
+    test_smallest(
+        "export function run(o){function h(){return this}return [h.call(o.m)(),h.call(o.n)()]}",
+        "export function run(o){return [(0,o.m)(),(0,o.n)()]}",
+    );
+    test_same_smallest(
+        "export function run(a,b){function h(x){return this.p+x}return [h.call(obj(),effect(a)),h.call(obj(),effect(b))]}",
+    );
+    test_same_smallest(
+        "export function run(a,b){function h(){return this===this}return [h.call(effect(a)),h.call(effect(b))]}",
+    );
+    test_same_smallest(
+        "export function run(){function h(){return typeof this}return [h.call(missing),h.call(other)]}",
+    );
+    test_same_options_source_type(
+        "function h(){return this}use(h.call(null),h.call(0))",
+        SourceType::cjs(),
+        &CompressOptions::smallest(),
+    );
+}
+
+#[test]
+fn snapshot_before_captured_assignment() {
+    test_smallest(
+        "export function run(a,b){let n=b;function h(x){return n+=x}return b&&h(effect(a))}",
+        "export function run(a,b){var x$1;let n=b;return b&&(x$1=effect(a),n+=x$1)}",
     );
 }

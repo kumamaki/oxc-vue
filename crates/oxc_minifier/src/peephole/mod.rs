@@ -394,7 +394,7 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
             .body
             .iter()
             .any(|s| s.as_module_declaration().is_some_and(|m| m.source().is_some()));
-        // `enter`/`exit_function_body` are balanced, so the stack is back to its
+        // Function and arrow exits pop their body frames, so the stack is back to its
         // single program-root entry by the next pass; reset it in place rather
         // than reallocating (matching the `reset`/`clear` above).
         *ctx.state.body_frames.last_mut() = BodyFrame {
@@ -437,7 +437,9 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
         ctx.state.body_frames.push(frame);
     }
 
-    fn exit_function_body(&mut self, _body: &mut FunctionBody<'a>, ctx: &mut TraverseCtx<'a>) {
+    fn exit_function(&mut self, function: &mut Function<'a>, ctx: &mut TraverseCtx<'a>) {
+        let Some(body) = &function.body else { return };
+        Self::remove_unused_rest_parameter(&mut function.params, Some(body), ctx);
         ctx.state.body_frames.pop();
     }
 
@@ -481,6 +483,14 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
                 ArrowFunctionBody::new_function_body(span, [], statements, ctx)
             });
         }
+    }
+
+    fn exit_arrow_function_expression(
+        &mut self,
+        arrow: &mut ArrowFunctionExpression<'a>,
+        ctx: &mut TraverseCtx<'a>,
+    ) {
+        Self::remove_unused_rest_parameter(&mut arrow.params, None, ctx);
         ctx.state.body_frames.pop();
     }
 

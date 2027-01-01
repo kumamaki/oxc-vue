@@ -7,6 +7,89 @@ use crate::{
 };
 
 #[test]
+fn resolve_iife_defaults() {
+    test(
+        r#"export function foo(args) { function inlineme(arg0 = "") { console.log(arg0) } return inlineme(undefined) }"#,
+        r#"export function foo(args) { console.log("") }"#,
+    );
+    test("use(((x = 1) => x)())", "use(1)");
+    test("use(((x = init()) => x)(1))", "use(1)");
+    test("use(((x = 1, y = 2) => [x, y])(null))", "use([null, 2])");
+    test("use(((x = 1, y = 2) => x + y)())", "use(3)");
+    test("use(((x = 1) => x)(void 0, side()))", "use((side(), 1))");
+    test("use(((x, y = 2) => [y, y])())", "use([2, 2])");
+    test("use(((x = 1, y = x) => y)(4))", "use(4)");
+    test("use(((x = 2, y = x + 1) => x * y)())", "use(6)");
+    test("use(((x = init()) => x)(void side(), extra()))", "use((side(), extra(), init()))");
+    test("use(((x = {}) => x)())", "use({})");
+    test("use(((x = 1) => log(x))(void side()))", "use((side(), log(1)))");
+    test_same("use((function(x = this.x) { return x })())");
+    test_same("use((function(x = arguments.length) { return x })())");
+    test_same("use(((x = () => x) => x)())");
+    test_same("export function f(undefined) { return ((x = 1) => x)(undefined) }");
+    test_same("use(((x = 1) => x)(unknown))");
+    test("use(((x = 1) => x)(void side()))", "use((side(), 1))");
+    test_same("use((function(x = 1) { return arguments.length })())");
+}
+
+#[test]
+fn immediate_bind() {
+    test_smallest(
+        r#"window["run"]=function(obj,x){return (function(a,b){return a+b+this.x}).bind(obj,7)(x)}"#,
+        "window.run = function(obj, x) { return 7 + x + obj.x }",
+    );
+    test(
+        "function f(obj, x) { return (function(a) { return this.x + a }).call(obj, x) }",
+        "function f(obj, x) { return obj.x + x }",
+    );
+    test("use((function() { return this.x }).bind(null)())", "use(null.x)");
+    test(
+        "function f(obj) { return (function() { return this.method }).bind(obj)()() }",
+        "function f(obj) { return (0, obj.method)() }",
+    );
+    test(
+        "use((function(a) { return arguments[1] + this.x }).bind(get(), first())(last()))",
+        "use((function(a) { return arguments[1] + this.x }).call(get(), first(), last()))",
+    );
+    test("use((() => this).bind(get())())", "use((() => this).call(get()))");
+    test(
+        "use((function() { return () => this }).bind(1)())",
+        "use((function() { return () => this }).call(1))",
+    );
+    test(
+        "use((function() { return new.target }).bind(1)())",
+        "use((function() { return new.target }).call(1))",
+    );
+    test(
+        "function f(obj, x) { return (function(a) { return a + this.x }).bind(obj)(obj = x) }",
+        "function f(obj, x) { return (function(a) { return a + this.x }).call(obj, obj = x) }",
+    );
+    test_options_source_type(
+        "use((function() { return this }).bind(null)())",
+        "use((function() { return this }).call(null))",
+        SourceType::script(),
+        &default_options(),
+    );
+    for source in [
+        "use(fn.bind(obj, 7)(x))",
+        "use(fn.call(obj, 7, x))",
+        "use((function() { return this }).bind()())",
+        "use((function() { return this }).bind(...args)())",
+        "use((function() { return this }).bind(obj)(...args))",
+        "use((function() { return this }).bind(obj)?.())",
+        "use((function() { return this }).bind(obj))",
+        "use((function() { return this }).call(get()))",
+        "use((function(a = read()) { return this }).call(1, void 0))",
+        "use((function() { return arguments }).call(1))",
+        "use((function() { return this + this }).call(1))",
+        "use((async function() { return this }).call(1))",
+        "use((function*() { return this }).call(1))",
+    ] {
+        test_same(source);
+    }
+}
+
+#[test]
 fn unwrap_function_iife() {
     test("(function() { console.log() })()", "console.log()");
     test("use((function() { a(); b() })())", "use((a(), b(), void 0))");
@@ -628,6 +711,11 @@ fn unwrap_iife_with_body_locals() {
 
 #[test]
 fn preserve_iife_body_local_scope() {
+    test(
+        "function f(x) { for (;;) use((function(p) { let item; return [p, item, item = p] })(x)) }",
+        "function f(x){for(var p$1,item$2;;)use((p$1=x,item$2=void 0,[p$1,item$2,item$2=p$1]))}",
+    );
+
     for source in [
         "function f(x) { return [(function(p) { let item = read(p, item); return [p, item, item] })(x)] }",
         "function f(x) { return [(function(p) { let item = read(p, later), later = get(p); return [item, item, later, later] })(x)] }",
@@ -636,7 +724,6 @@ fn preserve_iife_body_local_scope() {
         "function f(x) { return [(function(p) { let item = read(p); return [p, {item} = obj, item] })(x)] }",
         "function f(x) { return [(function(p) { const item = read(p); return [p, item = get(), item] })(x)] }",
         "function f(x) { return [(function(p) { let item; return [p, item = () => 1, item.name, p] })(x)] }",
-        "function f(x) { for (;;) use((function(p) { let item; return [p, item, item = p] })(x)) }",
     ] {
         test_same(source);
     }
@@ -1065,7 +1152,6 @@ fn preserve_iife_parameter_scope() {
         "use((x => foo(x))((side(), 1)))",
         "use((x => foo(x))(value))",
         "use((async x => x)(arg()))",
-        "use(((x = init()) => x)(1))",
         "use((x => x++)(1))",
         "use((x => x)(...args))",
         "use((x => () => x)(arg()))",
@@ -1472,4 +1558,58 @@ fn stable_iife_argument_after_call() {
         "export function run(a,b){return [a,a+b]}",
     );
     test_same("export function run(b){return (x=>(b=next())+x)(b)}");
+}
+
+#[test]
+fn inline_statement_helpers_in_return_branches() {
+    test_smallest(
+        "export function run(a,b){function h(x){let s=0;for(let i=0;i<x;i++)s+=i;return s}return b&&h(a)}",
+        "export function run(a,b){if(!b)return b;{let s=0;for(let i=0;i<a;i++)s+=i;return s}}",
+    );
+    test_smallest(
+        "export function run(a,b){return b||(function(x){if(x<0)throw x;return x+1})(a)}",
+        "export function run(a,b){if(b)return b;if(a<0)throw a;return a+1}",
+    );
+    test_smallest(
+        "export function run(a,b){return b&&(function(x){switch(x){case 1:return a;case 2:return b}})(a)}",
+        "export function run(a,b){if(!b)return b;switch(a){case 1:return a;case 2:return b}}",
+    );
+    test_smallest(
+        "export function run(a,b){return b?(function(x){try{return effect(x)}finally{cleanup()}})(a):fallback()}",
+        "export function run(a,b){if(b)try{return effect(a)}finally{cleanup()}else return fallback()}",
+    );
+    test_same("export function run(a){return flag&&(function(x){if(x<0)throw x;return x+1})(a)}");
+    test_same(
+        "export function run(o,a){return o.flag&&(function(x){if(x<0)throw x;return x+1})(a)}",
+    );
+    test_same("export function run(a,b){return b??(function(x){if(x<0)throw x;return x+1})(a)}");
+}
+
+#[test]
+fn inline_rest_length() {
+    test_smallest(
+        "export function run(a,b){function h(...xs){return xs.length}return h(a,b)}",
+        "export function run(a,b){return 2}",
+    );
+    test_smallest("use(((x,...xs)=>xs.length)(a(),b(),c()))", "use((a(),b(),c(),2))");
+    test_smallest("use(((x,...xs)=>xs.length)())", "use(0)");
+    test_same("use(((...xs)=>xs.length)(...args))");
+}
+
+#[test]
+fn inline_wrapped_statement_result() {
+    test_smallest(
+        "export function run(a,b){function h(x){let s=0;for(let i=0;i<x;i++)s+=i;return s}return h(a)+b}",
+        "export function run(a,b){{let s=0;for(let i=0;i<a;i++)s+=i;return s+b}}",
+    );
+    test_smallest(
+        "export function run(a){function h(x){let s=0;for(let i=0;i<x;i++)s+=i;return s}return [h(a)]}",
+        "export function run(a){{let s=0;for(let i=0;i<a;i++)s+=i;return [s]}}",
+    );
+    test_same(
+        "export function run(a,s){return (function(x){let s=0;for(let i=0;i<x;i++)s+=i;return s})(a)+s}",
+    );
+    test_same(
+        "export function run(a){return [(function(x){for(;x;)if(check(x))return 1;return 2})(a)]}",
+    );
 }

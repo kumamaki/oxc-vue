@@ -22,6 +22,7 @@ pub(super) struct Analysis<'b, 'a> {
     pub(super) reads: usize,
     pub(super) nodes: usize,
     pub(super) strict: bool,
+    pub(super) explicit_receiver: bool,
     pub(super) syntax: usize,
     pub(super) eager: usize,
     pub(super) params: &'b FormalParameters<'a>,
@@ -48,12 +49,13 @@ impl<'b, 'a> Analysis<'b, 'a> {
             eager: MAX_NODES,
             params,
             strict,
+            explicit_receiver: false,
         }
     }
 
     pub(super) fn argument_order(&self) -> ArgumentOrder {
         let operands = &self.operands[..self.reads];
-        if self.reads == self.params.items.len()
+        if self.reads == self.params.items.len() + usize::from(self.explicit_receiver)
             && self.reads <= self.eager
             && operands.iter().enumerate().all(
                 |(i, op)| matches!(op.source, Source::Argument(index) if usize::from(index) == i),
@@ -80,6 +82,17 @@ impl<'b, 'a> Analysis<'b, 'a> {
         ArgumentOrder::Check { used, eager: u8::try_from(self.eager).unwrap() }
     }
 
+    fn argument(&mut self, index: usize) -> Source<'a> {
+        let source = Source::Argument(u8::try_from(index).unwrap());
+        if let Some(previous) =
+            self.operands[..self.reads].iter_mut().rfind(|op| op.source == source)
+        {
+            previous.copy = true;
+        }
+        self.arguments += 1;
+        source
+    }
+
     fn identifier(
         &mut self,
         id: &IdentifierReference<'a>,
@@ -98,14 +111,9 @@ impl<'b, 'a> Analysis<'b, 'a> {
                 };
                 binding.symbol_id() == symbol
             }) {
-                let source = Source::Argument(u8::try_from(index).unwrap());
-                if let Some(previous) =
-                    self.operands[..self.reads].iter_mut().rfind(|op| op.source == source)
-                {
-                    previous.copy = true;
-                }
-                self.arguments += 1;
-                return Some(source);
+                // The receiver is evaluated first, even if the body never reads it.
+                let index = index + usize::from(self.explicit_receiver);
+                return Some(self.argument(index));
             }
             if Some(symbol) == self.function
                 || !scoping.symbol_flags(symbol).is_variable()
@@ -183,14 +191,18 @@ impl<'b, 'a> Analysis<'b, 'a> {
             return None;
         }
         self.nodes += 1;
+        let source = match expr {
+            Expression::Identifier(id) => Some(self.identifier(id, ctx)?),
+            Expression::ThisExpression(_) if self.explicit_receiver => Some(self.argument(0)),
+            _ => None,
+        };
+        if let Some(source) = source {
+            self.operands[self.reads] = Operand { source, copy: false, parent, adjacent };
+            self.reads += 1;
+            return Some(());
+        }
         // In sloppy code user-defined coercions and getters can inspect Function.caller.
         match expr {
-            Expression::Identifier(id) => {
-                let source = self.identifier(id, ctx)?;
-                self.operands[self.reads] = Operand { source, copy: false, parent, adjacent };
-                self.reads += 1;
-                return Some(());
-            }
             Expression::AssignmentExpression(e) if self.strict => {
                 self.write_target(e.left.as_simple_assignment_target()?, ctx)?;
                 self.record(&e.right, Precedence::Comma, ctx)?;
@@ -219,7 +231,12 @@ impl<'b, 'a> Analysis<'b, 'a> {
             {
                 // Substituting an unresolved name directly into typeof would
                 // suppress the ReferenceError from evaluating the argument.
-                if e.operator.is_typeof() && e.argument.is_identifier_reference() {
+                if e.operator.is_typeof()
+                    && matches!(
+                        e.argument,
+                        Expression::Identifier(_) | Expression::ThisExpression(_)
+                    )
+                {
                     self.eager = self.eager.min(self.reads);
                 }
                 self.record_operand(
