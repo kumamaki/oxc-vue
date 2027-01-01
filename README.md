@@ -28,9 +28,11 @@ This fork extends [Oxc](https://oxc.rs) with [`oxc_vue`](./crates/oxc_vue), a na
 
 ## What Makes This Fork Special
 
-- **All non-formatting Vue 3 `eslint-plugin-vue` rules in Rust.** `oxlint` runs 210 Vue 3 rules natively: 61 script rules in [`oxc_linter`](./crates/oxc_linter/src/rules/vue) and 149 template, SFC, and cross-block rules in [`oxc_vue`](./crates/oxc_vue), including all 22 `vue/no-deprecated-*` rules that catch legacy Vue 2 syntax. Every rule uses its canonical `vue/<name>` ID, ESLint option schema, autofixes, and `<!-- eslint-disable -->` template suppressions.
-- **One parser stack, one 16 MB binary.** `oxc_vue` parses Vue templates with `oxc-htmlish-parser` (`Dialect::Vue`) and scripts, template expressions, and `<style>` `v-bind(...)` expressions with `oxc_parser` on Oxc's bump allocator. No V8 isolate or third-party Vue compiler runs during linting.
-- **Verified against real Vue 3 code and upstream tests.** On a 584-file production Vue 3 + TypeScript app running 142 Vue 3 rules, native `oxlint` produces 0 diagnostic diffs (8,142 identical findings) against `eslint-plugin-vue`. Rules are verified against the upstream `eslint-plugin-vue` conformance suite.
+- **All non-formatting Vue 3 `eslint-plugin-vue` rules in Rust.** `oxlint` runs 210 Vue 3 rules natively: 61 script rules in [`oxc_linter`](./crates/oxc_linter/src/rules/vue) and 149 template, SFC, and cross-block rules in [`oxc_vue`](./crates/oxc_vue), including all 22 `vue/no-deprecated-*` guards against legacy Vue 2 syntax. Every rule uses its canonical `vue/<name>` ID and honors `<!-- eslint-disable -->` template suppressions.
+- **Native ESLint option schemas for 105 Vue 3 rules.** Drop existing `eslint-plugin-vue` rule tuples (`["error", "always", { "ignore": [...] }]`) straight into `.oxlintrc.json` across 81 template/SFC rules and 24 script rules. Generated JSON Schema and TypeScript config types validate your options in the CLI and editor without a separate config file or adapter layer.
+- **57 autofixable Vue rules with multi-pass `--fix`.** `oxlint --fix` runs up to 10 passes on modified files (matching ESLint's `verifyAndFix`) with zero overhead on clean files. Overlapping cross-rule edits and multi-attribute reorders converge in a single run.
+- **One parser stack, one 16 MB binary.** `oxc_vue` parses Vue templates with `oxc-htmlish-parser` (`Dialect::Vue`) and parses scripts, template expressions, and `<style>` `v-bind(...)` expressions with `oxc_parser` on Oxc's bump allocator. No V8 isolate or third-party Vue compiler runs during linting.
+- **Verified against real Vue 3 code and upstream tests.** On a 584-file production Vue 3 + TypeScript app running 142 Vue 3 rules, native `oxlint` produces 0 diagnostic diffs (8,142 identical findings) against `eslint-plugin-vue`. Against the 10,976-case upstream `eslint-plugin-vue` suite using `verifyAndFix()`, native `oxlint --fix` hits 0 convergence diffs.
 - **Linting only, no formatter overlap.** Layout and indentation rules (such as `vue/html-indent` and `vue/script-indent`) stay out of scope. Pair `oxlint` with `oxfmt` or Prettier for formatting.
 
 ## Who Needs This
@@ -95,19 +97,17 @@ The lead holds across output modes (`27.2 ms` vs `35.8 ms` with `-f json`; `23.1
 
 ## Quickstart
 
-1. Build the standalone `oxlint` binary from this repository:
+### Install from npm
+
+Prebuilt native bindings ship for macOS (`arm64`, `x64`) and Linux (`x64-gnu`, `arm64-gnu`, `x64-musl`).
+
+1. Install `oxc-vue` as a drop-in alias for `oxlint`:
 
    ```bash
-   cargo build --release --features allocator -p oxlint --bin oxlint
+   pnpm add -D oxlint@npm:oxc-vue
    ```
 
-   Or build the Node CLI and NAPI package:
-
-   ```bash
-   cd apps/oxlint && pnpm run build
-   ```
-
-2. Enable the `vue` plugin in `.oxlintrc.json`:
+2. Enable the `vue` plugin and any ESLint rule options in `.oxlintrc.json`:
 
    ```json
    {
@@ -116,16 +116,35 @@ The lead holds across output modes (`27.2 ms` vs `35.8 ms` with `-f json`; `23.1
        "vue/require-v-for-key": "error",
        "vue/no-mutating-props": "error",
        "vue/no-unused-components": "warn",
-       "vue/attributes-order": "warn"
+       "vue/attributes-order": ["warn", { "alphabetical": true }],
+       "vue/block-order": ["error", { "order": ["script", "template", "style"] }],
+       "vue/define-macros-order": ["error", { "order": ["defineOptions", "defineProps", "defineEmits", "defineSlots"] }],
+       "vue/html-self-closing": ["error", { "html": { "void": "always", "normal": "never", "component": "always" } }],
+       "vue/multi-word-component-names": ["error", { "ignores": ["index", "default"] }]
      }
    }
    ```
 
-3. Run `oxlint` on your project:
+3. Run `oxlint` (or `oxlint --fix`) across your `.ts`, `.tsx`, `.js`, and `.vue` files:
 
    ```bash
-   ./target/release/oxlint .
+   pnpm exec oxlint .
+   pnpm exec oxlint --fix .
    ```
+
+### Build from source
+
+Build the standalone native binary:
+
+```bash
+cargo build --release --features allocator -p oxlint --bin oxlint
+```
+
+Or build the Node CLI and NAPI package:
+
+```bash
+cd apps/oxlint && pnpm run build
+```
 
 ## Architecture
 
